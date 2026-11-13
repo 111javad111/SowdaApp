@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingDefaultResource,UnusedNamespace">
+
+    <!-- این خط اجازه می‌دهد فایل‌های داخل پوشه cache/images به اشتراک گذاشته شوند -->
+    <cache-path name="shared_images" path="images/"/>
+
+    <!-- 👈 مسیر جدید برای اشتراک‌گذاری فایل پشتیبان (بکاپ) -->
+    <external-files-path name="my_downloads" path="Download/" />
+
+</paths>
