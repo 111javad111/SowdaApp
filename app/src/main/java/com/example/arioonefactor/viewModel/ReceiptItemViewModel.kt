@@ -87,6 +87,8 @@ class ReceiptItemViewModel @Inject constructor(
     val massage: SharedFlow<String> = _massage
 
 
+    private var collectionJob: kotlinx.coroutines.Job? = null
+
     init {
         getReceiptItem()
     }
@@ -111,8 +113,6 @@ class ReceiptItemViewModel @Inject constructor(
         }
     }
 
-    private var collectionJob: kotlinx.coroutines.Job? = null
-
     fun getReceiptItem() {
         // Repeated refreshes must not create duplicate database subscriptions.
         collectionJob?.cancel()
@@ -127,30 +127,30 @@ class ReceiptItemViewModel @Inject constructor(
                 .flowOn(kotlinx.coroutines.Dispatchers.Default)
                 .collectLatest { (allItems, today) ->
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    _allReceiptItems.value = allItems
-                    val todayList = ArrayList<ReceiptItem>()
-                    val monthList = ArrayList<ReceiptItem>()
-                    val yearList = ArrayList<ReceiptItem>()
-                    for (item in allItems) {
-                        val date = com.example.arioonefactor.accounting.AccountingRules.normalizeDate(item.date)
-                        if (date.take(4) == today.take(4)) {
-                            yearList.add(item)
-                            if (date.take(7) == today.take(7)) {
-                                monthList.add(item)
-                                if (date == today) todayList.add(item)
+                        _allReceiptItems.value = allItems
+                        val todayList = ArrayList<ReceiptItem>()
+                        val monthList = ArrayList<ReceiptItem>()
+                        val yearList = ArrayList<ReceiptItem>()
+                        for (item in allItems) {
+                            val date = com.example.arioonefactor.accounting.AccountingRules.normalizeDate(item.date)
+                            if (date.take(4) == today.take(4)) {
+                                yearList.add(item)
+                                if (date.take(7) == today.take(7)) {
+                                    monthList.add(item)
+                                    if (date == today) todayList.add(item)
+                                }
                             }
                         }
-                    }
-                    _todayReceiptItems.value = todayList
-                    _currentMonthReceiptItems.value = monthList
-                    _currentYearReceiptItems.value = yearList
-                    _todaySalesSum.value = todayList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
-                    _currentMonthSalesSum.value = monthList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
-                    _currentYearSalesSum.value = yearList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
-                    // Returned profit is already stored with its negative sign by invoice creation.
-                    _todayProfitSum.value = todayList.sumOf { it.profit }
-                    _currentMonthProfitSum.value = monthList.sumOf { it.profit }
-                    _currentYearProfitSum.value = yearList.sumOf { it.profit }
+                        _todayReceiptItems.value = todayList
+                        _currentMonthReceiptItems.value = monthList
+                        _currentYearReceiptItems.value = yearList
+                        _todaySalesSum.value = todayList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
+                        _currentMonthSalesSum.value = monthList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
+                        _currentYearSalesSum.value = yearList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
+                        // Returned profit is already stored with its negative sign by invoice creation.
+                        _todayProfitSum.value = todayList.sumOf { it.profit }
+                        _currentMonthProfitSum.value = monthList.sumOf { it.profit }
+                        _currentYearProfitSum.value = yearList.sumOf { it.profit }
                     }
                 }
         }

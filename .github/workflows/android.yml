@@ -35,7 +35,7 @@ jobs:
           set -o pipefail
           bash gradlew testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee build-log.txt
       - name: Surface actionable build errors
-        if: always()
+        if: failure() || cancelled()
         run: |
           test -f build-log.txt || exit 0
           grep -E '(^e: |^FAILURE:|^> |^.*error:|Could not|not found|failed|requires)' build-log.txt | head -c 12000 | while IFS= read -r line; do
@@ -54,3 +54,29 @@ jobs:
           name: unit-test-results
           path: app/build/reports/tests/
           if-no-files-found: ignore
+
+  deliver-preview:
+    # The sandbox cannot reach GitHub's external artifact storage. For an explicitly
+    # requested delivery only, replace the already-tracked debug APK on this branch.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/28c86c8e-sowdaapp' && contains(github.event.head_commit.message, '[deliver-apk]')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-1.1.0-preview
+          path: delivery
+      - name: Publish requested APK on this working branch only
+        run: |
+          cp delivery/app-debug.apk app/debug/app-debug.apk
+          sha256sum app/debug/app-debug.apk > app/debug/app-debug.apk.sha256
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f app/debug/app-debug.apk
+          git add app/debug/app-debug.apk.sha256
+          git commit -m 'Deliver verified Sowda preview APK [skip ci]'
+          git push origin HEAD:arena/28c86c8e-sowdaapp
