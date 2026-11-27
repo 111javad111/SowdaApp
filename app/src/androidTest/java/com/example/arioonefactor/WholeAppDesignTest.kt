@@ -12,6 +12,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.arioonefactor.base.PersianDate
 import com.example.arioonefactor.data.local.db.entities.*
+import com.example.arioonefactor.data.local.store.FontPreferences
+import com.example.arioonefactor.data.local.store.ThemePreferences
 import com.example.arioonefactor.data.local.store.AppThemeType
 import com.example.arioonefactor.navigation.SetupNavigation
 import com.example.arioonefactor.repository.ReceiptRepo
@@ -35,6 +37,8 @@ class WholeAppDesignTest {
         val db = EntryPointAccessors.fromApplication(context.applicationContext, BackupDatabaseAccess::class.java).database()
         runBlocking {
             db.clearAllTables()
+            FontPreferences(context.applicationContext).setFontScale(1.2f)
+            ThemePreferences(context.applicationContext).setTheme(theme)
             val date = PersianDate().today()
             db.sellerDao().insertSeller(Seller(id = 1, sellerName = "فروشنده نمونه", businessName = "فروشگاه سودا", address = "نشانی آزمایشی فروشگاه", date = date))
             db.buyerDao().insertBuyer(Buyer(id = 1, buyerName = "مشتری با نام طولانی برای بررسی نمایش", buyerDebt = 100, date = date))

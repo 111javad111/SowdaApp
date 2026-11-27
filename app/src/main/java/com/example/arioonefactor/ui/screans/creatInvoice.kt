@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Draw
+import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -613,20 +614,20 @@ fun SelectProduct(
                     if (isReturnMode) "افزودن مرجوعی به فاکتور" else "افزودن به فاکتور",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 if (selectedIds.isNotEmpty()) {
                     Spacer(modifier = Modifier.width(12.dp))
                     Box(
                         modifier = Modifier
                             .size(28.dp)
-                            .background(Color.White.copy(alpha = 0.3f), CircleShape),
+                            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             selectedIds.size.toString(),
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -971,7 +972,7 @@ private fun QuantityBtn(
     ) {
         Text(
             text = text,
-            color = if (isPrimary) Color.White else textColor,
+            color = if (isPrimary) MaterialTheme.colorScheme.onPrimary else textColor,
             fontWeight = FontWeight.Bold
         )
     }
@@ -1207,7 +1208,7 @@ private fun BottomSummaryBar(
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 option,
-                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 fontSize = 13.sp
                             )
@@ -1335,13 +1336,13 @@ private fun BottomSummaryBar(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
             ) {
-                Icon(Icons.Default.Draw, null, tint = Color.White)
+                Icon(Icons.Default.Draw, null, tint = MaterialTheme.colorScheme.onPrimary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     "دریافت امضا و ثبت فاکتور",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -1450,8 +1451,8 @@ private fun BottomSummaryBar(
                                 .heightIn(min = 52.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
-                            if (isSubmitting) CircularProgressIndicator(color = Color.White)
-                            else Text("تایید نهایی", color = Color.White)
+                            if (isSubmitting) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
+                            else Text("تایید نهایی", color = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 }
@@ -1591,119 +1592,29 @@ fun ProductCard(
     accentColor: Color = MaterialTheme.colorScheme.primary,
     content: (Int) -> Unit
 ) {
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelect) accentColor else Color.Transparent,
-        label = "borderColor"
+    val background by animateColorAsState(
+        if (isSelect) accentColor.copy(alpha = .10f) else MaterialTheme.colorScheme.surface,
+        label = "productSelection"
     )
-    val backgroundColor by animateColorAsState(
-        targetValue = if (isSelect) accentColor.copy(alpha = 0.12f)
-        else MaterialTheme.colorScheme.surface,
-        label = "backgroundColor"
-    )
-
     SowdaCard(
         onClick = { content(id) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp)
-            .clip(RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = backgroundColor),
-        elevation = CardDefaults.cardElevation(if (isSelect) 0.dp else 4.dp),
-        border = BorderStroke(width = if (isSelect) 2.dp else 0.dp, color = borderColor)
+        modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
+        colors = CardDefaults.cardColors(containerColor = background),
+        border = if (isSelect) BorderStroke(2.dp, accentColor) else null
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(115.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Black.copy(alpha = 0.03f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (img != null) {
-                    AsyncImage(
-                        model = File(img),
-                        contentDescription = name,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                } else {
-                    Image(
-                        painter = painterResource(R.drawable.product),
-                        contentDescription = "Default Product",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-
-                if (isSelect) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(accentColor.copy(alpha = 0.3f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.product),
-                            contentDescription = "Default Product",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                }
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (!img.isNullOrBlank()) AsyncImage(
+                    model = File(img), contentDescription = null,
+                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop
+                ) else Icon(Icons.Default.Inventory, null, tint = accentColor, modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .weight(1f),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.Start
-            ) {
-                Text(
-                    text = name,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "قیمت واحد :",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.Gray,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = (price ?: 0L).toString().toPriceFormat(),
-                            fontWeight = FontWeight.ExtraBold,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = accentColor,
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "تومان",
-                            fontWeight = FontWeight.Medium,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(bottom = 3.dp)
-                        )
-                    }
-                }
-            }
+            Text("قیمت واحد: ${(price ?: 0L).toString().toPriceFormat()} تومان",
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = accentColor)
+            if (isSelect) Text("انتخاب شده", style = MaterialTheme.typography.labelSmall, color = accentColor)
         }
     }
 }

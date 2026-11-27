@@ -29,8 +29,12 @@ import androidx.compose.ui.window.DialogProperties
  */
 fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(20.dp), inset: Boolean = false): Modifier = composed {
     val c = MaterialTheme.colorScheme
-    val light = if (c.surface.luminance() < .5f) lerp(c.surface, c.onSurface, .12f) else c.surface
-    val shade = c.onSurface.copy(alpha = .08f)
+    val dark = c.surface.luminance() < .5f
+    val light = if (dark) lerp(c.surface, c.onSurface, .12f) else c.surface
+    // On dark themes onSurface is LIGHT ink, never a valid drop-shadow color.
+    // Derive a darker shade of the existing background instead of adding a hue.
+    val shadow = if (dark) Color(c.background.red * .35f, c.background.green * .35f, c.background.blue * .35f) else c.onSurface
+    val shade = shadow.copy(alpha = if (dark) .45f else .10f)
     drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
         val edge = Brush.linearGradient(
@@ -44,7 +48,7 @@ fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(20.dp), inset: Boolea
                 // Three translucent offsets give soft relief without an offscreen blur layer.
                 for (i in 3 downTo 1) {
                     withTransform({ translate(step * i, step * i) }) {
-                        drawOutline(outline, c.onSurface.copy(alpha = .018f))
+                        drawOutline(outline, shadow.copy(alpha = if (dark) .14f else .025f))
                     }
                     withTransform({ translate(-step * i, -step * i) }) {
                         drawOutline(outline, light.copy(alpha = .16f))
