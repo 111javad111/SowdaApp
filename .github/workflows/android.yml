@@ -12,6 +12,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SOWDA_DEBUG_KEYSTORE: ${{ github.workspace }}/.ci-signing/debug.keystore
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +30,14 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: sowda-preview2-debug-key-v1
+          path: .ci-signing/debug.keystore
+          key: sowda-preview3-debug-key-v1
+      - name: Prepare the cached preview signing key
+        run: |
+          mkdir -p .ci-signing
+          if ! test -f "$SOWDA_DEBUG_KEYSTORE"; then
+            keytool -genkeypair -storetype JKS -keystore "$SOWDA_DEBUG_KEYSTORE" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
@@ -85,10 +93,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: sowda-preview2-debug-key-v1
       - uses: actions/download-artifact@v4
         with:
           name: Sowda-1.3.0-preview

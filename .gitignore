@@ -26,3 +26,6 @@ artifacts/
 
 # Python helper caches
 __pycache__/
+
+# CI-only preview signing material (cached by Actions, never committed)
+.ci-signing/

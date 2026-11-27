@@ -37,12 +37,22 @@ android {
         buildConfig = true
     }
 
+    // An explicit CI path is cached; never put a private signing key into the repository.
+    signingConfigs.getByName("debug") {
+        System.getenv("SOWDA_DEBUG_KEYSTORE")?.let { path ->
+            storeFile = file(path)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
             // Install the test build alongside the user's real accounting app; never require uninstalling it.
-            applicationIdSuffix = ".preview2"
+            applicationIdSuffix = ".preview3"
             versionNameSuffix = "-preview"
-            resValue("string", "app_name", "سودا — آزمایشی ۲")
+            resValue("string", "app_name", "سودا — آزمایشی ۳")
         }
         release {
             isMinifyEnabled = true
