@@ -34,8 +34,8 @@ fun SoftCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 fun ValueLine(label: String, value: String, modifier: Modifier = Modifier, accent: Boolean = false) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = c.onSurface.copy(alpha = .65f))
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+        Text(label, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = c.onSurface.copy(alpha = .65f))
+        Text(value, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
             color = if (accent) c.primary else c.onSurface)
     }
 }

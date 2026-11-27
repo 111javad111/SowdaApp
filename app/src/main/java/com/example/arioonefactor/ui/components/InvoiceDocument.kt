@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.arioonefactor.data.local.db.entities.Receipt
@@ -21,31 +23,31 @@ fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modif
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(receipt?.sellerBusiness.orEmpty().ifBlank { "فاکتور فروش" },
+                DocumentText(receipt?.sellerBusiness.orEmpty().ifBlank { "فاکتور فروش" },
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.primary)
-                Text("فاکتور فروش • ${receipt?.date.orEmpty()}", style = MaterialTheme.typography.bodySmall)
-                Text(receipt?.recNum.orEmpty(), style = MaterialTheme.typography.bodySmall)
-                if (!receipt?.sellerName.isNullOrBlank()) Text("فروشنده: ${receipt?.sellerName}", style = MaterialTheme.typography.bodySmall)
-                if (!receipt?.sellerPhon.isNullOrBlank()) Text("تماس: ${receipt?.sellerPhon}", style = MaterialTheme.typography.bodySmall)
-                if (!receipt?.sellerAddress.isNullOrBlank()) Text(receipt?.sellerAddress.orEmpty(), style = MaterialTheme.typography.bodySmall)
+                DocumentText("فاکتور فروش • ${receipt?.date.orEmpty()}", style = MaterialTheme.typography.bodySmall)
+                DocumentText(receipt?.recNum.orEmpty(), style = MaterialTheme.typography.bodySmall)
+                if (!receipt?.sellerName.isNullOrBlank()) DocumentText("فروشنده: ${receipt?.sellerName}", style = MaterialTheme.typography.bodySmall)
+                if (!receipt?.sellerPhon.isNullOrBlank()) DocumentText("تماس: ${receipt?.sellerPhon}", style = MaterialTheme.typography.bodySmall)
+                if (!receipt?.sellerAddress.isNullOrBlank()) DocumentText(receipt?.sellerAddress.orEmpty(), style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider(color = c.onSurface.copy(alpha = .08f))
-                Text("خریدار: ${receipt?.buyerName.orEmpty()}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                if (!receipt?.buyerPhon.isNullOrBlank()) Text(receipt?.buyerPhon.orEmpty(), style = MaterialTheme.typography.bodySmall)
+                DocumentText("خریدار: ${receipt?.buyerName.orEmpty()}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                if (!receipt?.buyerPhon.isNullOrBlank()) DocumentText(receipt?.buyerPhon.orEmpty(), style = MaterialTheme.typography.bodySmall)
             }
         }
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("شرح اقلام • مبالغ به تومان", style = MaterialTheme.typography.bodySmall, color = c.primary)
+                DocumentText("شرح اقلام • مبالغ به تومان", style = MaterialTheme.typography.bodySmall, color = c.primary)
                 items.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(color = c.onSurface.copy(alpha = .07f))
-                    Text("${index + 1}. ${item.productName}${if (item.returned) " — مرجوعی" else ""}",
+                    DocumentText("${index + 1}. ${item.productName}${if (item.returned) " — مرجوعی" else ""}",
                         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                    Text("${formatDecimalPreserveFraction(item.quantity)} ${item.type} × ${item.unitPrice.toString().toPriceFormat()} تومان",
+                    DocumentText("${formatDecimalPreserveFraction(item.quantity)} ${item.type} × ${item.unitPrice.toString().toPriceFormat()} تومان",
                         style = MaterialTheme.typography.bodySmall, color = c.onSurface.copy(alpha = .75f))
                     item.consumerPrice?.takeIf { it > 0 }?.let {
-                        Text("قیمت مصرف‌کنندهٔ هر واحد: ${it.toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
+                        DocumentText("قیمت مصرف‌کنندهٔ هر واحد: ${it.toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
                     }
-                    Text("جمع: ${if (item.returned) "− " else ""}${item.totalPrice.toString().toPriceFormat()} تومان",
+                    DocumentText("جمع: ${if (item.returned) "− " else ""}${item.totalPrice.toString().toPriceFormat()} تومان",
                         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = c.primary)
                 }
             }
@@ -68,7 +70,7 @@ fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modif
                     (receipt?.finalAmount ?: 0) < 0 -> "بستانکاری نهایی مشتری"
                     else -> "ماندهٔ قابل پرداخت مشتری"
                 }, money(abs(receipt?.finalAmount ?: 0)), accent = true)
-                if (!receipt?.paymentMethod.isNullOrBlank()) Text("روش پرداخت: ${receipt?.paymentMethod}", style = MaterialTheme.typography.bodySmall)
+                if (!receipt?.paymentMethod.isNullOrBlank()) DocumentText("روش پرداخت: ${receipt?.paymentMethod}", style = MaterialTheme.typography.bodySmall)
                 if (!receipt?.sellerCN.isNullOrBlank()) ValueLine("شماره کارت", receipt?.sellerCN.orEmpty())
                 if (!receipt?.sellerIBAN.isNullOrBlank()) ValueLine("شبا", receipt?.sellerIBAN.orEmpty())
             }
@@ -76,10 +78,22 @@ fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modif
         receipt?.signatureBytes?.let { bytes ->
             SoftCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("امضای مشتری", style = MaterialTheme.typography.bodySmall)
+                    DocumentText("امضای مشتری", style = MaterialTheme.typography.bodySmall)
                     DisplaySignature(bytes)
                 }
             }
         }
     }
+}
+
+/** Full-width text shares the same width for paragraph layout and RTL placement. */
+@Composable
+private fun DocumentText(
+    text: String,
+    style: TextStyle = LocalTextStyle.current,
+    fontWeight: FontWeight? = null,
+    color: Color = Color.Unspecified
+) {
+    Text(text = text, modifier = Modifier.fillMaxWidth(), style = style,
+        fontWeight = fontWeight, color = color)
 }
