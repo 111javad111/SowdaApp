@@ -53,7 +53,7 @@ class InvoiceLargeFontTest {
                 val layouts = mutableListOf<TextLayoutResult>()
                 node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 layouts.forEach { result ->
-                    assertFalse("Clipped text: ${result.layoutInput.text}", result.hasVisualOverflow)
+                    assertFalse("Clipped text: ${result.layoutInput.text}; size=${result.size}, paragraph=${result.multiParagraph.width}x${result.multiParagraph.height}, widthOverflow=${result.didOverflowWidth}, heightOverflow=${result.didOverflowHeight}, lines=${result.lineCount}", result.hasVisualOverflow)
                 }
             }
     }

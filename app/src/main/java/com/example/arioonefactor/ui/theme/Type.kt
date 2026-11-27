@@ -53,80 +53,95 @@ fun createTypography(fontScale: Float = 1f): Typography {
 
         displayLarge = defaultTypography.displayLarge.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.displayLarge.fontSize * fontScale
+            fontSize = defaultTypography.displayLarge.fontSize * fontScale,
+            lineHeight = defaultTypography.displayLarge.lineHeight * fontScale
         ),
 
         displayMedium = defaultTypography.displayMedium.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.displayMedium.fontSize * fontScale
+            fontSize = defaultTypography.displayMedium.fontSize * fontScale,
+            lineHeight = defaultTypography.displayMedium.lineHeight * fontScale
         ),
 
         displaySmall = defaultTypography.displaySmall.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.displaySmall.fontSize * fontScale
+            fontSize = defaultTypography.displaySmall.fontSize * fontScale,
+            lineHeight = defaultTypography.displaySmall.lineHeight * fontScale
         ),
 
         headlineLarge = defaultTypography.headlineLarge.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.headlineLarge.fontSize * fontScale
+            fontSize = defaultTypography.headlineLarge.fontSize * fontScale,
+            lineHeight = defaultTypography.headlineLarge.lineHeight * fontScale
         ),
 
         headlineMedium = defaultTypography.headlineMedium.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.headlineMedium.fontSize * fontScale
+            fontSize = defaultTypography.headlineMedium.fontSize * fontScale,
+            lineHeight = defaultTypography.headlineMedium.lineHeight * fontScale
         ),
 
         headlineSmall = defaultTypography.headlineSmall.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.headlineSmall.fontSize * fontScale
+            fontSize = defaultTypography.headlineSmall.fontSize * fontScale,
+            lineHeight = defaultTypography.headlineSmall.lineHeight * fontScale
         ),
 
         titleLarge = defaultTypography.titleLarge.copy(
             fontFamily = Vazirmatn,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp * fontScale
+            fontSize = 22.sp * fontScale,
+            lineHeight = defaultTypography.titleLarge.lineHeight * fontScale
         ),
 
         titleMedium = defaultTypography.titleMedium.copy(
             fontFamily = Vazirmatn,
             fontWeight = FontWeight.Medium,
-            fontSize = 18.sp * fontScale
+            fontSize = 18.sp * fontScale,
+            lineHeight = defaultTypography.titleMedium.lineHeight * fontScale
         ),
 
         titleSmall = defaultTypography.titleSmall.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.titleSmall.fontSize * fontScale
+            fontSize = defaultTypography.titleSmall.fontSize * fontScale,
+            lineHeight = defaultTypography.titleSmall.lineHeight * fontScale
         ),
 
         bodyLarge = defaultTypography.bodyLarge.copy(
             fontFamily = Vazirmatn,
-            fontSize = 16.sp * fontScale
+            fontSize = 16.sp * fontScale,
+            lineHeight = defaultTypography.bodyLarge.lineHeight * fontScale
         ),
 
         bodyMedium = defaultTypography.bodyMedium.copy(
             fontFamily = Vazirmatn,
-            fontSize = 14.sp * fontScale
+            fontSize = 14.sp * fontScale,
+            lineHeight = defaultTypography.bodyMedium.lineHeight * fontScale
         ),
 
         bodySmall = defaultTypography.bodySmall.copy(
             fontFamily = Vazirmatn,
-            fontSize = 12.sp * fontScale
+            fontSize = 12.sp * fontScale,
+            lineHeight = defaultTypography.bodySmall.lineHeight * fontScale
         ),
 
         labelLarge = defaultTypography.labelLarge.copy(
             fontFamily = Vazirmatn,
             fontWeight = FontWeight.Medium,
-            fontSize = defaultTypography.labelLarge.fontSize * fontScale
+            fontSize = defaultTypography.labelLarge.fontSize * fontScale,
+            lineHeight = defaultTypography.labelLarge.lineHeight * fontScale
         ),
 
         labelMedium = defaultTypography.labelMedium.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.labelMedium.fontSize * fontScale
+            fontSize = defaultTypography.labelMedium.fontSize * fontScale,
+            lineHeight = defaultTypography.labelMedium.lineHeight * fontScale
         ),
 
         labelSmall = defaultTypography.labelSmall.copy(
             fontFamily = Vazirmatn,
-            fontSize = defaultTypography.labelSmall.fontSize * fontScale
+            fontSize = defaultTypography.labelSmall.fontSize * fontScale,
+            lineHeight = defaultTypography.labelSmall.lineHeight * fontScale
         )
     )
 }
