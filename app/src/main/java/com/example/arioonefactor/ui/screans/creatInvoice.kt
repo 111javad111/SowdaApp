@@ -1132,14 +1132,14 @@ private fun BottomSummaryBar(
 
     val totalDiscountAmount by remember(percentDiscountText, flatDiscountText, baseTotalPrice) {
         derivedStateOf {
-            val percent = (percentDiscountText.toFloatOrNull() ?: 0f) / 100f
-            (baseTotalPrice * percent).toLong() + (flatDiscountText.toLongOrNull() ?: 0L)
+            val percent = com.example.arioonefactor.accounting.AccountingRules.latinDigits(percentDiscountText).toIntOrNull() ?: 0
+            com.example.arioonefactor.accounting.AccountingRules.percentageAmount(baseTotalPrice, percent.coerceIn(0, 100)) + (flatDiscountText.toLongOrNull() ?: 0L)
         }
     }
     val totalTaxAmount by remember(percentTaxText, flatTaxText, baseTotalPrice) {
         derivedStateOf {
-            val percent = (percentTaxText.toFloatOrNull() ?: 0f) / 100f
-            (baseTotalPrice * percent).toLong() + (flatTaxText.toLongOrNull() ?: 0L)
+            val percent = com.example.arioonefactor.accounting.AccountingRules.latinDigits(percentTaxText).toIntOrNull() ?: 0
+            com.example.arioonefactor.accounting.AccountingRules.percentageAmount(baseTotalPrice, percent.coerceIn(0, 100)) + (flatTaxText.toLongOrNull() ?: 0L)
         }
     }
     val wageAmount by remember(wageText) { derivedStateOf { wageText.toLongOrNull() ?: 0L } }
@@ -1548,7 +1548,7 @@ private fun BottomSummaryBar(
                                         runCatching { check(prefManager.useOneCredit()) }.onFailure {
                                             android.widget.Toast.makeText(navController.context, "فاکتور ذخیره شد؛ بررسی اعتبار با خطا روبه‌رو شد", android.widget.Toast.LENGTH_LONG).show()
                                         }
-    
+
                                         onFinish()
                                         navController.navigate("${Screens.ReceiptPreview.rout}/$newId")
                                     } catch (e: kotlinx.coroutines.CancellationException) {

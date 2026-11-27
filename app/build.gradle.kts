@@ -38,6 +38,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Install the test build alongside the user's real accounting app; never require uninstalling it.
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            resValue("string", "app_name", "سودا — آزمایشی")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

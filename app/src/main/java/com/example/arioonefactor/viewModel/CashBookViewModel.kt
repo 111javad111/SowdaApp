@@ -44,6 +44,9 @@ class CashBookViewModel @Inject constructor(
     private val query = MutableStateFlow("")
     private val busyState = MutableStateFlow(false)
     val busy = busyState.asStateFlow()
+    private val formErrorState = MutableStateFlow<String?>(null)
+    val formError = formErrorState.asStateFlow()
+    fun resetFormError() { formErrorState.value = null }
     private val eventFlow = MutableSharedFlow<CashEvent>()
     val events = eventFlow.asSharedFlow()
     private val effectiveFilter = combine(filters, query.debounce(250)) { filter, text -> filter.copy(search = text.trim()) }
@@ -93,9 +96,10 @@ class CashBookViewModel @Inject constructor(
         val money = AccountingRules.positiveMoney(amount)
         val validDate = validDate(date)
         if (title.isBlank() || category.isBlank() || title.length > 120 || category.length > 60 || note.length > 1000 || money == null || validDate == null) {
-            message("عنوان، دسته، تاریخ معتبر و مبلغ صحیحِ مثبت (حداکثر یک تریلیون تومان) لازم است")
+            formErrorState.value = "عنوان، دسته، تاریخ معتبر و مبلغ صحیحِ مثبت (حداکثر یک تریلیون تومان) لازم است"
             return
         }
+        formErrorState.value = null
         perform {
             val entry = CashEntry(original?.id ?: 0, title.trim(), category.trim(), money, income, validDate, note.trim(), original?.createdAt ?: System.currentTimeMillis())
             withContext(Dispatchers.IO) {

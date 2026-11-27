@@ -11,6 +11,11 @@ class AccountingRulesTest {
         assertTrue(runCatching { AccountingRules.lineTotal(Long.MAX_VALUE, 2f) }.isFailure)
         assertTrue(runCatching { AccountingRules.lineTotal(1, Float.NaN) }.isFailure)
     }
+    @Test fun percentageCalculationsUseIntegerPrecision() {
+        assertEquals(1000000L, AccountingRules.percentageAmount(100000001L, 1))
+        assertEquals(99L, AccountingRules.percentageAmount(199L, 50))
+        assertEquals(-99L, AccountingRules.percentageAmount(-199L, 50))
+    }
     @Test fun returnsSubtractRatherThanInflateSales() {
         assertEquals(80L, AccountingRules.netSale(100, false) + AccountingRules.netSale(20, true))
         assertEquals(-20L, AccountingRules.netSale(20, true))

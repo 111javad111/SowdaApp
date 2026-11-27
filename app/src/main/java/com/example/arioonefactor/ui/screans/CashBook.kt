@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
@@ -36,6 +37,7 @@ import com.example.arioonefactor.viewModel.CashEvent
 fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewModel()) {
     val state by vm.state.collectAsState()
     val busy by vm.busy.collectAsState()
+    val formError by vm.formError.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -69,6 +71,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
     if (editorOpen) CashEntryDialog(
         entry = editing,
         today = vm.today,
+        error = formError,
         busy = busy,
         onDismiss = { if (!busy) editorOpen = false },
         onSave = { title, category, amount, income, date, note ->
@@ -95,7 +98,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
         },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { if (!busy) { editing = null; editorOpen = true } }) { Icon(Icons.Default.Add, "ثبت درآمد یا هزینه") }
+            FloatingActionButton(onClick = { if (!busy) { vm.resetFormError(); editing = null; editorOpen = true } }) { Icon(Icons.Default.Add, "ثبت درآمد یا هزینه") }
         }
     ) { padding ->
         LazyColumn(
@@ -111,8 +114,8 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(query, { query = it.take(120); vm.search(query) }, Modifier.fillMaxWidth(), label = { Text("جستجوی عنوان، دسته یا یادداشت") }, singleLine = true)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(from, { from = it.take(10) }, Modifier.weight(1f), label = { Text("از تاریخ شمسی") }, placeholder = { Text("۱۴۰۵/۰۱/۰۱") }, singleLine = true)
-                            OutlinedTextField(to, { to = it.take(10) }, Modifier.weight(1f), label = { Text("تا تاریخ شمسی") }, placeholder = { Text("۱۴۰۵/۱۲/۲۹") }, singleLine = true)
+                            CashDateField(from, { from = it }, "از تاریخ", vm.today, Modifier.weight(1f))
+                            CashDateField(to, { to = it }, "تا تاریخ", vm.today, Modifier.weight(1f))
                         }
                         TextButton(onClick = { vm.setDates(from, to) }) { Text("اعمال بازه (خالی = همهٔ تاریخ‌ها)") }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -137,7 +140,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
             if (busy || state.loading) item(key = "loading") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (state.entries.isEmpty() && !state.loading) item(key = "empty") { Text("سندی در این بازه نیست. برای ثبت از دکمهٔ + استفاده کنید.", Modifier.padding(16.dp)) }
             items(state.entries, key = { it.id }) { entry ->
-                Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { editing = entry; editorOpen = true }) {
+                Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { vm.resetFormError(); editing = entry; editorOpen = true }) {
                     Row(Modifier.padding(12.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(entry.title, style = MaterialTheme.typography.titleMedium)
@@ -161,7 +164,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
 }
 
 @Composable
-private fun CashEntryDialog(entry: CashEntry?, today: String, busy: Boolean, onDismiss: () -> Unit, onSave: (String, String, String, Boolean, String, String) -> Unit) {
+private fun CashEntryDialog(entry: CashEntry?, today: String, error: String?, busy: Boolean, onDismiss: () -> Unit, onSave: (String, String, String, Boolean, String, String) -> Unit) {
     var title by rememberSaveable { mutableStateOf(entry?.title.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(entry?.category ?: "عمومی") }
     var amount by rememberSaveable { mutableStateOf(entry?.amount?.toString().orEmpty()) }
@@ -180,12 +183,38 @@ private fun CashEntryDialog(entry: CashEntry?, today: String, busy: Boolean, onD
                 OutlinedTextField(title, { title = it.take(120) }, label = { Text("عنوان *") }, singleLine = true, enabled = !busy)
                 OutlinedTextField(category, { category = it.take(60) }, label = { Text("دسته (اجاره، حقوق، حمل و...) *") }, singleLine = true, enabled = !busy)
                 OutlinedTextField(amount, { amount = it.take(16) }, label = { Text("مبلغ به تومان *") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy)
-                OutlinedTextField(date, { date = it.take(10) }, label = { Text("تاریخ شمسی *") }, singleLine = true, enabled = !busy)
+                CashDateField(date, { date = it }, "تاریخ شمسی *", today, enabled = !busy)
                 OutlinedTextField(note, { note = it.take(1000) }, label = { Text("یادداشت") }, minLines = 2, maxLines = 4, enabled = !busy)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text("ثبت این سند، ماندهٔ مشتری و اعتبار فاکتورها را تغییر نمی‌دهد.", style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton(enabled = !busy, onClick = { onSave(title, category, amount, income, date, note) }) { Text(if (busy) "در حال ذخیره…" else "ذخیره") } },
         dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text("انصراف") } }
+    )
+}
+
+@Composable
+private fun CashDateField(value: String, onChange: (String) -> Unit, label: String, today: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    var pickerOpen by remember { mutableStateOf(false) }
+    if (pickerOpen) {
+        val current = today.split('/').map { it.toInt() }
+        val selected = com.example.arioonefactor.accounting.AccountingRules.normalizeDate(value)
+            .ifBlank { today }.split('/').map { it.toInt() }
+        com.example.arioonefactor.utils.PersianDatePickerDialog(
+            maxYear = current[0] + 10, maxMonth = 12, maxDay = 30,
+            initialYear = selected[0].coerceIn(1300, current[0] + 10),
+            initialMonth = selected[1], initialDay = selected[2], minYear = 1300,
+            onDateSelected = { year, month, day ->
+                onChange(com.example.arioonefactor.accounting.AccountingRules.normalizeDate("$year/$month/$day"))
+                pickerOpen = false
+            },
+            onDismissRequest = { pickerOpen = false }
+        )
+    }
+    OutlinedTextField(
+        value, { onChange(it.take(10)) }, modifier,
+        label = { Text(label) }, placeholder = { Text("۱۴۰۵/۰۱/۰۱") }, singleLine = true, enabled = enabled,
+        trailingIcon = { IconButton(enabled = enabled, onClick = { pickerOpen = true }) { Icon(Icons.Default.CalendarMonth, "انتخاب $label") } }
     )
 }

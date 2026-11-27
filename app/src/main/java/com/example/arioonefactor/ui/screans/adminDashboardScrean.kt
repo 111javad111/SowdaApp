@@ -430,7 +430,7 @@ fun AdminDashboard(
                 ) {
                     Box(
                         modifier = Modifier.introShowCaseTarget(
-                            index = 10,
+                            index = 12,
                             content = {
                                 Text(
                                     text = "از اینجا می‌تونی بین صفحات مهم جابه‌جا بشی.",

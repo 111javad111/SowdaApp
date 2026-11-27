@@ -296,7 +296,7 @@ fun ManagedShape(
     val hasReturns = returnedDay != 0L || returnedMonth != 0L ||
             returnedYear != 0L || countReturnedItems > 0
 
-    // ⭐ مقادیر خالص = ناخالص منهای مرجوعی
+    // ViewModel already supplies net sales; do not subtract returns twice.
     val netDay = desSD
     val netMonth = desSM
     val netYear = desY

@@ -25,20 +25,26 @@ jobs:
           ls "$ANDROID_HOME/platforms"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: SQLite accounting regression tests
+        run: python3 tools/test_accounting_sql.py
       - name: Unit tests and debug APK
+        timeout-minutes: 20
         run: |
           set -o pipefail
           bash gradlew testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee build-log.txt
       - name: Surface actionable build errors
-        if: failure()
+        if: always()
         run: |
+          test -f build-log.txt || exit 0
           grep -E '(^e: |^FAILURE:|^> |^.*error:|Could not|not found|failed|requires)' build-log.txt | head -c 12000 | while IFS= read -r line; do
             echo "::error::$line"
           done
       - name: Upload installable test build
         uses: actions/upload-artifact@v4
         with:
-          name: Sowda-1.1.0-debug
+          name: Sowda-1.1.0-preview
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Upload test results

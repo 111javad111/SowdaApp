@@ -39,6 +39,11 @@ class ReceiptRepo @Inject constructor(
         require(lines.all { it.totalPrice == com.example.arioonefactor.accounting.AccountingRules.lineTotal(it.unitPrice, it.quantity) }) {
             "جمع قلم کالا معتبر نیست"
         }
+        val base = lines.fold(0L) { total, line ->
+            Math.addExact(total, com.example.arioonefactor.accounting.AccountingRules.netSale(line.totalPrice, line.returned))
+        }
+        val invoiceTotal = Math.addExact(Math.addExact(Math.subtractExact(base, receipt.disCount), receipt.tax), receipt.wage)
+        require(invoiceTotal == receipt.totalAmount) { "جمع فاکتور با اقلام آن مطابقت ندارد" }
         val currentBuyer = db.buyerDao().getBuyer(receipt.buyerId)
             ?: error("مشتری انتخاب‌شده وجود ندارد")
         val newBalance = Math.addExact(currentBuyer.buyerDebt, Math.subtractExact(receipt.totalAmount, receipt.paymentAmount))

@@ -32,6 +32,12 @@ object AccountingRules {
             .setScale(0, java.math.RoundingMode.DOWN).longValueExact()
     }
 
+    fun percentageAmount(base: Long, percent: Int): Long {
+        require(percent in 0..100)
+        return java.math.BigDecimal.valueOf(base).multiply(java.math.BigDecimal.valueOf(percent.toLong()))
+            .divide(java.math.BigDecimal.valueOf(100), 0, java.math.RoundingMode.DOWN).longValueExact()
+    }
+
     /** Money is an integer in the app's existing unit (toman); never parse via Float. */
     fun positiveMoney(raw: String): Long? = latinDigits(raw).trim().let {
         if (it.isEmpty() || it.any { char -> char !in '0'..'9' }) null
