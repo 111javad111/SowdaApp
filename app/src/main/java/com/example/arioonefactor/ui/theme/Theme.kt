@@ -1,6 +1,14 @@
 package com.example.arioonefactor.ui.theme
 
 
+import android.app.Activity
+import android.content.ContextWrapper
+import android.os.Build
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
+import androidx.core.view.WindowCompat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -64,6 +72,26 @@ fun AriooneFactorTheme(
         surfaceContainerLow = appTheme.background,
         surfaceContainerLowest = appTheme.background
     )
+
+    val view = LocalView.current
+    if (!view.isInEditMode) SideEffect {
+        var owner = view.context
+        while (owner is ContextWrapper && owner !is Activity) owner = owner.baseContext
+        (owner as? Activity)?.window?.let { window ->
+            @Suppress("DEPRECATION")
+            window.statusBarColor = colorScheme.background.toArgb()
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = colorScheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = colorScheme.background.luminance() > .5f
+                isAppearanceLightNavigationBars = colorScheme.background.luminance() > .5f
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
+        }
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

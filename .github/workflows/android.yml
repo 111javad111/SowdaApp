@@ -45,10 +45,16 @@ jobs:
       - name: Surface actionable build errors
         if: failure() || cancelled()
         run: |
-          test -f build-log.txt || exit 0
-          grep -E '(^e: |^FAILURE:|^> |^.*error:|Could not|not found|failed|requires)' build-log.txt | head -c 12000 | while IFS= read -r line; do
-            echo "::error::$line"
-          done
+          python3 - <<'PYERROR'
+          from pathlib import Path
+          import re
+          path = Path('build-log.txt')
+          if path.exists():
+              lines = path.read_text(errors='replace').splitlines()
+              important = [line for line in lines if re.search(r'(^e: |error:|FAILURE:|Could not|daemon disappeared|OutOfMemory|What went wrong)', line)]
+              for line in (important[-30:] + lines[-40:]):
+                  print('::error::' + line[:1200])
+          PYERROR
       - name: Upload installable test build
         uses: actions/upload-artifact@v4
         with:
