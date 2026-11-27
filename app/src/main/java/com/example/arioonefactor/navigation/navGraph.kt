@@ -112,9 +112,10 @@ fun Modifier.swipeToNavigate(
 
 
 @Composable
-fun SetupNavigation() {
-
-    val navController = rememberNavController()
+fun SetupNavigation(
+    navController: NavHostController = rememberNavController(),
+    startDestination: String = Screens.Splash.rout
+) {
 
     val currentRoute = getCurrentRoute(navController)
 
@@ -125,7 +126,7 @@ fun SetupNavigation() {
     ){
         NavHost(
             navController = navController,
-            startDestination = Screens.Splash.rout,
+            startDestination = startDestination,
             enterTransition = { fadeIn(animationSpec = tween(800)) },
             exitTransition = { fadeOut(animationSpec = tween(800)) }
 

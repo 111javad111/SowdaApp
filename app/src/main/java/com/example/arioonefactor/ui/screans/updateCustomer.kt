@@ -1,5 +1,15 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,10 +115,10 @@ fun UpdateCustomer(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("ویرایش مشخصات مشتری", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onBake() }) {
+                    SowdaIconButton(onClick = { onBake() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "ArrowBack",
@@ -129,7 +139,7 @@ fun UpdateCustomer(
                 onDismissRequest = { alert = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
-                Card(
+                SowdaCard(
                     modifier = Modifier
                         .fillMaxWidth(0.92f)
                         .wrapContentHeight(),
@@ -185,11 +195,11 @@ fun UpdateCustomer(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedButton(
+                            SowdaOutlinedButton(
                                 onClick = { alert = false },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -199,7 +209,7 @@ fun UpdateCustomer(
                                 )
                             }
 
-                            Button(
+                            SowdaButton(
                                 onClick = {
                                     buyer?.let {
                                         val amount = debt.toLongOrNull() ?: 0L
@@ -225,7 +235,7 @@ fun UpdateCustomer(
                                 },
                                 modifier = Modifier
                                     .weight(1.4f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -251,7 +261,7 @@ fun UpdateCustomer(
         ) {
 
             // ─── نوار راهنما ───
-            Surface(
+            SowdaSurface(
                 color = MaterialTheme.colorScheme.errorContainer,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -282,7 +292,7 @@ fun UpdateCustomer(
                 icon = Icons.Default.Store
             ) {
                 EditFieldLabel("نام مشتری / فروشگاه", required = true)
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     textStyle = TextStyle(
@@ -315,7 +325,7 @@ fun UpdateCustomer(
                 Spacer(Modifier.height(16.dp))
 
                 EditFieldLabel("شماره تماس", required = true)
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = phon,
                     onValueChange = { phon = it },
                     textStyle = TextStyle(
@@ -350,7 +360,7 @@ fun UpdateCustomer(
 
                 // ─── جنسیت ───
                 EditFieldLabel("جنسیت")
-                Surface(
+                SowdaSurface(
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
                     modifier = Modifier.fillMaxWidth()
@@ -424,7 +434,7 @@ fun UpdateCustomer(
 
                 Spacer(Modifier.height(4.dp))
 
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = debt,
                     onValueChange = { value ->
                         debt = value.filter { char -> char.isDigit() }
@@ -486,7 +496,7 @@ fun UpdateCustomer(
                 icon = Icons.Default.LocationOn
             ) {
                 EditFieldLabel("آدرس فروشگاه (اختیاری)")
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
                     textStyle = TextStyle(
@@ -513,12 +523,12 @@ fun UpdateCustomer(
             Spacer(Modifier.height(8.dp))
 
             // ─── دکمه ذخیره ───
-            Button(
+            SowdaButton(
                 onClick = { alert = true },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(
                     Icons.Default.Edit,
@@ -549,7 +559,7 @@ private fun EditFormSection(
     icon: ImageVector,
     content: @Composable () -> Unit
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(

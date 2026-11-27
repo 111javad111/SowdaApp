@@ -18,15 +18,7 @@ import androidx.compose.ui.unit.dp
 /** A restrained raised surface using ONLY the app's existing surface, ink and primary colors. */
 @Composable
 fun SoftCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(20.dp)
-    CompositionLocalProvider(LocalContentColor provides c.onSurface) {
-    Column(modifier
-        .shadow(6.dp, shape, clip = false, ambientColor = c.onSurface.copy(alpha = .10f), spotColor = c.primary.copy(alpha = .08f))
-        .background(c.surface, shape)
-        .border(1.dp, Brush.linearGradient(listOf(c.surface, c.onSurface.copy(alpha = .07f))), shape)
-        .clip(shape), content = content)
-    }
+    SowdaCard(modifier = modifier, content = content)
 }
 
 /** Labels and monetary values never compete for the same narrow row at large text sizes. */

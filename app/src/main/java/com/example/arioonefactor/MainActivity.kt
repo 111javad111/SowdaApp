@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                     checkAndEnableBluetooth()
                 }
 
-                AriooneFactorTheme(fontScale = fontScale, themeType = theme) {
+                AriooneFactorTheme(fontScale = 1f, themeType = theme) {
                     FixedSizeSp(fontScale) {
                         SetupNavigation()
                     }

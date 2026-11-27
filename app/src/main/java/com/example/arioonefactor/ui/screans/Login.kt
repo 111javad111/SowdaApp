@@ -1,5 +1,15 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.sowdaRelief
+
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -171,7 +181,7 @@ fun Login(
             onDismissRequest = { alert = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            Card(
+            SowdaCard(
                 modifier = Modifier
                     .fillMaxWidth(0.92f)
                     .wrapContentHeight(),
@@ -227,11 +237,11 @@ fun Login(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedButton(
+                        SowdaOutlinedButton(
                             onClick = { alert = false },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp),
+                                .heightIn(min = 52.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
@@ -241,7 +251,7 @@ fun Login(
                             )
                         }
 
-                        Button(
+                        SowdaButton(
                             onClick = {
                                 if (seller == null) {
 
@@ -286,7 +296,7 @@ fun Login(
                             },
                             modifier = Modifier
                                 .weight(1.4f)
-                                .height(52.dp),
+                                .heightIn(min = 52.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
@@ -317,7 +327,7 @@ fun Login(
         Column(
             Modifier
                 .fillMaxWidth()
-                .shadow(3.dp, RoundedCornerShape(24.dp))
+                .sowdaRelief(RoundedCornerShape(24.dp))
                 .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp))
         ) {
             Row(
@@ -327,7 +337,7 @@ fun Login(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconButton(onClick = { onBake() }) {
+                SowdaIconButton(onClick = { onBake() }) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
                         "ArrowBack",
@@ -439,7 +449,7 @@ fun Login(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // دکمه قبلی
-            Card(
+            SowdaCard(
                 onClick = {
                     if (number > 0) {
                         isMovingForward = true
@@ -467,7 +477,7 @@ fun Login(
             }
 
             // دکمه بعدی / تکمیل
-            Card(
+            SowdaCard(
                 onClick = {
                     if (number < 6) {
                         isMovingForward = false
@@ -512,8 +522,8 @@ fun LoginBody(
     Column(
         Modifier
             .fillMaxWidth()
-            .height(288.dp)
-            .shadow(3.dp, RoundedCornerShape(24.dp))
+            .heightIn(min = 288.dp)
+            .sowdaRelief(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp))
             .padding(24.dp, 20.dp),
         verticalArrangement = Arrangement.SpaceAround,
@@ -532,35 +542,35 @@ fun LoginBody(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Button(
+                SowdaButton(
                     onClick = { onGenderChanged(true) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor =
-                            if (isMan) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+                            if (isMan) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                     )
                 ) {
                     Text(
                         "آقا",
-                        color = Color.White
+                        color = if (isMan) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
                     )
                 }
-                Button(
+                SowdaButton(
                     onClick = { onGenderChanged(false) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (!isMan) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+                        containerColor = if (!isMan) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                     )
                 ) {
                     Text(
                         "خانم",
-                        color = Color.White
+                        color = if (!isMan) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
                     )
                 }
             }
         } else {
             // فیلد متنی معمولی برای بقیه سوالات
-            OutlinedTextField(
+            SowdaOutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
                 textStyle = MaterialTheme.typography.titleMedium,
@@ -568,7 +578,7 @@ fun LoginBody(
                     Text(
                         data.textBox,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFA59E9A)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f)
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -577,7 +587,7 @@ fun LoginBody(
                     Icon(
                         data.iconBox,
                         data.iconDes,
-                        tint = Color(0xFFA59E9A),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f),
                         modifier = Modifier.size(35.dp)
                     )
                 },
@@ -585,7 +595,7 @@ fun LoginBody(
                     focusedContainerColor = MaterialTheme.colorScheme.background,
                     unfocusedContainerColor = MaterialTheme.colorScheme.background,
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color(0xFFA59E9A)
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f)
                 )
             )
         }

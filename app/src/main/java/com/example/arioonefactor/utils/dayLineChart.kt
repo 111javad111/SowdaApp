@@ -1,5 +1,9 @@
 package com.example.arioonefactor.utils
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaSurface
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -145,7 +149,7 @@ fun UnifiedSalesProfitChart(receiptItems: List<ReceiptItem>) {
     }
     val weekHasReturns = weeklyData.any { it.hasReturn }
 
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(2.dp, 1.dp),
@@ -245,7 +249,7 @@ fun DaySalesProfitChart(receiptItems: List<ReceiptItem>) {
     val weeklyData = remember(receiptItems) { buildWeekData(receiptItems, 0) }
     val weekHasReturns = weeklyData.any { it.hasReturn }
 
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(2.dp, 1.dp),
@@ -329,7 +333,7 @@ private fun ReturnSummaryBar(
     val returnRatio = if (totalGross > 0L) (totalReturned * 100f / totalGross) else 0f
     val ratioText = String.format(Locale.US, "%.1f", returnRatio)
 
-    Surface(
+    SowdaSurface(
         shape = RoundedCornerShape(12.dp),
         color = ReturnAccent.copy(alpha = 0.10f),
         modifier = Modifier.fillMaxWidth()
@@ -361,7 +365,7 @@ private fun ReturnSummaryBar(
 
             Spacer(Modifier.width(8.dp))
 
-            Surface(
+            SowdaSurface(
                 shape = RoundedCornerShape(8.dp),
                 color = if (showReturns) ReturnAccent.copy(alpha = 0.20f) else Color.Transparent,
                 modifier = Modifier
@@ -402,7 +406,7 @@ private fun WeekNavigator(
     onNext: () -> Unit,
     font: FontFamily
 ) {
-    Surface(
+    SowdaSurface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.background,
         modifier = Modifier.fillMaxWidth()
@@ -414,7 +418,7 @@ private fun WeekNavigator(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(onClick = onPrev) {
+            SowdaIconButton(onClick = onPrev) {
                 Text("قبل", color = MaterialTheme.colorScheme.primary)
             }
 
@@ -434,7 +438,7 @@ private fun WeekNavigator(
                 )
             }
 
-            IconButton(
+            SowdaIconButton(
                 onClick = onNext,
                 enabled = weekInfo.isCurrentWeek.not()
             ) {

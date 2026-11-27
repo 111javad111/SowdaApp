@@ -1,5 +1,8 @@
 package com.example.arioonefactor.utils
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaSurface
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -143,7 +146,7 @@ fun UnifiedAnnualColumnChart(receiptItems: List<ReceiptItem>) {
     }
 
     if (annualData.isEmpty()) {
-        Card(
+        SowdaCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -206,7 +209,7 @@ fun UnifiedAnnualColumnChart(receiptItems: List<ReceiptItem>) {
 
     val textMeasurer = rememberTextMeasurer()
 
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp, 16.dp),
@@ -571,7 +574,7 @@ private fun AnnualReturnSummaryBar(
 
     val returnRatio = if (totalGross > 0L) (totalReturned * 100f / totalGross) else 0f
 
-    Surface(
+    SowdaSurface(
         shape = RoundedCornerShape(12.dp),
         color = AReturnAccent.copy(alpha = 0.10f),
         modifier = Modifier.fillMaxWidth()
@@ -599,7 +602,7 @@ private fun AnnualReturnSummaryBar(
 
                 Spacer(Modifier.width(8.dp))
 
-                Surface(
+                SowdaSurface(
                     shape = RoundedCornerShape(8.dp),
                     color = if (showReturns) AReturnAccent.copy(alpha = 0.20f)
                     else Color.Transparent,

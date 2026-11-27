@@ -1,5 +1,14 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTextButton
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -192,10 +201,10 @@ fun InvoiceScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text(appBarTitle, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(
+                    SowdaIconButton(
                         onClick = {
                             when (step) {
                                 STEP_BUYER -> onBake()
@@ -212,7 +221,7 @@ fun InvoiceScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = {
+                    SowdaTextButton(onClick = {
                         invoiceViewModel.clearAll()
                         onBake()
                     }) {
@@ -302,7 +311,7 @@ fun InvoiceScreen(
                             .padding(horizontal = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Surface(
+                        SowdaSurface(
                             color = MaterialTheme.colorScheme.errorContainer,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -429,7 +438,7 @@ fun SelectBuyer(buyers: List<Buyer>, content: (String, Int) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        OutlinedTextField(
+        SowdaOutlinedTextField(
             value = search,
             onValueChange = { search = it },
             placeholder = { Text("جستجوی مشتری...", color = MaterialTheme.colorScheme.onSurface) },
@@ -441,7 +450,7 @@ fun SelectBuyer(buyers: List<Buyer>, content: (String, Int) -> Unit) {
                 Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurface)
             },
             trailingIcon = {
-                if (search.isNotEmpty()) IconButton(onClick = { search = "" }) {
+                if (search.isNotEmpty()) SowdaIconButton(onClick = { search = "" }) {
                     Icon(Icons.Default.Clear, null, tint = MaterialTheme.colorScheme.onSurface)
                 }
             },
@@ -497,7 +506,7 @@ fun SelectProduct(
         ) {
 
             if (isReturnMode) {
-                Surface(
+                SowdaSurface(
                     color = accent.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -524,7 +533,7 @@ fun SelectProduct(
                 }
             }
 
-            OutlinedTextField(
+            SowdaOutlinedTextField(
                 value = search,
                 onValueChange = { search = it },
                 placeholder = {
@@ -546,7 +555,7 @@ fun SelectProduct(
                     )
                 },
                 trailingIcon = {
-                    if (search.isNotEmpty()) IconButton(onClick = { search = "" }) {
+                    if (search.isNotEmpty()) SowdaIconButton(onClick = { search = "" }) {
                         Icon(
                             Icons.Default.Clear,
                             null,
@@ -565,7 +574,7 @@ fun SelectProduct(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 90.dp)
+                contentPadding = PaddingValues(bottom = 112.dp)
             ) {
                 items(items = filteredProducts, key = { it.id }) { product ->
                     val isSelected = selectedIds.contains(product.id)
@@ -584,14 +593,14 @@ fun SelectProduct(
             }
         }
 
-        Surface(
+        SowdaSurface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             shadowElevation = 16.dp,
             color = MaterialTheme.colorScheme.surface
         ) {
-            Button(
+            SowdaButton(
                 onClick = { content(STEP_INVOICE, selectedIds.toList()) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -631,7 +640,7 @@ fun SelectProduct(
  * ══════════════════════════════════════════════════════════════ */
 @Composable
 private fun CustomerCard(name: String, debt: Long, content: (String) -> Unit) {
-    ElevatedCard(
+    SowdaCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.elevatedCardElevation(2.dp),
@@ -721,7 +730,7 @@ private fun ProductsSection(
         ) { content(STEP_PRODUCT) }
 
         if (products.isEmpty()) {
-            Surface(
+            SowdaSurface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
                 modifier = Modifier.fillMaxWidth()
@@ -784,7 +793,7 @@ private fun ReturnedSection(
         ) { content(STEP_RETURNED) }
 
         if (products.isEmpty()) {
-            Surface(
+            SowdaSurface(
                 shape = RoundedCornerShape(16.dp),
                 color = ReturnAccent.copy(alpha = 0.07f),
                 modifier = Modifier.fillMaxWidth()
@@ -845,7 +854,7 @@ private fun SectionHeader(
             fontWeight = FontWeight.Bold,
             color = accent
         )
-        Surface(
+        SowdaSurface(
             color = accent.copy(alpha = 0.1f),
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier.clickable { onClick() }
@@ -906,24 +915,24 @@ internal fun ProductItem(
                     Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     Text(if (isReturnMode) "مرجوعی • $type" else type, style = MaterialTheme.typography.bodySmall, color = accent)
                 }
-                IconButton(onClick = { content(id); receiptItem.removeAll { it.productName == title } }) {
+                SowdaIconButton(onClick = { content(id); receiptItem.removeAll { it.productName == title } }) {
                     Icon(Icons.Default.Delete, "حذف $title", tint = MaterialTheme.colorScheme.error)
                 }
             }
             Text("قیمت فروش به مشتری: ${(unitPrice ?: 0L).toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { onQuantityChange(formatQty((quantity - 1).coerceAtLeast(0f))) }, contentPadding = PaddingValues(8.dp)) { Text("−") }
-                OutlinedTextField(quantityText, { raw ->
+                SowdaOutlinedButton(onClick = { onQuantityChange(formatQty((quantity - 1).coerceAtLeast(0f))) }, contentPadding = PaddingValues(8.dp)) { Text("−") }
+                SowdaOutlinedTextField(quantityText, { raw ->
                     val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).replace('٫', '.')
                     if (value.length <= 12 && value.all { it.isDigit() || it == '.' } && value.count { it == '.' } <= 1) onQuantityChange(value)
                 }, Modifier.weight(1f), label = { Text("تعداد / مقدار") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
                     colors = sowdaFieldColors(), shape = RoundedCornerShape(12.dp))
-                OutlinedButton(onClick = { onQuantityChange(formatQty(quantity + 1)) }, contentPadding = PaddingValues(8.dp)) { Text("+") }
+                SowdaOutlinedButton(onClick = { onQuantityChange(formatQty(quantity + 1)) }, contentPadding = PaddingValues(8.dp)) { Text("+") }
             }
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { onQuantityChange(formatQty((quantity - 5).coerceAtLeast(0f))) }) { Text("۵−") }
-                TextButton(onClick = { onQuantityChange(formatQty(quantity + 5)) }) { Text("۵+") }
+                SowdaTextButton(onClick = { onQuantityChange(formatQty((quantity - 5).coerceAtLeast(0f))) }) { Text("۵−") }
+                SowdaTextButton(onClick = { onQuantityChange(formatQty(quantity + 5)) }) { Text("۵+") }
                 Text("${if (isReturnMode) "کسر" else "جمع"}: ${lineTotal.toString().toPriceFormat()} تومان",
                     modifier = Modifier.padding(vertical = 10.dp), color = accent,
                     fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
@@ -1040,7 +1049,7 @@ private fun BottomSummaryBar(
         derivedStateOf { buyerDebt + finalTotalPrice - paidAmount }
     }
 
-    ElevatedCard(
+    SowdaCard(
         shape = RoundedCornerShape(24.dp),
         elevation = CardDefaults.elevatedCardElevation(4.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -1048,7 +1057,7 @@ private fun BottomSummaryBar(
     ) {
         Column(modifier = Modifier.padding(15.dp)) {
 
-            OutlinedTextField(
+            SowdaOutlinedTextField(
                 value = amountText,
                 onValueChange = { amountText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { char -> char in '0'..'9' }.take(18) },
                 visualTransformation = PriceVisualTransformation(),
@@ -1078,7 +1087,7 @@ private fun BottomSummaryBar(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(
+                    SowdaOutlinedTextField(
                         value = percentDiscountText,
                         onValueChange = {
                             percentDiscountText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18).take(2)
@@ -1097,7 +1106,7 @@ private fun BottomSummaryBar(
                             )
                         }
                     )
-                    OutlinedTextField(
+                    SowdaOutlinedTextField(
                         value = flatDiscountText,
                         onValueChange = { flatDiscountText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18) },
                         visualTransformation = PriceVisualTransformation(),
@@ -1121,7 +1130,7 @@ private fun BottomSummaryBar(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(
+                    SowdaOutlinedTextField(
                         value = percentTaxText,
                         onValueChange = { percentTaxText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18).take(2) },
                         label = {
@@ -1138,7 +1147,7 @@ private fun BottomSummaryBar(
                             )
                         }
                     )
-                    OutlinedTextField(
+                    SowdaOutlinedTextField(
                         value = flatTaxText,
                         onValueChange = { flatTaxText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18) },
                         visualTransformation = PriceVisualTransformation(),
@@ -1158,7 +1167,7 @@ private fun BottomSummaryBar(
 
             if (wageB) {
                 Text("اعمال کارمزد روی فاکتور:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = wageText,
                     onValueChange = { wageText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18) },
                     visualTransformation = PriceVisualTransformation(),
@@ -1182,7 +1191,7 @@ private fun BottomSummaryBar(
             ) {
                 paymentOptions.forEach { option ->
                     val isSelected = selectedPaymentMethod == option
-                    Surface(
+                    SowdaSurface(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -1316,7 +1325,7 @@ private fun BottomSummaryBar(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Button(
+            SowdaButton(
                 enabled = !isSubmitting && (receiptItem.isNotEmpty() || returnedItem.isNotEmpty()),
                 onClick = {
                     if (currentCredits > 0) showSignatureDialog = true else onNoCredit()
@@ -1343,7 +1352,7 @@ private fun BottomSummaryBar(
             onDismissRequest = { showSignatureDialog = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            Card(
+            SowdaCard(
                 modifier = Modifier
                     .fillMaxWidth(0.97f)
                     .wrapContentHeight(),
@@ -1377,7 +1386,7 @@ private fun BottomSummaryBar(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedButton(
+                        SowdaOutlinedButton(
                             onClick = { clearTrigger++ },
                             modifier = Modifier
                                 .weight(1f)
@@ -1385,7 +1394,7 @@ private fun BottomSummaryBar(
                             shape = RoundedCornerShape(14.dp)
                         ) { Text("پاک‌کردن", color = Color.Red) }
 
-                        Button(
+                        SowdaButton(
                             enabled = !isSubmitting,
                             onClick = {
                                 if (isSubmitting) return@Button
@@ -1489,7 +1498,7 @@ fun CustomerCardModal(
         else -> "بستانکار"
     }
 
-    Card(
+    SowdaCard(
         onClick = { content(id) },
         modifier = Modifier
             .fillMaxWidth()
@@ -1592,7 +1601,7 @@ fun ProductCard(
         label = "backgroundColor"
     )
 
-    Card(
+    SowdaCard(
         onClick = { content(id) },
         modifier = Modifier
             .fillMaxWidth()

@@ -1,5 +1,10 @@
 package com.example.arioonefactor.utils
 
+import com.example.arioonefactor.ui.components.SowdaAlertDialog
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTextButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,10 +131,10 @@ fun PersianDatePickerDialog(
     val canGoNext = selectedYear < maxYear ||
             (selectedYear == maxYear && selectedMonth < maxMonth)
 
-    AlertDialog(
+    SowdaAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(
+            SowdaTextButton(
                 onClick = {
                     onDateSelected(selectedYear, selectedMonth, selectedDay)
                     onDismissRequest()
@@ -139,7 +144,7 @@ fun PersianDatePickerDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) { Text("انصراف") }
+            SowdaTextButton(onClick = onDismissRequest) { Text("انصراف") }
         },
         containerColor = MaterialTheme.colorScheme.background,
         title = {
@@ -167,7 +172,7 @@ fun PersianDatePickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // ماه قبل
-                    IconButton(
+                    SowdaIconButton(
                         onClick = {
                             if (selectedMonth > 1) selectedMonth--
                             else if (selectedYear > minYear) {
@@ -207,7 +212,7 @@ fun PersianDatePickerDialog(
                     }
 
                     // ماه بعد
-                    IconButton(
+                    SowdaIconButton(
                         onClick = {
                             if (selectedMonth < 12) selectedMonth++
                             else if (selectedYear < maxYear) {
@@ -272,7 +277,7 @@ fun PersianDatePickerDialog(
 
 @Composable
 private fun HeaderChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
+    SowdaSurface(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
         color = if (selected)

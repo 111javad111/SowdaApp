@@ -1,5 +1,10 @@
 package com.example.arioonefactor.utils.guide
 
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTextButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
@@ -88,7 +93,7 @@ fun GuideDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        SowdaSurface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .heightIn(max = 620.dp),
@@ -125,7 +130,7 @@ fun GuideDialog(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
-                    IconButton(onClick = onDismiss) {
+                    SowdaIconButton(onClick = onDismiss) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "بستن",
@@ -278,7 +283,7 @@ fun GuideDialog(
                 ) {
                     // ⭐ در گام اول به‌جای «قبلی»، «رد کردن» — فضا هدر نمی‌رود
                     if (isFirst) {
-                        TextButton(
+                        SowdaTextButton(
                             onClick = onDismiss,
                             modifier = Modifier.weight(1f)
                         ) {
@@ -288,7 +293,7 @@ fun GuideDialog(
                             )
                         }
                     } else {
-                        TextButton(
+                        SowdaTextButton(
                             onClick = { index-- },
                             modifier = Modifier.weight(1f)
                         ) {
@@ -296,11 +301,11 @@ fun GuideDialog(
                         }
                     }
 
-                    Button(
+                    SowdaButton(
                         onClick = { if (isLast) onFinish() else index++ },
                         modifier = Modifier
                             .weight(1.6f)
-                            .height(48.dp),
+                            .heightIn(min = 48.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Text(

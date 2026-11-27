@@ -1,5 +1,11 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.Crossfade
@@ -122,7 +128,7 @@ fun SellChart(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = {
                     Row(
                         Modifier.fillMaxWidth(),
@@ -135,7 +141,7 @@ fun SellChart(
                     }
                 },
                 navigationIcon = {
-                    IconButton(
+                    SowdaIconButton(
                         { onBack() }
                     ) {
                         Icon(
@@ -146,7 +152,7 @@ fun SellChart(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showGuide = true }) {
+                    SowdaIconButton(onClick = { showGuide = true }) {
                         Icon(
                             Icons.AutoMirrored.Filled.HelpOutline,
                             "راهنما",
@@ -401,7 +407,7 @@ fun ManagedShape(
         colors = listOf(ReturnAccent, ReturnAccent.copy(alpha = 0.85f))
     )
 
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -427,7 +433,7 @@ fun ManagedShape(
                     val isSelected = selectedIndex == item.id
                     val accent = if (item.isReturnTab) ReturnAccent else colorScheme.primary
 
-                    Card(
+                    SowdaCard(
                         onClick = { selectedIndex = item.id },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -497,10 +503,10 @@ fun ManagedShape(
                     topTabs.forEach { item ->
                         val isSelected = selectedIndex == item.id
 
-                        Card(
+                        SowdaCard(
                             onClick = { selectedIndex = item.id },
                             modifier = Modifier
-                                .height(45.dp)
+                                .heightIn(min = 45.dp)
                                 .weight(1f),
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.Transparent),
@@ -562,7 +568,7 @@ fun ManagedShape(
                 Spacer(Modifier.height(6.dp))
 
                 // ── کارت محتوای اصلی ──
-                Card(
+                SowdaCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
@@ -764,7 +770,7 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //            sideTabs.forEach { item ->
 //                val isSelected = selectedIndex == item.id
 //
-//                Card(
+//                SowdaCard(
 //                    onClick = { selectedIndex = item.id },
 //                    modifier = Modifier
 //                        .fillMaxWidth()
@@ -785,7 +791,7 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //                            style = MaterialTheme.typography.labelLarge, // سایز داینامیک متریال
 //                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
 //                            color = if (isSelected) MaterialTheme.colorScheme.primary
-//                            else MaterialTheme.colorScheme.onSurfaceVariant
+//                            else MaterialTheme.colorScheme.onSurface
 //                        )
 //                    }
 //                }
@@ -809,7 +815,7 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //            ) {
 //                topTabs.forEach { item ->
 //                    val isSelected = selectedIndex == item.id
-//                    Card(
+//                    SowdaCard(
 //                        onClick = { selectedIndex = item.id },
 //                        modifier = Modifier
 //                            .weight(1f)
@@ -833,7 +839,7 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //                                style = MaterialTheme.typography.labelLarge,
 //                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
 //                                color = if (isSelected) MaterialTheme.colorScheme.primary
-//                                else MaterialTheme.colorScheme.onSurfaceVariant
+//                                else MaterialTheme.colorScheme.onSurface
 //                            )
 //                        }
 //                    }
@@ -843,7 +849,7 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //            Spacer(Modifier.padding(5.dp))
 //
 //            // باکس لایه‌بندی شده و اصلی نمایش داده‌ها (تغییر به لایه پرمیوم SurfaceContainerHigh)
-//            Card(
+//            SowdaCard(
 //                modifier = Modifier
 //                    .fillMaxWidth()
 //                    .weight(1f),
@@ -871,7 +877,7 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //                            Text(
 //                                text = currentItem.title,
 //                                style = MaterialTheme.typography.titleMedium,
-//                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+//                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
 //                                fontWeight = FontWeight.Medium
 //                            )
 //
@@ -908,11 +914,11 @@ fun SalesDashboard(allReceiptItems: List<ReceiptItem>) {
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { monthKey = com.example.arioonefactor.accounting.SalesAnalytics.shiftMonth(monthKey, -1) }) {
+            SowdaIconButton(onClick = { monthKey = com.example.arioonefactor.accounting.SalesAnalytics.shiftMonth(monthKey, -1) }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "ماه قبل")
             }
             Text("${getJalaliMonthName(month)} $year", style = MaterialTheme.typography.titleMedium)
-            IconButton(onClick = { monthKey = com.example.arioonefactor.accounting.SalesAnalytics.shiftMonth(monthKey, 1) }) {
+            SowdaIconButton(onClick = { monthKey = com.example.arioonefactor.accounting.SalesAnalytics.shiftMonth(monthKey, 1) }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, "ماه بعد")
             }
         }
@@ -941,7 +947,7 @@ fun MonthNavigationHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onPrevious) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "ماه قبل") }
+        SowdaIconButton(onClick = onPrevious) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "ماه قبل") }
 
         Text(
             text = "$monthName $jy",
@@ -949,7 +955,7 @@ fun MonthNavigationHeader(
             fontWeight = FontWeight.Bold
         )
 
-        IconButton(onClick = onNext) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "ماه بعد") }
+        SowdaIconButton(onClick = onNext) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "ماه بعد") }
     }
 }
 

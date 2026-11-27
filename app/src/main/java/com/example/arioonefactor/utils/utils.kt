@@ -1,5 +1,10 @@
 package com.example.arioonefactor.utils
 
+import com.example.arioonefactor.ui.components.sowdaRelief
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaSurface
+
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -28,6 +33,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -176,10 +182,10 @@ fun ModernBottomAppBar(
         )
     }
 
-    Surface(
+    SowdaSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(82.dp)
+            .heightIn(min = 88.dp)
             .padding(vertical = 8.dp),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(22.dp),
@@ -187,7 +193,7 @@ fun ModernBottomAppBar(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(horizontal = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
@@ -199,6 +205,7 @@ fun ModernBottomAppBar(
                         isProfileCompleted
 
                 IslandNavItem(
+                    modifier = Modifier.weight(1f),
                     item = item,
                     isSelected = isSelected,
                     enabled = enabled,
@@ -253,96 +260,28 @@ fun IslandNavItem(
     item: BottomNavItemData,
     isSelected: Boolean,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-
-    val contentColor by animateColorAsState(
-        targetValue = when {
-            !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
-            isSelected -> primary
-            else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-        },
-        animationSpec = tween(280),
-        label = "contentColor"
-    )
-
-    val containerColor by animateColorAsState(
-        targetValue = if (isSelected) primary.copy(alpha = 0.13f) else Color.Transparent,
-        animationSpec = tween(280),
-        label = "containerColor"
-    )
-
-    // پرش نرم آیکون هنگام انتخاب
-    val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.08f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "iconScale"
-    )
-
-    // ارتفاع کپسول کمی بیشتر می‌شود تا حس برجستگی بدهد
-    val capsuleHeight by animateDpAsState(
-        targetValue = if (isSelected) 42.dp else 38.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "capsuleHeight"
-    )
-
-    Row(
-        modifier = Modifier
-            .height(capsuleHeight)
-            .clip(RoundedCornerShape(50))
-            .background(containerColor)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            )
-            .padding(horizontal = if (isSelected) 14.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+    val c = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
+    Column(
+        modifier = modifier
+            .padding(3.dp)
+            .heightIn(min = 64.dp)
+            .sowdaRelief(RoundedCornerShape(16.dp), inset = isSelected)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isSelected) c.primary.copy(alpha = .10f) else c.surface)
+            .selectable(selected = isSelected, enabled = true, role = androidx.compose.ui.semantics.Role.Tab,
+                interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
+            .padding(horizontal = 2.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = item.icon,
-            contentDescription = item.label,
-            modifier = Modifier
-                .size(23.dp)
-                .scale(iconScale),
-            tint = contentColor
-        )
-
-        // متن فقط برای تب فعال — نرم باز و بسته می‌شود
-        AnimatedVisibility(
-            visible = isSelected,
-            enter = fadeIn(tween(220, delayMillis = 60)) +
-                    expandHorizontally(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        ),
-                        expandFrom = Alignment.Start
-                    ),
-            exit = fadeOut(tween(120)) +
-                    shrinkHorizontally(
-                        animationSpec = tween(180),
-                        shrinkTowards = Alignment.Start
-                    )
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    text = item.label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor,
-                    maxLines = 1
-                )
-            }
-        }
+        val ink = when { !enabled -> c.onSurface.copy(alpha = .4f); isSelected -> c.primary; else -> c.onSurface.copy(alpha = .7f) }
+        Icon(item.icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = ink)
+        Text(item.label, style = MaterialTheme.typography.labelSmall, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            color = ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

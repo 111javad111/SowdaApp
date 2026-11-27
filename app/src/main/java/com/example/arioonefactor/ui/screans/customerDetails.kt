@@ -1,5 +1,16 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaCenterAlignedTopAppBar
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTextButton
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -166,10 +177,10 @@ fun CustomerDetails(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            SowdaCenterAlignedTopAppBar(
                 title = { Text("مشخصات مشتری", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBake) {
+                    SowdaIconButton(onClick = onBake) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "بازگشت",
@@ -178,7 +189,7 @@ fun CustomerDetails(
                     }
                 },
                 actions = {
-                    TextButton(
+                    SowdaTextButton(
                         onClick = {
                             navController.navigate("${Screens.UpdateCustomer.rout}/$id")
                         }
@@ -212,11 +223,11 @@ fun CustomerDetails(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
+                    SowdaOutlinedButton(
                         onClick = { showDeleteAlert = true },
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
@@ -233,13 +244,13 @@ fun CustomerDetails(
                         )
                     }
 
-                    Button(
+                    SowdaButton(
                         onClick = {
                             navController.navigate("${Screens.UpdateCustomer.rout}/$id")
                         },
                         modifier = Modifier
                             .weight(1.6f)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
@@ -266,7 +277,7 @@ fun CustomerDetails(
                 onDismissRequest = { alert = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
-                Card(
+                SowdaCard(
                     modifier = Modifier
                         .fillMaxWidth(0.92f)
                         .wrapContentHeight(),
@@ -351,11 +362,11 @@ fun CustomerDetails(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedButton(
+                            SowdaOutlinedButton(
                                 onClick = { alert = false },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -365,7 +376,7 @@ fun CustomerDetails(
                                 )
                             }
 
-                            Button(
+                            SowdaButton(
                                 onClick = {
                                     val updatedBuyer =
                                         buyer?.copy(buyerDebt = finalDebt) ?: return@Button
@@ -393,7 +404,7 @@ fun CustomerDetails(
                                 },
                                 modifier = Modifier
                                     .weight(1.4f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -414,7 +425,7 @@ fun CustomerDetails(
                 onDismissRequest = { showDeleteAlert = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
-                Card(
+                SowdaCard(
                     modifier = Modifier
                         .fillMaxWidth(0.92f)
                         .wrapContentHeight(),
@@ -471,11 +482,11 @@ fun CustomerDetails(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedButton(
+                            SowdaOutlinedButton(
                                 onClick = { showDeleteAlert = false },
                                 modifier = Modifier
                                     .weight(1.4f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -485,7 +496,7 @@ fun CustomerDetails(
                                 )
                             }
 
-                            Button(
+                            SowdaButton(
                                 onClick = {
                                     showDeleteAlert = false
                                     scope.launch {
@@ -495,7 +506,7 @@ fun CustomerDetails(
                                 },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.onError
@@ -565,7 +576,7 @@ fun CustomerDetails(
                 Spacer(Modifier.height(2.dp))
 
                 // ─── کارت پروفایل ───
-                Card(
+                SowdaCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(
@@ -584,7 +595,7 @@ fun CustomerDetails(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .border(
                                         width = 4.dp,
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
@@ -701,7 +712,7 @@ fun CustomerDetails(
                     title = "ثبت پرداختی",
                     icon = Icons.Default.Payments
                 ) {
-                    OutlinedTextField(
+                    SowdaOutlinedTextField(
                         value = amountText,
                         onValueChange = {
                             amountText = it.filter { char -> char.isDigit() }
@@ -743,7 +754,7 @@ fun CustomerDetails(
                             else -> CreditGreen
                         }
 
-                        Surface(
+                        SowdaSurface(
                             shape = RoundedCornerShape(12.dp),
                             color = previewColor.copy(alpha = 0.10f),
                             modifier = Modifier.fillMaxWidth()
@@ -775,12 +786,12 @@ fun CustomerDetails(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Button(
+                    SowdaButton(
                         onClick = { alert = true },
                         enabled = buyer != null && paidAmount > 0L,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
+                            .heightIn(min = 56.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             disabledContainerColor = MaterialTheme.colorScheme.background
@@ -801,7 +812,7 @@ fun CustomerDetails(
                     }
                 }
 
-                Card(
+                SowdaCard(
                     onClick = {
                         navController.navigate("${Screens.AccountDetails.rout}/$id")
                     },
@@ -824,7 +835,7 @@ fun CustomerDetails(
 
 
                 // ─── سوییچ سوابق ───
-                Surface(
+                SowdaSurface(
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
                     modifier = Modifier.fillMaxWidth()
@@ -994,7 +1005,7 @@ private fun DetailSection(
     icon: ImageVector,
     content: @Composable () -> Unit
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -1042,11 +1053,11 @@ private fun PaymentTypeOption(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
+    SowdaSurface(
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        else MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1074,7 +1085,7 @@ private fun HistoryTab(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
+    SowdaSurface(
         modifier = modifier
             .height(46.dp)
             .clickable { onClick() },
@@ -1107,7 +1118,7 @@ private fun HistoryTab(
 
 @Composable
 private fun EmptyHistoryCard(text: String) {
-    Surface(
+    SowdaSurface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
         modifier = Modifier
@@ -1152,7 +1163,7 @@ fun ReceiptCardCustomer(
         else -> CreditGreen
     }
 
-    Card(
+    SowdaCard(
         onClick = {
             navController.navigate("${Screens.ReceiptPreview.rout}/$id")
         },
@@ -1269,7 +1280,7 @@ fun PaymentSuccessReceipt(
     onShareClick: () -> Unit,
     onClose: () -> Unit
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth(0.92f)
             .wrapContentHeight(),
@@ -1346,11 +1357,11 @@ fun PaymentSuccessReceipt(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedButton(
+                SowdaOutlinedButton(
                     onClick = onClose,
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp),
+                        .heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Text(
@@ -1360,11 +1371,11 @@ fun PaymentSuccessReceipt(
                     )
                 }
 
-                Button(
+                SowdaButton(
                     onClick = onShareClick,
                     modifier = Modifier
                         .weight(1.5f)
-                        .height(52.dp),
+                        .heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Icon(
@@ -1394,7 +1405,7 @@ fun PaymentSuccessReceipt1(
     typeAmount: String,
     date: String,
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth(0.92f)
             .wrapContentHeight()
@@ -1522,7 +1533,7 @@ fun PaymentCardCustomer(
         else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
     }
 
-    Card(
+    SowdaCard(
         onClick = { onClick(id) },
         modifier = Modifier
             .fillMaxWidth()

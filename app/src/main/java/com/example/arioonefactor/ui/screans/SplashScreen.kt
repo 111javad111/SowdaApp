@@ -1,5 +1,7 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.sowdaRelief
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.pm.PackageManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -85,7 +87,8 @@ fun CustomSplashScreen(onNavigationComplete: (route: String) -> Unit) {
                 painter = painterResource(id = R.drawable.sevda_combo), // نام فایل را چک کن
                 contentDescription = "Sevda Logo",
                 modifier = Modifier
-                    .size(160.dp) // اندازه لوگو را کمی بزرگتر کردم تا ۳ بعدی بودن مشخص شود
+                    .size(160.dp)
+                    .sowdaRelief(RoundedCornerShape(32.dp)) // اندازه لوگو را کمی بزرگتر کردم تا ۳ بعدی بودن مشخص شود
                     .padding(bottom = 16.dp)
             )
 

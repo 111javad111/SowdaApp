@@ -1,5 +1,12 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.widget.Toast
@@ -225,10 +232,10 @@ fun ReceiptPreview(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("پیش‌نمایش فاکتور", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(
+                    SowdaIconButton(
                         onClick = {
                             onBack()
                         }
@@ -241,7 +248,7 @@ fun ReceiptPreview(
                     }
                 },
                 actions = {
-                    IconButton(
+                    SowdaIconButton(
                         onClick = {
                             scope.launch {
                                 try {
@@ -303,7 +310,7 @@ fun ReceiptPreview(
 
             // ⭐ نوار مرجوعی — فقط اگر این فاکتور مرجوعی داشته باشد
             if (hasReturns) {
-                Surface(
+                SowdaSurface(
                     color = ReturnAccent.copy(alpha = 0.10f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -365,7 +372,7 @@ fun ReceiptPreview(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
 
-                Button(
+                SowdaButton(
                     onClick = {
                         handleAction {
                             if (context.hasBluetoothPermission()) doPrint()
@@ -405,7 +412,7 @@ fun ReceiptPreview(
                     }
                 }
 
-                Button(
+                SowdaButton(
                     onClick = {
                         scope.launch {
                             try {
@@ -442,7 +449,7 @@ fun ReceiptPreview(
             Row(
                 Modifier.fillMaxWidth()
             ) {
-                OutlinedButton(
+                SowdaOutlinedButton(
                     onClick = {
                         navController.navigate(Screens.AdminDashboard.rout) {
                             popUpTo(Screens.AdminDashboard.rout) { inclusive = true }
@@ -471,7 +478,7 @@ fun ReceiptPreview(
                 Spacer(Modifier.height(3.dp))
             }
 
-            OutlinedButton(
+            SowdaOutlinedButton(
                 onClick = {
                     scope.launch {
                         debugBitmap = thermalPrintGraphicsLayer.toImageBitmap()
@@ -627,7 +634,7 @@ fun ReceiptBody(
     val soldItems = receiptItem.filter { !it.returned }
     val returnedItems = receiptItem.filter { it.returned }
 
-    ElevatedCard(
+    SowdaCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(24.dp),
@@ -837,7 +844,7 @@ fun ResultReceipt(
     val invoiceFinal = receipt?.totalAmount
         ?: (netItemsTotal - discount + tax + wage)
 
-    ElevatedCard(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -1003,7 +1010,7 @@ fun CustomerCard(
     name: String = "جواد زمانی",
     phone: String = "09337812898"
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -1080,7 +1087,7 @@ fun CustomerCart(
     phone: String = "09337812898"
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Card(
+        SowdaCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
@@ -1189,7 +1196,7 @@ fun CustomerCart(
 fun BankeDetails(receipt: Receipt?) {
     if (receipt?.sellerIBAN.isNullOrBlank() && receipt?.sellerCN.isNullOrBlank()) return
 
-    ElevatedCard(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(
@@ -1289,7 +1296,7 @@ fun SellerInfoCard(
     address: String = "بدون آدرس",
     business: String = "بدون شغل"
 ) {
-    ElevatedCard(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(

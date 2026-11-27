@@ -1,5 +1,9 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaTextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
@@ -40,7 +44,7 @@ fun ProductSalesCalculator(items: List<ReceiptItem>) {
         else { from = first; to = last; appliedFrom = first; appliedTo = last; error = null; limit = 5 }
     }
     SoftCard(Modifier.fillMaxWidth().padding(10.dp)) {
-        TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+        SowdaTextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Default.Calculate, null)
             Spacer(Modifier.width(8.dp))
             Text("محاسبهٔ فروش هر محصول", style = MaterialTheme.typography.titleSmall)
@@ -48,7 +52,7 @@ fun ProductSalesCalculator(items: List<ReceiptItem>) {
         if (expanded) Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("امروز", "۷ روز", "ماه", "سال", "همه").forEach { label ->
-                    TextButton(onClick = {
+                    SowdaTextButton(onClick = {
                         val start = when (label) {
                             "امروز" -> today
                             "۷ روز" -> shamsiAddDays(today, -6)
@@ -62,9 +66,9 @@ fun ProductSalesCalculator(items: List<ReceiptItem>) {
             }
             CashDateField(from, { from = it }, "از تاریخ", today, Modifier.fillMaxWidth())
             CashDateField(to, { to = it }, "تا تاریخ", today, Modifier.fillMaxWidth())
-            Button(onClick = { apply(from, to) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("محاسبهٔ بازه") }
+            SowdaButton(onClick = { apply(from, to) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("محاسبهٔ بازه") }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("نام محصول") }, colors = sowdaFieldColors())
+            SowdaOutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("نام محصول") }, colors = sowdaFieldColors())
             Text("بازهٔ گزارش: $appliedFrom تا $appliedTo", style = MaterialTheme.typography.bodySmall)
             Text("تعداد خالص = فروش − مرجوعی؛ هر واحد جدا محاسبه می‌شود.", style = MaterialTheme.typography.bodySmall)
             if (visible.isEmpty()) Text("برای این محصول و بازه فروشی پیدا نشد.")
@@ -77,7 +81,7 @@ fun ProductSalesCalculator(items: List<ReceiptItem>) {
                 ValueLine("فروش خالص", "${total.netSales.toString().toPriceFormat()} تومان", accent = true)
                 ValueLine("مبلغ مرجوعی / سود اقلام", "${total.returnedAmount.toString().toPriceFormat()} / ${total.profit.toString().toPriceFormat()} تومان")
             }
-            if (visible.size > limit) TextButton(onClick = { limit += 5 }) { Text("نمایش محصولات بیشتر (${visible.size})") }
+            if (visible.size > limit) SowdaTextButton(onClick = { limit += 5 }) { Text("نمایش محصولات بیشتر (${visible.size})") }
         }
     }
 }

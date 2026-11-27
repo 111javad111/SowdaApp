@@ -1,5 +1,12 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaExtendedFloatingActionButton
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,10 +108,10 @@ fun CustomerList(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("لیست مشتری‌ها", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onBake() }) {
+                    SowdaIconButton(onClick = { onBake() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "Back",
@@ -121,7 +128,7 @@ fun CustomerList(
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        IconButton(
+                        SowdaIconButton(
                             onClick = { navController.navigate(Screens.AddCustomer.rout) }
                         ) {
                             Icon(
@@ -153,7 +160,7 @@ fun CustomerList(
                 Spacer(Modifier.height(2.dp))
 
                 // =============== 1. سرچ بار ===============
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
                     placeholder = {
@@ -174,7 +181,7 @@ fun CustomerList(
                     },
                     trailingIcon = {
                         if (search.isNotEmpty()) { // فقط وقتی متنی هست دکمه ضربدر رو نشون بده
-                            IconButton(onClick = { search = "" }) {
+                            SowdaIconButton(onClick = { search = "" }) {
                                 Icon(
                                     Icons.Default.Clear,
                                     "Clear",
@@ -206,7 +213,7 @@ fun CustomerList(
 
                     tabs.forEach { (key, label) ->
                         val isSelected = select == key
-                        Surface(
+                        SowdaSurface(
                             onClick = { select = key },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(14.dp),
@@ -280,7 +287,7 @@ fun CustomerList(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         // 🔥 پدینگ پایین برای اینکه آیتم‌های آخر زیر باتم‌بار و دکمه افزودن نروند!
-                        contentPadding = PaddingValues(bottom = 100.dp),
+                        contentPadding = PaddingValues(bottom = 112.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = displayedBuyers, key = { it.id }) { buyer ->
@@ -298,11 +305,11 @@ fun CustomerList(
             }
 
             // =============== 5. دکمه افزودن شناور (FAB) ===============
-            ExtendedFloatingActionButton(
+            SowdaExtendedFloatingActionButton(
                 onClick = { navController.navigate(Screens.AddCustomer.rout) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd) // گوشه پایین سمت راست
-                    .padding(bottom = 90.dp, end = 16.dp), // بالاتر از نوار پایین
+                    .padding(bottom = 112.dp, end = 16.dp), // بالاتر از نوار پایین
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),
@@ -389,7 +396,7 @@ fun CustomerCard(
         else -> CreditGreen
     }
 
-    Card(
+    SowdaCard(
         onClick = {
             navController.navigate("${Screens.CustomerDetails.rout}/$id")
         },
@@ -519,7 +526,7 @@ fun CustomerCard(
         isDebtor -> DebtRed
         else -> CreditGreen
     }
-    Card(
+    SowdaCard(
         onClick = {
             navController.navigate("${route}/$id")
         },

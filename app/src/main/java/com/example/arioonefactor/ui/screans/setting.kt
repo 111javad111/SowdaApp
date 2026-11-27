@@ -1,5 +1,15 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -215,10 +225,10 @@ fun Setting(
 
     Scaffold(
             topBar = {
-                TopAppBar(
+                SowdaTopAppBar(
                     title = { Text("تنظیمات", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
-                        IconButton(onClick = { onBake() }) {
+                        SowdaIconButton(onClick = { onBake() }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 "ArrowBack",
@@ -230,7 +240,7 @@ fun Setting(
                         containerColor = MaterialTheme.colorScheme.background
                     ),
                     actions = {
-                        IconButton(onClick = { showGuide = true }) {
+                        SowdaIconButton(onClick = { showGuide = true }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.HelpOutline,
                                 "راهنما",
@@ -254,7 +264,7 @@ fun Setting(
                     onDismissRequest = { alert = false },
                     properties = DialogProperties(usePlatformDefaultWidth = false)
                 ) {
-                    Card(
+                    SowdaCard(
                         modifier = Modifier
                             .fillMaxWidth(0.92f)
                             .wrapContentHeight(),
@@ -313,11 +323,11 @@ fun Setting(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                OutlinedButton(
+                                SowdaOutlinedButton(
                                     onClick = { alert = false },
                                     modifier = Modifier
                                         .weight(1.4f)
-                                        .height(52.dp),
+                                        .heightIn(min = 52.dp),
                                     shape = RoundedCornerShape(14.dp)
                                 ) {
                                     Text(
@@ -327,7 +337,7 @@ fun Setting(
                                     )
                                 }
 
-                                Button(
+                                SowdaButton(
                                     onClick = {
                                         scope.launch {
                                             try {
@@ -347,7 +357,7 @@ fun Setting(
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(52.dp),
+                                        .heightIn(min = 52.dp),
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.onError
@@ -445,7 +455,7 @@ fun Setting(
                             Text("A", fontWeight = FontWeight.Bold, fontSize = 22.sp)
                         }
 
-                        Surface(
+                        SowdaSurface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
                             modifier = Modifier
@@ -513,7 +523,7 @@ fun Setting(
                         AppThemeType.entries.forEach { theme ->
                             val isSelected = theme == currentTheme
 
-                            Surface(
+                            SowdaSurface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 2.dp)
@@ -578,7 +588,7 @@ fun Setting(
                     // ═══════════ پشتیبانی ═══════════
                     SectionLabel("پشتیبانی")
 
-                    Card(
+                    SowdaCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
@@ -708,7 +718,7 @@ private fun ProfileCard(
     isNew: Boolean,
     onEdit: () -> Unit
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -725,7 +735,7 @@ private fun ProfileCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .background(MaterialTheme.colorScheme.surface)
                             .border(
                                 3.dp,
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
@@ -780,11 +790,11 @@ private fun ProfileCard(
 
             Spacer(Modifier.height(14.dp))
 
-            OutlinedButton(
+            SowdaOutlinedButton(
                 onClick = onEdit,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .heightIn(min = 48.dp),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Icon(
@@ -806,7 +816,7 @@ private fun ProfileCard(
 
 @Composable
 private fun ProfileLine(label: String, value: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
             text = "$label: ",
             style = MaterialTheme.typography.labelMedium,
@@ -817,7 +827,7 @@ private fun ProfileLine(label: String, value: String) {
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-            maxLines = 1
+            maxLines = Int.MAX_VALUE
         )
     }
 }
@@ -843,7 +853,7 @@ private fun SettingCard(
     icon: ImageVector,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -1386,9 +1396,9 @@ fun ActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(
+    SowdaCard(
         onClick = onClick,
-        modifier = modifier.height(125.dp),
+        modifier = modifier.heightIn(min = 125.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -1400,8 +1410,8 @@ fun ActionCard(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
+                .fillMaxWidth()
+                .padding(14.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -1426,7 +1436,7 @@ fun ActionCard(
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1
+                maxLines = 3
             )
             if (subtitle.isNotBlank()) {
                 Text(
@@ -1434,7 +1444,7 @@ fun ActionCard(
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                    maxLines = 1
+                    maxLines = 3
                 )
             }
         }
@@ -1480,7 +1490,7 @@ fun FaqExpandableCard(faq: FaqItem) {
         label = "arrow_rotation"
     )
 
-    Surface(
+    SowdaSurface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
@@ -1554,7 +1564,7 @@ fun PasswordDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
+        SowdaCard(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight(),
@@ -1584,7 +1594,7 @@ fun PasswordDialog(
 
                 Spacer(Modifier.height(16.dp))
 
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text("رمز عبور") },
@@ -1592,7 +1602,7 @@ fun PasswordDialog(
                     shape = RoundedCornerShape(16.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        IconButton({ click = !click }) {
+                        SowdaIconButton({ click = !click }) {
                             Icon(
                                 if (click) Icons.Default.Visibility
                                 else Icons.Default.VisibilityOff,
@@ -1612,11 +1622,11 @@ fun PasswordDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedButton(
+                    SowdaOutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Text(
@@ -1626,12 +1636,12 @@ fun PasswordDialog(
                         )
                     }
 
-                    Button(
+                    SowdaButton(
                         onClick = { if (password.isNotEmpty()) onConfirm(password) },
                         enabled = password.isNotEmpty(),
                         modifier = Modifier
                             .weight(1.4f)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.background
@@ -1671,7 +1681,7 @@ fun PaperWidthSetting(
         PaperWidth.entries.forEach { paper ->
             val isSelected = selected == paper
 
-            Surface(
+            SowdaSurface(
                 shape = RoundedCornerShape(14.dp),
                 color = if (isSelected)
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)

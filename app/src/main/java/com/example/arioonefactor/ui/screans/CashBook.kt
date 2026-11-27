@@ -1,5 +1,13 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaAlertDialog
+import com.example.arioonefactor.ui.components.SowdaFilterChip
+import com.example.arioonefactor.ui.components.SowdaFloatingActionButton
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaTextButton
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import com.example.arioonefactor.ui.components.*
 import android.content.ClipData
 import android.content.Intent
@@ -81,29 +89,29 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
         }
     )
     deleting?.let { entry ->
-        AlertDialog(
+        SowdaAlertDialog(
             onDismissRequest = { deleting = null },
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("حذف سند؟") },
             text = { Text("سند «${entry.title}» حذف می‌شود. این کار قابل بازگشت نیست.") },
-            confirmButton = { TextButton(enabled = !busy, onClick = { vm.delete(entry); deleting = null }) { Text("حذف") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("انصراف") } }
+            confirmButton = { SowdaTextButton(enabled = !busy, onClick = { vm.delete(entry); deleting = null }) { Text("حذف") } },
+            dismissButton = { SowdaTextButton(onClick = { deleting = null }) { Text("انصراف") } }
         )
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("درآمد و هزینه", style = MaterialTheme.typography.titleMedium) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                navigationIcon = { IconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت") } },
-                actions = { IconButton(enabled = !busy, onClick = vm::export) { Icon(Icons.Default.Share, "خروجی CSV از تمام نتایج فیلترشده") } }
+                navigationIcon = { SowdaIconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت") } },
+                actions = { SowdaIconButton(enabled = !busy, onClick = vm::export) { Icon(Icons.Default.Share, "خروجی CSV از تمام نتایج فیلترشده") } }
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            FloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = { if (!busy) { vm.resetFormError(); editing = null; editorOpen = true } }) { Icon(Icons.Default.Add, "ثبت درآمد یا هزینه") }
+            SowdaFloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = { if (!busy) { vm.resetFormError(); editing = null; editorOpen = true } }) { Icon(Icons.Default.Add, "ثبت درآمد یا هزینه") }
         }
     ) { padding ->
         LazyColumn(
@@ -117,20 +125,20 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
             item(key = "filters") {
                 SoftCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { filtersExpanded = !filtersExpanded }, modifier = Modifier.fillMaxWidth()) {
+                        SowdaTextButton(onClick = { filtersExpanded = !filtersExpanded }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (filtersExpanded) "بستن جست‌وجو و بازه" else "جست‌وجو و انتخاب بازهٔ زمانی")
                         }
                         if (filtersExpanded) {
-                        OutlinedTextField(query, { query = it.take(120); vm.search(query) }, Modifier.fillMaxWidth(), label = { Text("جستجوی عنوان، دسته یا یادداشت") }, singleLine = true, colors = sowdaFieldColors())
+                        SowdaOutlinedTextField(query, { query = it.take(120); vm.search(query) }, Modifier.fillMaxWidth(), label = { Text("جستجوی عنوان، دسته یا یادداشت") }, singleLine = true, colors = sowdaFieldColors())
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             CashDateField(from, { from = it }, "از تاریخ", vm.today, Modifier.fillMaxWidth())
                             CashDateField(to, { to = it }, "تا تاریخ", vm.today, Modifier.fillMaxWidth())
                         }
-                        TextButton(onClick = { if (vm.setDates(from, to)) filtersExpanded = false }) { Text("اعمال بازه (خالی = همهٔ تاریخ‌ها)") }
+                        SowdaTextButton(onClick = { if (vm.setDates(from, to)) filtersExpanded = false }) { Text("اعمال بازه (خالی = همهٔ تاریخ‌ها)") }
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(-1 to "همه", 1 to "درآمد", 0 to "هزینه").forEach { (value, title) ->
-                                FilterChip(colors = sowdaChipColors(), selected = kind == value, onClick = { kind = value; vm.setKind(value) }, label = { Text(title) })
+                                SowdaFilterChip(colors = sowdaChipColors(), selected = kind == value, onClick = { kind = value; vm.setKind(value) }, label = { Text(title) })
                             }
                         }
                     }
@@ -162,15 +170,15 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
                             Text("${entry.amount.toString().toPriceFormat()} تومان", color = MaterialTheme.colorScheme.primary)
                             if (entry.note.isNotBlank()) Text(entry.note, maxLines = 2, style = MaterialTheme.typography.bodySmall)
                         }
-                        IconButton(enabled = !busy, onClick = { deleting = entry }) { Icon(Icons.Default.Delete, "حذف ${entry.title}") }
+                        SowdaIconButton(enabled = !busy, onClick = { deleting = entry }) { Icon(Icons.Default.Delete, "حذف ${entry.title}") }
                     }
                 }
             }
             if (state.summary.count > 100) item(key = "pages") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(enabled = state.page > 0 && !state.loading, onClick = { vm.movePage(-1) }) { Text("قبلی") }
+                    SowdaTextButton(enabled = state.page > 0 && !state.loading, onClick = { vm.movePage(-1) }) { Text("قبلی") }
                     Text("صفحهٔ ${state.page + 1}", Modifier.padding(top = 12.dp))
-                    TextButton(enabled = (state.page + 1L) * 100 < state.summary.count && !state.loading, onClick = { vm.movePage(1) }) { Text("بعدی") }
+                    SowdaTextButton(enabled = (state.page + 1L) * 100 < state.summary.count && !state.loading, onClick = { vm.movePage(1) }) { Text("بعدی") }
                 }
             }
         }
@@ -185,27 +193,27 @@ private fun CashEntryDialog(entry: CashEntry?, today: String, error: String?, bu
     var income by rememberSaveable { mutableStateOf(entry?.income ?: false) }
     var date by rememberSaveable { mutableStateOf(entry?.date ?: today) }
     var note by rememberSaveable { mutableStateOf(entry?.note.orEmpty()) }
-    AlertDialog(
+    SowdaAlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(if (entry == null) "ثبت سند مالی" else "ویرایش سند مالی") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(colors = sowdaChipColors(), selected = income, onClick = { income = true }, label = { Text("درآمد") }, enabled = !busy)
-                    FilterChip(colors = sowdaChipColors(), selected = !income, onClick = { income = false }, label = { Text("هزینه") }, enabled = !busy)
+                    SowdaFilterChip(colors = sowdaChipColors(), selected = income, onClick = { income = true }, label = { Text("درآمد") }, enabled = !busy)
+                    SowdaFilterChip(colors = sowdaChipColors(), selected = !income, onClick = { income = false }, label = { Text("هزینه") }, enabled = !busy)
                 }
-                OutlinedTextField(title, { title = it.take(120) }, label = { Text("عنوان *") }, singleLine = true, enabled = !busy, colors = sowdaFieldColors())
-                OutlinedTextField(category, { category = it.take(60) }, label = { Text("دسته (اجاره، حقوق، حمل و...) *") }, singleLine = true, enabled = !busy, colors = sowdaFieldColors())
-                OutlinedTextField(amount, { amount = it.take(16) }, label = { Text("مبلغ به تومان *") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, colors = sowdaFieldColors())
+                SowdaOutlinedTextField(title, { title = it.take(120) }, label = { Text("عنوان *") }, singleLine = true, enabled = !busy, colors = sowdaFieldColors())
+                SowdaOutlinedTextField(category, { category = it.take(60) }, label = { Text("دسته (اجاره، حقوق، حمل و...) *") }, singleLine = true, enabled = !busy, colors = sowdaFieldColors())
+                SowdaOutlinedTextField(amount, { amount = it.take(16) }, label = { Text("مبلغ به تومان *") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, colors = sowdaFieldColors())
                 CashDateField(date, { date = it }, "تاریخ شمسی *", today, enabled = !busy)
-                OutlinedTextField(note, { note = it.take(1000) }, label = { Text("یادداشت") }, minLines = 2, maxLines = 4, enabled = !busy, colors = sowdaFieldColors())
+                SowdaOutlinedTextField(note, { note = it.take(1000) }, label = { Text("یادداشت") }, minLines = 2, maxLines = 4, enabled = !busy, colors = sowdaFieldColors())
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text("ثبت این سند، ماندهٔ مشتری و اعتبار فاکتورها را تغییر نمی‌دهد.", style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(enabled = !busy, onClick = { onSave(title, category, amount, income, date, note) }) { Text(if (busy) "در حال ذخیره…" else "ذخیره") } },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text("انصراف") } }
+        confirmButton = { SowdaTextButton(enabled = !busy, onClick = { onSave(title, category, amount, income, date, note) }) { Text(if (busy) "در حال ذخیره…" else "ذخیره") } },
+        dismissButton = { SowdaTextButton(enabled = !busy, onClick = onDismiss) { Text("انصراف") } }
     )
 }
 
@@ -227,9 +235,9 @@ fun CashDateField(value: String, onChange: (String) -> Unit, label: String, toda
             onDismissRequest = { pickerOpen = false }
         )
     }
-    OutlinedTextField(
+    SowdaOutlinedTextField(
         value, { onChange(it.take(10)) }, modifier,
         label = { Text(label) }, placeholder = { Text("۱۴۰۵/۰۱/۰۱") }, singleLine = true, enabled = enabled, colors = sowdaFieldColors(),
-        trailingIcon = { IconButton(enabled = enabled, onClick = { pickerOpen = true }) { Icon(Icons.Default.CalendarMonth, "انتخاب $label") } }
+        trailingIcon = { SowdaIconButton(enabled = enabled, onClick = { pickerOpen = true }) { Icon(Icons.Default.CalendarMonth, "انتخاب $label") } }
     )
 }

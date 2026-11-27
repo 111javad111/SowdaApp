@@ -1,5 +1,10 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaCenterAlignedTopAppBar
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaTextButton
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -77,7 +82,7 @@ fun GuideScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            SowdaCenterAlignedTopAppBar(
                 title = {
                     Text(
                         "راهنمای برنامه",
@@ -86,7 +91,7 @@ fun GuideScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    SowdaIconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "بازگشت",
@@ -129,7 +134,7 @@ fun GuideScreen(
             }
             item {
                 Spacer(Modifier.height(12.dp))
-                TextButton(
+                SowdaTextButton(
                     onClick = {
                         scope.launch { guideStore.resetAllGuides() }
                     },
@@ -166,7 +171,7 @@ private fun TopicCard(
         label = "chevron"
     )
 
-    ElevatedCard(
+    SowdaCard(
         Modifier
             .fillMaxWidth()
             .animateContentSize(tween(250)),

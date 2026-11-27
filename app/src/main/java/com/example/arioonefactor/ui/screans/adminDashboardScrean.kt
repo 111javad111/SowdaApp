@@ -1,5 +1,18 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import com.example.arioonefactor.ui.components.sowdaRelief
+
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTextButton
+
 import android.content.Context
 import android.os.Build
 import android.widget.Toast
@@ -210,7 +223,7 @@ fun AdminDashboard(
                     Column(
                         Modifier.fillMaxSize(),
                     ) {
-                        OutlinedTextField(
+                        SowdaOutlinedTextField(
                             value = search,
                             onValueChange = { search = it },
                             placeholder = {
@@ -233,7 +246,7 @@ fun AdminDashboard(
                             },
                             trailingIcon = {
                                 if (search.isNotEmpty()) { // فقط وقتی متنی هست دکمه ضربدر رو نشون بده
-                                    IconButton(onClick = { search = "" }) {
+                                    SowdaIconButton(onClick = { search = "" }) {
                                         Icon(
                                             Icons.Default.Clear,
                                             "Clear",
@@ -268,7 +281,7 @@ fun AdminDashboard(
                                     .fillMaxSize()
                                     .padding(horizontal = 8.dp),
                                 // 🔥 پدینگ پایین برای اینکه آیتم‌های آخر زیر باتم‌بار و دکمه افزودن نروند!
-                                contentPadding = PaddingValues(bottom = 100.dp),
+                                contentPadding = PaddingValues(bottom = 112.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 items(items = displayedBuyers, key = { it.id }) { buyer ->
@@ -371,19 +384,21 @@ fun AdminDashboard(
                             )
                         )
 
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val columns = if (maxWidth < 380.dp || LocalDensity.current.fontScale > 1.1f) 2 else 3
                         FlowRow(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 90.dp),
+                                .padding(bottom = 112.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
-                            maxItemsInEachRow = 3
+                            maxItemsInEachRow = columns
                         ) {
                             cards.forEachIndexed { index, card ->
                                 val guide = dashboardMenoGuide.getOrNull(index)
 
                                 Box(
-                                    modifier = Modifier.fillMaxWidth(0.31f)
+                                    modifier = Modifier.fillMaxWidth(if (columns == 2) .48f else .31f)
                                 ) {
                                     ShopInfo(
                                         Modifier.introShowCaseTarget(
@@ -418,6 +433,7 @@ fun AdminDashboard(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }
@@ -459,7 +475,7 @@ fun AdminDashboard(
                             ), // برای جلوگیری از کلیک روی آیتم‌های زیرین
                         contentAlignment = Alignment.Center
                     ) {
-                        Card(
+                        SowdaCard(
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
@@ -538,7 +554,7 @@ fun ShopInfo(
         modifier = Modifier.then(modifier),
         contentAlignment = Alignment.Center
     ) {
-        Card(
+        SowdaCard(
             onClick = {
                 if (rout == "accountDetails") {
                     onClick()
@@ -569,7 +585,8 @@ fun ShopInfo(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
+                        .sowdaRelief(RoundedCornerShape(14.dp), inset = true)
                         .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
@@ -588,8 +605,7 @@ fun ShopInfo(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 3
                 )
             }
         }
@@ -609,7 +625,7 @@ fun ProfileHeaderCard(
 ) {
     val seller by viewModel.seller.collectAsState()
 
-    ElevatedCard(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(
@@ -651,9 +667,9 @@ fun ProfileHeaderCard(
             // خط جداکننده
             Box(
                 modifier = Modifier
-                    .height(40.dp)
+                    .heightIn(min = 40.dp)
                     .width(1.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f))
+                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.9f))
             )
 
             // شارژ حساب
@@ -697,7 +713,7 @@ fun ProfileHeaderCard(
                         .then(modifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    IconButton(
+                    SowdaIconButton(
                         { onClick() }
                     ) {
                         Icon(
@@ -728,7 +744,7 @@ fun PurchaseDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
+        SowdaCard(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight(),
@@ -784,7 +800,7 @@ fun PurchaseDialog(
                 receiptPackages.forEachIndexed { index, pack ->
                     val isPopular = index == 2 // فرض می‌کنیم بسته سوم پرطرفدار است
 
-                    Surface(
+                    SowdaSurface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -881,11 +897,11 @@ fun PurchaseDialog(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // دکمه انصراف
-                TextButton(
+                SowdaTextButton(
                     onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                 ) {
                     Text(
                         "فعلاً نه، ممنون",

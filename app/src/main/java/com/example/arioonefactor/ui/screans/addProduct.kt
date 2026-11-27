@@ -1,5 +1,15 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -121,11 +131,11 @@ fun AddProduct(
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets
             .exclude(WindowInsets.ime),
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 windowInsets = TopAppBarDefaults.windowInsets,
                 title = { Text("افزودن محصول جدید", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onBake() }) {
+                    SowdaIconButton(onClick = { onBake() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "ArrowBack",
@@ -152,7 +162,7 @@ fun AddProduct(
                 onDismissRequest = { alert = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
-                Card(
+                SowdaCard(
                     modifier = Modifier
                         .fillMaxWidth(0.92f)
                         .wrapContentHeight(),
@@ -208,11 +218,11 @@ fun AddProduct(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedButton(
+                            SowdaOutlinedButton(
                                 onClick = { alert = false },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -222,7 +232,7 @@ fun AddProduct(
                                 )
                             }
 
-                            Button(
+                            SowdaButton(
                                 onClick = {
                                     if (name.isBlank() || price.toLongOrNull() == null || price.toLongOrNull()!! <= 0 ||
                                         sellePrice.toLongOrNull() == null || (consumerPrice.isNotBlank() && (consumerPrice.toLongOrNull() ?: 0L) <= 0L)) {
@@ -248,7 +258,7 @@ fun AddProduct(
                                 },
                                 modifier = Modifier
                                     .weight(1.4f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -275,7 +285,7 @@ fun AddProduct(
         ) {
 
             // ─── نوار راهنما ───
-            Surface(
+            SowdaSurface(
                 color = MaterialTheme.colorScheme.errorContainer,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -409,7 +419,7 @@ fun AddProduct(
                 icon = Icons.Default.Inventory
             ) {
                 ProductFieldLabel("نام محصول", required = true)
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     textStyle = TextStyle(
@@ -443,7 +453,7 @@ fun AddProduct(
 
                 // ─── دسته‌بندی ───
                 ProductFieldLabel("دسته‌بندی محصول")
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = group,
                     onValueChange = { group = it },
                     textStyle = TextStyle(
@@ -484,7 +494,7 @@ fun AddProduct(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         choos.forEach { choo ->
-                            Surface(
+                            SowdaSurface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
                                 modifier = Modifier
@@ -519,7 +529,7 @@ fun AddProduct(
                 icon = Icons.Default.Sell
             ) {
                 ProductFieldLabel("قیمت فروش شما به مشتری (هر واحد)", required = true)
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = price,
                     onValueChange = { price = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { char -> char.isDigit() }.take(12) },
                     visualTransformation = PriceVisualTransformation(),
@@ -562,7 +572,7 @@ fun AddProduct(
                 Spacer(Modifier.height(16.dp))
 
                 ProductFieldLabel("قیمت خرید", required = true)
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = sellePrice,
                     onValueChange = { sellePrice = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { char -> char.isDigit() }.take(12) },
                     visualTransformation = PriceVisualTransformation(),
@@ -604,7 +614,7 @@ fun AddProduct(
 
                 Spacer(Modifier.height(12.dp))
                 ProductFieldLabel("قیمت مصرف‌کننده (اختیاری)")
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = consumerPrice,
                     onValueChange = { raw -> consumerPrice = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).filter { it.isDigit() }.take(12) },
                     modifier = Modifier.fillMaxWidth(),
@@ -632,7 +642,7 @@ fun AddProduct(
                 icon = Icons.Default.Description
             ) {
                 ProductFieldLabel("توضیحات (اختیاری)")
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = details,
                     onValueChange = { details = it },
                     textStyle = TextStyle(
@@ -659,12 +669,12 @@ fun AddProduct(
             Spacer(Modifier.height(8.dp))
 
             // ─── دکمه ثبت ───
-            Button(
+            SowdaButton(
                 onClick = { alert = true },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(
                     Icons.Default.Inventory,
@@ -695,7 +705,7 @@ private fun ProductFormSection(
     icon: ImageVector,
     content: @Composable () -> Unit
 ) {
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(

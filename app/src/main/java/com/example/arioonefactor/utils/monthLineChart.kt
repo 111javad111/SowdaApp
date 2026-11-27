@@ -1,5 +1,8 @@
 package com.example.arioonefactor.utils
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaSurface
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -127,7 +130,7 @@ fun UnifiedMonthlySalesProfitChart(
     val vazirFont = remember { FontFamily(Font(R.font.vazirmatn_fd_regular)) }
 
     if (monthlyData.isEmpty()) {
-        Card(
+        SowdaCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -190,7 +193,7 @@ fun UnifiedMonthlySalesProfitChart(
 
     val textMeasurer = rememberTextMeasurer()
 
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(10.dp, 16.dp),
@@ -628,7 +631,7 @@ private fun MonthlyReturnSummaryBar(
 
     val returnRatio = if (totalGross > 0L) (totalReturned * 100f / totalGross) else 0f
 
-    Surface(
+    SowdaSurface(
         shape = RoundedCornerShape(12.dp),
         color = MReturnAccent.copy(alpha = 0.10f),
         modifier = Modifier.fillMaxWidth()
@@ -656,7 +659,7 @@ private fun MonthlyReturnSummaryBar(
 
                 Spacer(Modifier.width(8.dp))
 
-                Surface(
+                SowdaSurface(
                     shape = RoundedCornerShape(8.dp),
                     color = if (showReturns) MReturnAccent.copy(alpha = 0.20f)
                     else Color.Transparent,

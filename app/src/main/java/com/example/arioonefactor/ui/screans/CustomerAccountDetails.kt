@@ -1,5 +1,14 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaCenterAlignedTopAppBar
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaSurface
+
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -232,7 +241,7 @@ fun AccountDetails(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            SowdaCenterAlignedTopAppBar(
                 title = {
                     Text(
                         "گزارش معین",
@@ -240,7 +249,7 @@ fun AccountDetails(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    SowdaIconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "بازگشت",
@@ -252,7 +261,7 @@ fun AccountDetails(
                     containerColor = color.background
                 ),
                 actions = {
-                    IconButton(onClick = { showGuide = true }) {
+                    SowdaIconButton(onClick = { showGuide = true }) {
                         Icon(
                             Icons.AutoMirrored.Filled.HelpOutline,
                             "راهنما",
@@ -275,7 +284,7 @@ fun AccountDetails(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
+                    SowdaOutlinedButton(
                         onClick = {
                             scope.launch {
                                 try {
@@ -291,7 +300,7 @@ fun AccountDetails(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
@@ -309,7 +318,7 @@ fun AccountDetails(
                         )
                     }
 
-                    Button(
+                    SowdaButton(
                         onClick = {
                             if (context.hasBluetoothPermission()) doPrint()
                             else askBluetooth()
@@ -317,7 +326,7 @@ fun AccountDetails(
                         enabled = !isPrinting,
                         modifier = Modifier
                             .weight(1.4f)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         if (isPrinting) {
@@ -606,7 +615,7 @@ fun RepoInterval(
 
             tabs.forEach { (key, label) ->
                 val isSelected = selectedKey == key
-                Surface(
+                SowdaSurface(
                     onClick = { onPresetSelected(key) },
                     shape = RoundedCornerShape(12.dp),
                     color = if (isSelected) color.primary
@@ -629,7 +638,7 @@ fun RepoInterval(
 
             // نشانگر بازهٔ دستی
             if (selectedKey == "Custom") {
-                Surface(
+                SowdaSurface(
                     shape = RoundedCornerShape(12.dp),
                     color = color.primary
                 ) {
@@ -796,7 +805,7 @@ fun DateSelect(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    ElevatedCard(
+    SowdaCard(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -1016,7 +1025,7 @@ fun LedgerSummaryCard(
 ) {
     val state = finalBalance.debtState
 
-    ElevatedCard(
+    SowdaCard(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         elevation = CardDefaults.elevatedCardElevation(2.dp),

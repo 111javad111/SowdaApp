@@ -1,5 +1,11 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaExtendedFloatingActionButton
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -91,10 +97,10 @@ fun ProductList(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("لیست محصولات", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onBake() }) {
+                    SowdaIconButton(onClick = { onBake() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "Back",
@@ -111,7 +117,7 @@ fun ProductList(
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        IconButton(
+                        SowdaIconButton(
                             onClick = { navController.navigate(Screens.AddProduct.rout) }
                         ) {
                             Icon(
@@ -143,7 +149,7 @@ fun ProductList(
                 Spacer(Modifier.height(2.dp))
 
                 // ─── سرچ بار ───
-                OutlinedTextField(
+                SowdaOutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
                     placeholder = {
@@ -164,7 +170,7 @@ fun ProductList(
                     },
                     trailingIcon = {
                         if (search.isNotEmpty()) {
-                            IconButton(onClick = { search = "" }) {
+                            SowdaIconButton(onClick = { search = "" }) {
                                 Icon(
                                     Icons.Default.Clear,
                                     "Clear",
@@ -214,7 +220,7 @@ fun ProductList(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 100.dp),
+                        contentPadding = PaddingValues(bottom = 112.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
@@ -238,11 +244,11 @@ fun ProductList(
             }
 
             // ─── FAB ───
-            ExtendedFloatingActionButton(
+            SowdaExtendedFloatingActionButton(
                 onClick = { navController.navigate(Screens.AddProduct.rout) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(bottom = 90.dp, end = 16.dp),
+                    .padding(bottom = 112.dp, end = 16.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),
@@ -322,11 +328,11 @@ fun ProductCardOne(
 ) {
     val context = LocalContext.current
 
-    ElevatedCard(
+    SowdaCard(
         onClick = { navController.navigate("${Screens.ProductDetails.rout}/$id") },
         modifier = Modifier
             .fillMaxWidth()
-            .height(140.dp),
+            .heightIn(min = 140.dp),
         shape = RoundedCornerShape(20.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.elevatedCardColors(
@@ -335,8 +341,8 @@ fun ProductCardOne(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
+                .fillMaxWidth()
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // ─── عکس ───
@@ -383,7 +389,6 @@ fun ProductCardOne(
             // ─── اطلاعات ───
             Column(
                 modifier = Modifier
-                    .fillMaxHeight()
                     .weight(1f),
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.Start
@@ -398,8 +403,7 @@ fun ProductCardOne(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+
                         modifier = Modifier.weight(1f)
                     )
                     Icon(
@@ -420,7 +424,7 @@ fun ProductCardOne(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    Column {
                         Text(
                             text = (price ?: 0L).toString().toPriceFormat(),
                             style = MaterialTheme.typography.titleLarge,

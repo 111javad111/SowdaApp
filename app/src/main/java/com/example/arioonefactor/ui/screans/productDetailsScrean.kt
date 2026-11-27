@@ -1,5 +1,13 @@
 package com.example.arioonefactor.ui.screans
 
+import androidx.compose.foundation.layout.heightIn
+
+import com.example.arioonefactor.ui.components.SowdaButton
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -128,10 +136,10 @@ fun ProductDetails(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("جزئیات محصول", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onBake() }) {
+                    SowdaIconButton(onClick = { onBake() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "ArrowBack",
@@ -152,7 +160,7 @@ fun ProductDetails(
                 onDismissRequest = { showDeleteAlert = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
-                Card(
+                SowdaCard(
                     modifier = Modifier
                         .fillMaxWidth(0.92f)
                         .wrapContentHeight(),
@@ -209,11 +217,11 @@ fun ProductDetails(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedButton(
+                            SowdaOutlinedButton(
                                 onClick = { showDeleteAlert = false },
                                 modifier = Modifier
                                     .weight(1.4f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
@@ -223,7 +231,7 @@ fun ProductDetails(
                                 )
                             }
 
-                            Button(
+                            SowdaButton(
                                 onClick = {
                                     showDeleteAlert = false
                                     viewModel.deleteProduct(id)
@@ -231,7 +239,7 @@ fun ProductDetails(
                                 },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
+                                    .heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.onError
@@ -293,7 +301,7 @@ fun GeneralInformation(
         sellWeight.toInt().toString()
     else String.format(java.util.Locale.US, "%.2f", sellWeight)
 
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
@@ -308,7 +316,7 @@ fun GeneralInformation(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(240.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 if (img != null) {
@@ -479,7 +487,7 @@ fun MinorInformation(
     var expanded by remember { mutableStateOf(false) }
 
     // ─── قیمت‌گذاری ───
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -527,7 +535,7 @@ fun MinorInformation(
     Spacer(Modifier.height(10.dp))
 
     // ─── توضیحات ───
-    Card(
+    SowdaCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -578,11 +586,11 @@ fun MinorInformation(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedButton(
+        SowdaOutlinedButton(
             onClick = onDelete,
             modifier = Modifier
                 .weight(1f)
-                .height(56.dp),
+                .heightIn(min = 56.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
             Icon(
@@ -599,13 +607,13 @@ fun MinorInformation(
             )
         }
 
-        Button(
+        SowdaButton(
             onClick = {
                 navController.navigate("${Screens.UpdateProduct.rout}/$id")
             },
             modifier = Modifier
                 .weight(1.6f)
-                .height(56.dp),
+                .heightIn(min = 56.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
             Icon(

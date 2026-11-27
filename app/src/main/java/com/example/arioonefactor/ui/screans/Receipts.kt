@@ -1,5 +1,12 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaExtendedFloatingActionButton
+import com.example.arioonefactor.ui.components.SowdaIconButton
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.SowdaSurface
+import com.example.arioonefactor.ui.components.SowdaTopAppBar
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -77,10 +84,10 @@ fun Receipts(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
+            SowdaTopAppBar(
                 title = { Text("فاکتورها", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onBake() }) {
+                    SowdaIconButton(onClick = { onBake() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             "Back",
@@ -97,7 +104,7 @@ fun Receipts(
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        IconButton(
+                        SowdaIconButton(
                             onClick = { navController.navigate(Screens.CreateInvoice.rout) }
                         ) {
                             Icon(
@@ -132,11 +139,11 @@ fun Receipts(
             }
 
             // ================= 2. دکمه شناور (FAB) افزودن فاکتور =================
-            ExtendedFloatingActionButton(
+            SowdaExtendedFloatingActionButton(
                 onClick = { navController.navigate(Screens.CreateInvoice.rout) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(bottom = 90.dp, end = 16.dp), // قرارگیری دقیق بالای نوار پایین
+                    .padding(bottom = 112.dp, end = 16.dp), // قرارگیری دقیق بالای نوار پایین
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),
@@ -209,7 +216,7 @@ fun ReceiptScreenContent(
     Spacer(Modifier.height(2.dp))
 
     // --- بخش نوار جستجو ---
-    OutlinedTextField(
+    SowdaOutlinedTextField(
         value = search,
         onValueChange = { search = it },
         placeholder = {
@@ -230,7 +237,7 @@ fun ReceiptScreenContent(
         },
         trailingIcon = {
             if (search.isNotEmpty()) {
-                IconButton(onClick = { search = "" }) {
+                SowdaIconButton(onClick = { search = "" }) {
                     Icon(
                         Icons.Default.Clear,
                         "Clear",
@@ -254,7 +261,7 @@ fun ReceiptScreenContent(
     ) {
         items(days) { (id, label) ->
             val isSelected = select == id
-            Surface(
+            SowdaSurface(
                 onClick = { select = id },
                 shape = RoundedCornerShape(14.dp),
                 color = if (isSelected)
@@ -321,7 +328,7 @@ fun ReceiptScreenContent(
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 100.dp),
+            contentPadding = PaddingValues(bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // حلقه روی گروه‌های تاریخی
@@ -419,7 +426,7 @@ fun ReceiptCard(
         else -> CreditGreen // سبز استاندارد
     }
 
-    ElevatedCard(
+    SowdaCard(
         onClick = { navController.navigate("${Screens.ReceiptPreview.rout}/$id") },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),

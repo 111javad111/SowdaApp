@@ -1,5 +1,8 @@
 package com.example.arioonefactor.utils
 
+import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.SowdaSurface
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -144,7 +147,7 @@ fun DailySalesCollapsibleCard(
     val returnedProductsCount = productSummaries.count { it.hasReturn }
     val hasAnyReturn = totalReturned != 0L || returnedProductsCount > 0
 
-    Card(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -246,7 +249,7 @@ fun DailySalesCollapsibleCard(
             // ⭐ نوار هشدار مرجوعی
             if (hasAnyReturn) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Surface(
+                SowdaSurface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     color = ReturnAccent.copy(alpha = 0.10f)
@@ -421,7 +424,7 @@ private fun EmptySalesCard(
     font: FontFamily,
     text: String = "هنوز محصولی امروز فروخته نشده"
 ) {
-    ElevatedCard(
+    SowdaCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -462,7 +465,7 @@ private fun SummaryChip(
     font: FontFamily,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    SowdaSurface(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         color = color.copy(alpha = 0.08f)
@@ -526,7 +529,7 @@ fun ProductRow(
     val unitPrice = if (product.totalQuantity > 0f) product.totalSales / safeQty else 0L
     val unitProfit = if (product.totalQuantity > 0f) product.totalProfit / safeQty else 0L
 
-    Surface(
+    SowdaSurface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = if (isLast) 0.dp else 10.dp),
@@ -650,7 +653,7 @@ fun ProductRow(
                 }
 
                 // بج درصد حاشیه سود
-                Surface(
+                SowdaSurface(
                     shape = RoundedCornerShape(10.dp),
                     color = profitColor.copy(alpha = 0.12f)
                 ) {
@@ -682,7 +685,7 @@ fun ProductRow(
 
             /* ═══════ ⭐ نوار توضیح مرجوعی ═══════ */
             if (product.hasReturn) {
-                Surface(
+                SowdaSurface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp),
