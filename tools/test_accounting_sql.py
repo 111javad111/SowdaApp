@@ -36,6 +36,15 @@ class AccountingSqlTests(unittest.TestCase):
         plan = self.db.execute("EXPLAIN QUERY PLAN SELECT * FROM ReceiptItem WHERE receiptId=7").fetchall()
         self.assertTrue(any("index_ReceiptItem_receiptId" in row[3] for row in plan))
 
+    def test_optional_consumer_price_upgrade_preserves_existing_prices(self):
+        self.db.execute("CREATE TABLE Product(id INTEGER PRIMARY KEY, price INTEGER, sellePrice INTEGER)")
+        self.db.execute("INSERT INTO Product VALUES(1,125000,90000)")
+        migration = (SOURCE / "ConsumerPriceMigration.kt").read_text()
+        for statement in re.findall(r'db\.execSQL\("([^"\n]*)"\)', migration):
+            self.db.execute(statement)
+        self.assertEqual((125000, 90000, None), self.db.execute("SELECT price,sellePrice,consumerPrice FROM Product").fetchone())
+        self.assertIsNone(self.db.execute("SELECT consumerPrice FROM ReceiptItem").fetchone()[0])
+
     def test_pages_are_bounded_and_do_not_overlap(self):
         first = self.db.execute(self.queries[0], self.base()).fetchall()
         second = self.db.execute(self.queries[0], self.base(offset=100)).fetchall()

@@ -41,6 +41,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
     val formError by vm.formError.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var filtersExpanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var from by rememberSaveable { mutableStateOf("") }
     var to by rememberSaveable { mutableStateOf("") }
@@ -82,6 +83,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
     deleting?.let { entry ->
         AlertDialog(
             onDismissRequest = { deleting = null },
+            containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("حذف سند؟") },
             text = { Text("سند «${entry.title}» حذف می‌شود. این کار قابل بازگشت نیست.") },
             confirmButton = { TextButton(enabled = !busy, onClick = { vm.delete(entry); deleting = null }) { Text("حذف") } },
@@ -115,12 +117,17 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
             item(key = "filters") {
                 SoftCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { filtersExpanded = !filtersExpanded }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (filtersExpanded) "بستن جست‌وجو و بازه" else "جست‌وجو و انتخاب بازهٔ زمانی")
+                        }
+                        if (filtersExpanded) {
                         OutlinedTextField(query, { query = it.take(120); vm.search(query) }, Modifier.fillMaxWidth(), label = { Text("جستجوی عنوان، دسته یا یادداشت") }, singleLine = true, colors = sowdaFieldColors())
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             CashDateField(from, { from = it }, "از تاریخ", vm.today, Modifier.fillMaxWidth())
                             CashDateField(to, { to = it }, "تا تاریخ", vm.today, Modifier.fillMaxWidth())
                         }
-                        TextButton(onClick = { vm.setDates(from, to) }) { Text("اعمال بازه (خالی = همهٔ تاریخ‌ها)") }
+                        TextButton(onClick = { if (vm.setDates(from, to)) filtersExpanded = false }) { Text("اعمال بازه (خالی = همهٔ تاریخ‌ها)") }
+                        }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(-1 to "همه", 1 to "درآمد", 0 to "هزینه").forEach { (value, title) ->
                                 FilterChip(colors = sowdaChipColors(), selected = kind == value, onClick = { kind = value; vm.setKind(value) }, label = { Text(title) })
@@ -132,11 +139,15 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
             item(key = "summary") {
                 SoftCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("جمع نتایج فیلترشده", style = MaterialTheme.typography.titleMedium)
-                        Text("درآمد: ${state.summary.income.toString().toPriceFormat()} تومان")
-                        Text("هزینه: ${state.summary.expense.toString().toPriceFormat()} تومان")
-                        Text("ماندهٔ این دفتر: ${(state.summary.income - state.summary.expense).toString().toPriceFormat()} تومان")
-                        Text("${state.summary.count} سند — مستقل از سود فروش", style = MaterialTheme.typography.bodySmall)
+                        Text("ماندهٔ دفتر در بازهٔ انتخابی", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                        Text("${(state.summary.income - state.summary.expense).toString().toPriceFormat()} تومان",
+                            style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+                        ValueLine("درآمد", "${state.summary.income.toString().toPriceFormat()} تومان")
+                        ValueLine("هزینه", "${state.summary.expense.toString().toPriceFormat()} تومان")
+                        Text("${state.summary.count} سند • مستقل از سود فروش", style = MaterialTheme.typography.bodySmall)
+
                     }
                 }
             }

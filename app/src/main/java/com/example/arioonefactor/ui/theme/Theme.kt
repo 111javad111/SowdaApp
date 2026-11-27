@@ -31,16 +31,33 @@ fun AriooneFactorTheme(
 
     val colorScheme = lightColorScheme(
         primary = appTheme.primary,
-        onPrimary = appTheme.surfaceVariant,
+        onPrimary = if (themeType == AppThemeType.DARK) appTheme.background else appTheme.surface,
         secondary = appTheme.secondary,
-        secondaryContainer = appTheme.secondaryContainer,
+        onSecondary = if (themeType == AppThemeType.DARK) appTheme.background else appTheme.textPrimary,
+        secondaryContainer = appTheme.secondary.copy(alpha = .08f),
+        onSecondaryContainer = appTheme.textPrimary,
+        tertiary = appTheme.primary,
+        onTertiary = if (themeType == AppThemeType.DARK) appTheme.background else appTheme.surface,
+        tertiaryContainer = appTheme.primary.copy(alpha = .08f),
+        onTertiaryContainer = appTheme.textPrimary,
         background = appTheme.background,
         onBackground = appTheme.textPrimary,
         surface = appTheme.surface,
         onSurface = appTheme.textPrimary,
         error = appTheme.error,
         onError = appTheme.onError,
-        primaryContainer = appTheme.primaryVariant
+        primaryContainer = appTheme.primary.copy(alpha = .08f),
+        onPrimaryContainer = appTheme.textPrimary,
+        surfaceVariant = appTheme.surface,
+        onSurfaceVariant = appTheme.textPrimary.copy(alpha = .65f),
+        outline = appTheme.textPrimary.copy(alpha = .18f),
+        outlineVariant = appTheme.textPrimary.copy(alpha = .08f),
+        surfaceTint = appTheme.primary,
+        surfaceContainer = appTheme.surface,
+        surfaceContainerHigh = appTheme.surface,
+        surfaceContainerHighest = appTheme.surface,
+        surfaceContainerLow = appTheme.background,
+        surfaceContainerLowest = appTheme.background
     )
 
     MaterialTheme(

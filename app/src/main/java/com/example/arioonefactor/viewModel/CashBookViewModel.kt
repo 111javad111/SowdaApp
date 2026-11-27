@@ -71,12 +71,15 @@ class CashBookViewModel @Inject constructor(
         page.value = (page.value + delta).coerceIn(0, lastPage)
     }
 
-    fun setDates(from: String, to: String) {
+    fun setDates(from: String, to: String): Boolean {
         val start = if (from.isBlank()) "0001/01/01" else validDate(from)
         val end = if (to.isBlank()) "9999/12/30" else validDate(to)
         if (start == null || end == null || start > end) {
             message("بازهٔ تاریخ معتبر نیست؛ مانند ۱۴۰۵/۰۱/۰۱ وارد کنید")
-        } else filters.value = filters.value.copy(from = start, to = end)
+            return false
+        }
+        filters.value = filters.value.copy(from = start, to = end)
+        return true
     }
 
     private fun validDate(raw: String): String? {

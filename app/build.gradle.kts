@@ -40,9 +40,9 @@ android {
     buildTypes {
         debug {
             // Install the test build alongside the user's real accounting app; never require uninstalling it.
-            applicationIdSuffix = ".preview"
+            applicationIdSuffix = ".preview2"
             versionNameSuffix = "-preview"
-            resValue("string", "app_name", "سودا — آزمایشی")
+            resValue("string", "app_name", "سودا — آزمایشی ۲")
         }
         release {
             isMinifyEnabled = true

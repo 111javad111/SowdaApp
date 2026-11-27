@@ -167,7 +167,7 @@ def validate(db: sqlite3.Connection) -> dict:
         assert total == base - discount + tax + wage
         assert final == debt + total - paid
     assert db.execute("SELECT COUNT(*) FROM ReceiptItem WHERE returned=1 AND profit>=0").fetchone()[0] == 0
-    assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert db.execute("PRAGMA user_version").fetchone()[0] in (2, 3)
     return {table: db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in TABLES}
 
 
@@ -184,8 +184,12 @@ def main():
             db.execute("PRAGMA foreign_keys=ON")
             for statement in schema:
                 db.execute(statement)
-            db.execute("PRAGMA user_version=2")
+            modern = any(row[1] == "consumerPrice" for row in db.execute("PRAGMA table_info(Product)"))
+            db.execute(f"PRAGMA user_version={3 if modern else 2}")
             seed(db, args.date)
+            if modern:
+                db.execute("UPDATE Product SET consumerPrice=price*12/10")
+                db.execute("UPDATE ReceiptItem SET consumerPrice=(SELECT consumerPrice FROM Product WHERE Product.name=ReceiptItem.productName)")
             counts = validate(db)
         plaintext = database.read_bytes()
     salt, nonce = os.urandom(16), os.urandom(12)

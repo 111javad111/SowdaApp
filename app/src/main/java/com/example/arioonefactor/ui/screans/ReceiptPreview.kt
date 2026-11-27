@@ -56,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import com.example.arioonefactor.ui.components.CaptureDocument
 import com.example.arioonefactor.ui.components.InvoiceDocument
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -334,16 +335,7 @@ fun ReceiptPreview(
             Spacer(Modifier.height(8.dp))
 
             // ================= ۲. لایه‌های مخفی رندر تصویر =================
-            Box(
-                modifier = Modifier
-                    .height(0.dp)
-                    .alpha(0F)
-                    .wrapContentSize(unbounded = true)
-                    .drawWithContent {
-                        a4GraphicsLayer.record { this@drawWithContent.drawContent() }
-                        drawContent()
-                    }
-            ) {
+            CaptureDocument(a4GraphicsLayer, 640.dp) {
                 ReceiptA4Layout(receipt = receipt, items = receiptItem)
             }
             Box(

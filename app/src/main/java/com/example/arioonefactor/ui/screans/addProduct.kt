@@ -224,6 +224,11 @@ fun AddProduct(
 
                             Button(
                                 onClick = {
+                                    if (name.isBlank() || price.toLongOrNull() == null || price.toLongOrNull()!! <= 0 ||
+                                        sellePrice.toLongOrNull() == null || (consumerPrice.isNotBlank() && (consumerPrice.toLongOrNull() ?: 0L) <= 0L)) {
+                                        Toast.makeText(context, "نام، قیمت فروش و قیمت خرید معتبر وارد کنید", Toast.LENGTH_LONG).show()
+                                        return@Button
+                                    }
                                     viewModel.addProduct(
                                         name,
                                         price.toLongOrNull() ?: 0L,

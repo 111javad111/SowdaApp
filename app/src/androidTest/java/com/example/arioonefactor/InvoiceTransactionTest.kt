@@ -67,4 +67,17 @@ class InvoiceTransactionTest {
             assertEquals(2, db.receiptItemDao().getReceiptItems().first().size)
         }
     }
+    @Test fun productEditsDoNotChangeInvoicePriceSnapshots() = runBlocking {
+        withDatabase { db, repo, buyerId ->
+            val product = com.example.arioonefactor.data.local.db.entities.Product(
+                name = "product", price = 50, sellePrice = 30, consumerPrice = 75, date = date)
+            val productId = db.productDao().insertProduct(product).toInt()
+            repo.addReceipt(invoice(buyerId), listOf(item("product").copy(consumerPrice = 75)))
+            db.productDao().updateProduct(product.copy(id = productId, price = 90, consumerPrice = 120))
+            val historical = db.receiptItemDao().getReceiptItems().first().single()
+            assertEquals(50L, historical.unitPrice)
+            assertEquals(75L, historical.consumerPrice)
+        }
+    }
+
 }

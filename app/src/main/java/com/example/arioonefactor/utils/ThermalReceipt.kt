@@ -376,9 +376,6 @@ private fun ItemRow(
                 item.type.clean()?.let { add(it) }
                 if (isReturn) add("برگشتی")
             }
-            item.consumerPrice?.takeIf { it > 0 }?.let { consumer ->
-                Text("مصرف‌کننده: ${consumer.toString().toPriceFormat()}", style = ts(s.micro, font))
-            }
             if (sub.isNotEmpty()) {
                 Text(sub.joinToString(" • "), style = ts(s.micro, font))
             }

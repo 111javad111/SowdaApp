@@ -486,28 +486,7 @@ private fun ShareRenderLayer(
     graphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
     content: @Composable () -> Unit
 ) {
-    val density = LocalDensity.current
-    val widthPx = with(density) { SHARE_WIDTH.roundToPx() }
-
-    Box(
-        Modifier
-            // ⭐ نود را از صفحه بیرون می‌بریم ولی اندازه‌اش حفظ می‌شود
-            .layout { measurable, _ ->
-                val placeable = measurable.measure(
-                    Constraints.fixedWidth(widthPx)      // عرض ثابت، ارتفاع آزاد
-                )
-                // ⭐ فضایی در چیدمان اشغال نمی‌کند
-                layout(0, 0) {
-                    placeable.place(x = -widthPx * 3, y = 0)   // خیلی دور از صفحه
-                }
-            }
-            .drawWithContent {
-                graphicsLayer.record { this@drawWithContent.drawContent() }
-                drawContent()
-            }
-    ) {
-        content()
-    }
+    CaptureDocument(graphicsLayer, SHARE_WIDTH, content)
 }
 
 @Composable
@@ -566,125 +545,17 @@ fun BuyerCard(
     debt: Long,
     color: ColorScheme
 ) {
-    val state = debt.debtState
-
-    ElevatedCard(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.elevatedCardElevation(2.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = color.surface
-        )
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-
-            // ── هویت مشتری ──
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(color.primary.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Default.Person,
-                        "مشتری",
-                        tint = color.primary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-
-                Spacer(Modifier.width(14.dp))
-
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (type) "خانم" else "آقای",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = color.onSurface.copy(alpha = 0.5f)
-                    )
-                    Text(
-                        name,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.ExtraBold
-                        ),
-                        color = color.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        phone.ifBlank { "شماره‌ای ثبت نشده" },
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = color.onSurface.copy(alpha = 0.55f)
-                    )
-                }
-            }
-
-            HorizontalDivider(
-                Modifier.padding(horizontal = 16.dp),
-                color = color.onSurface.copy(alpha = 0.08f)
-            )
-
-            // ── مانده ──
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        "مانده حساب",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = color.onSurface.copy(alpha = 0.62f)
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        state.label,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = state.color,
-                        modifier = Modifier
-                            .background(state.softColor, RoundedCornerShape(9.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        debt.absAmount.toPriceFormat(),   // ⭐ بدون منفی
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.ExtraBold
-                        ),
-                        color = state.color,
-                        maxLines = 1
-                    )
-                    Text(
-                        " تومان",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = color.onSurface.copy(alpha = 0.5f),
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-                }
-            }
+    SoftCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("حساب معین مشتری", style = MaterialTheme.typography.bodySmall, color = color.primary)
+            Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (phone.isNotBlank()) Text(phone, style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(color = color.onSurface.copy(alpha = .08f))
+            ValueLine(if (debt < 0) "بستانکاری فعلی" else if (debt > 0) "بدهی فعلی" else "حساب تسویه‌شده",
+                "${kotlin.math.abs(debt).toString().toPriceFormat()} تومان", accent = true)
         }
     }
 }
-
 
 @Composable
 fun RepoInterval(
