@@ -47,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Typography
+import com.example.arioonefactor.ui.components.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -440,64 +441,6 @@ fun AccountDetails(
                     transactions = displayTransactions
                 )
 
-                Box(
-                    modifier = Modifier
-                        .height(0.dp)
-                        .alpha(0F)
-                        .wrapContentSize(unbounded = true)
-                        .drawWithContent {
-                            a4GraphicsLayer.record { this@drawWithContent.drawContent() }
-                            drawContent()
-                        }
-                ) {
-                    Column(
-                        Modifier
-                            .fillMaxSize()
-                            .padding(padding)
-                            .padding(horizontal = 8.dp)
-                    ) {
-                        buyer?.let {
-                            BuyerCard(
-                                it.buyerName,
-                                it.buyerPhone,
-                                it.type,
-                                it.buyerDebt,
-                                MaterialTheme.colorScheme
-                            )
-                        }
-                        Spacer(Modifier.height(20.dp))
-                        SharRepoInterval(
-                            color = MaterialTheme.colorScheme,
-                            typo = MaterialTheme.typography,
-                            todayDateStr = todayDateStr,
-                            earliestDateStr = earliestDate,
-                            selectedKey = selectedKey,
-                            fromDateText = fromDate,
-                            toDateText = toDate,
-                            onPresetSelected = { key ->
-                                selectedKey = key
-                                customFrom = null      // ← برگشت به حالت خودکار
-                                customTo = null
-                            },
-                            onFromDateChanged = { d ->
-                                customFrom = d
-                                if (customTo == null) customTo = toDate
-                                selectedKey = "Custom"
-                            },
-                            onToDateChanged = { d ->
-                                customTo = d
-                                if (customFrom == null) customFrom = fromDate
-                                selectedKey = "Custom"
-                            }
-                        )
-                        Spacer(Modifier.height(20.dp))
-                        MicroAccount(
-                            color = MaterialTheme.colorScheme,
-                            typo = MaterialTheme.typography,
-                            transactions = displayTransactions
-                        )
-                    }
-                }
             }
             ShareRenderLayer(graphicsLayer = a4GraphicsLayer) {
                 ShareSheet(
@@ -1038,130 +981,32 @@ fun MicroAccount(
     typo: Typography,
     transactions: List<TransactionItem>
 ) {
-    val docCount = transactions.count { it.kind != LedgerRowKind.OPENING }
-
-
     val finalBalance = transactions.lastOrNull()?.balance ?: 0L
-
-    // ── عنوان بخش ──
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            "ریز گردش حساب",
-            style = typo.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = color.onSurface.copy(alpha = 0.62f)
-        )
-        Text(
-            "$docCount سند",
-            style = typo.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = color.primary,
-            modifier = Modifier
-                .background(color.primaryContainer, RoundedCornerShape(8.dp))
-                .padding(horizontal = 9.dp, vertical = 4.dp)
-        )
-    }
-
-    Spacer(Modifier.height(9.dp))
-
-    ElevatedCard(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.elevatedCardElevation(2.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = color.surface
-        )
-    ) {
-        /* ── سرستون ──
-         * ⭐ weight ها: 0.34 + 0.22 + 0.22 + 0.22 = 1.00
-         *    قبلاً 0.38 + 0.22×3 = 1.04 بود که Compose
-         *    مجبور می‌شد همه را کوچک کند.
-         */
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(color.primaryContainer)
-                .padding(horizontal = 10.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "شرح",
-                style = typo.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = color.primary,
-                modifier = Modifier.weight(0.34f)
-            )
-            Text(
-                "بدهکار",
-                style = typo.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = color.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(0.22f)
-            )
-            Text(
-                "بستانکار",
-                style = typo.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = color.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(0.22f)
-            )
-            Text(
-                "مانده",
-                style = typo.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = color.primary,
-                textAlign = TextAlign.End,
-                modifier = Modifier.weight(0.22f)
-            )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("گردش حساب • ${transactions.size} ردیف", style = typo.titleSmall, fontWeight = FontWeight.Bold)
+        Text("مبالغ به تومان • ماندهٔ مثبت بدهکاری و ماندهٔ منفی بستانکاری است.", style = typo.bodySmall, color = color.onSurface.copy(alpha = .65f))
+        if (transactions.isEmpty()) SoftCard(Modifier.fillMaxWidth()) {
+            Text("در این بازه سندی ثبت نشده است.", Modifier.padding(20.dp), style = typo.bodyMedium)
         }
-
-        if (transactions.isEmpty()) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 40.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ReceiptLong,
-                    null,
-                    tint = color.onSurface.copy(alpha = 0.2f),
-                    modifier = Modifier.size(44.dp)
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "در این بازه سندی ثبت نشده",
-                    style = typo.bodyMedium,
-                    color = color.onSurface.copy(alpha = 0.45f)
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    "بازهٔ دیگری انتخاب کنید",
-                    style = typo.labelSmall,
-                    color = color.onSurface.copy(alpha = 0.32f)
-                )
-            }
-        } else {
-            transactions.forEachIndexed { index, item ->
-                if (index > 0) {
-                    HorizontalDivider(color = color.onSurface.copy(alpha = 0.07f))
+        transactions.forEach { item ->
+            SoftCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(item.title, style = typo.bodyMedium, fontWeight = FontWeight.Bold, color = color.primary)
+                    Text(item.date, style = typo.bodySmall, color = color.onSurface.copy(alpha = .65f))
+                    if (item.debit != 0L) ValueLine("بدهکار", "${item.debit.toString().toPriceFormat()} تومان")
+                    if (item.credit != 0L) ValueLine("بستانکار / پرداخت", "${item.credit.toString().toPriceFormat()} تومان")
+                    ValueLine("مانده پس از این سند", "${item.balance.toString().toPriceFormat()} تومان", accent = true)
                 }
-                DesDocRow(color = color, typo = typo, item = item)
+            }
+        }
+        SoftCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ValueLine("گردش بدهکار این بازه", "${transactions.sumOf { it.debit }.toString().toPriceFormat()} تومان")
+                ValueLine("گردش بستانکار این بازه", "${transactions.sumOf { it.credit }.toString().toPriceFormat()} تومان")
+                ValueLine("ماندهٔ پایان بازه", "${finalBalance.toString().toPriceFormat()} تومان", accent = true)
             }
         }
     }
-
-    Spacer(Modifier.height(14.dp))
-
-    LedgerSummaryCard(
-        color = color,
-        typo = typo,
-        finalBalance = finalBalance
-    )
-
-    Spacer(Modifier.height(24.dp))
 }
 
 

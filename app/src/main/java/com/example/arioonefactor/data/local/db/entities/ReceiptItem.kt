@@ -30,5 +30,6 @@ data class ReceiptItem(
     val totalPrice: Long,
     val profit: Long = 0L,
     val returned: Boolean = false,
-    val date: String = ""
+    val date: String = "",
+    val consumerPrice: Long? = null
 )

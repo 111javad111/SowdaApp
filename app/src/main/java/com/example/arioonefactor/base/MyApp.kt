@@ -21,6 +21,12 @@ class MyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        val process = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName() else {
+            java.io.File("/proc/self/cmdline").inputStream().use { input ->
+                input.readBytes().toString(Charsets.UTF_8).trimEnd('\u0000')
+            }
+        }
+        if (process.endsWith(":restart")) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) createChannel(this)
         applicationScope.launch {
             if (fontPreferences.notificationFlow.first()) scheduleDailyMotivation(this@MyApp)

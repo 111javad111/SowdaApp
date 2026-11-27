@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -55,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import com.example.arioonefactor.ui.components.InvoiceDocument
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -327,50 +329,7 @@ fun ReceiptPreview(
             }
 
             // ================= ۱. نمایش محتوای فاکتور =================
-            CustomerCart(
-                name = receipt?.buyerName ?: "بدون نام",
-                phone = receipt?.buyerPhon ?: "بدون شماره"
-            )
-
-            ReceiptBody(
-                receiptItem,
-                receipt?.recNum ?: "",
-                receipt?.date ?: ""
-            )
-
-            ResultReceipt(
-                items = receiptItem,
-                receipt = receipt
-            )
-
-            if (!receipt?.paymentMethod.isNullOrBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "روش پرداخت",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-                        Text(
-                            text = receipt?.paymentMethod ?: "",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
+            InvoiceDocument(receipt, receiptItem)
 
             Spacer(Modifier.height(8.dp))
 
@@ -409,9 +368,9 @@ fun ReceiptPreview(
 
 
             // ================= ۳. دکمه‌های عملیاتی =================
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
 
                 Button(
@@ -423,8 +382,8 @@ fun ReceiptPreview(
                     },
                     enabled = !isPrinting,
                     modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp),
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         disabledContentColor = MaterialTheme.colorScheme.primary
@@ -461,13 +420,13 @@ fun ReceiptPreview(
                                 val imageBitmap = a4GraphicsLayer.toImageBitmap()
                                 shareBitmapWithoutSaving(context, imageBitmap.asAndroidBitmap())
                             } catch (e: Exception) {
-                                e.printStackTrace()
+                                toast(context, "ارسال تصویر انجام نشد؛ دوباره تلاش کنید", long = true)
                             }
                         }
                     },
                     modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp),
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondary
@@ -500,7 +459,7 @@ fun ReceiptPreview(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .heightIn(min = 56.dp)
                         .weight(0.5f),
                     shape = RoundedCornerShape(16.dp)
                 ) {
@@ -529,7 +488,7 @@ fun ReceiptPreview(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .heightIn(min = 56.dp),
                 shape = RoundedCornerShape(16.dp)
             ) { Text("🔍 تست پیش‌نمایش چاپ") }
 
@@ -577,46 +536,11 @@ fun ReceiptA4Layout(
     receipt: Receipt?,
     items: List<ReceiptItem>
 ) {
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val totalWidth = screenWidth * 2
-
-    Row(
-        modifier = Modifier
-            .requiredWidth(totalWidth)
-            .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(8.dp)
-        ) {
-            SellerInfoCard(
-                receipt?.sellerName ?: "",
-                receipt?.sellerPhon ?: "",
-                receipt?.sellerAddress ?: "",
-                receipt?.sellerBusiness ?: ""
-            )
-            Spacer(Modifier.height(16.dp))
-            BankeDetails(receipt)
-            Spacer(Modifier.height(16.dp))
-            SignatureBlock(receipt, TextAlign.Justify)
-        }
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(8.dp)
-        ) {
-            CustomerCart(receipt?.buyerName ?: "", receipt?.buyerPhon ?: "")
-            Spacer(Modifier.height(16.dp))
-            ReceiptBody(items, receipt?.recNum ?: "", receipt?.date ?: "")
-            Spacer(Modifier.height(16.dp))
-            ResultReceipt(items = items, receipt = receipt)
-            if (!receipt?.paymentMethod.isNullOrBlank()) {
-                Spacer(Modifier.height(12.dp))
-                PaymentMethodLine(receipt?.paymentMethod ?: "")
-            }
+    // Fixed logical paper width and typography: sharing is independent of phone size/font settings.
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme,
+        typography = com.example.arioonefactor.ui.theme.createTypography(1f)) {
+        Column(Modifier.requiredWidth(640.dp).background(MaterialTheme.colorScheme.background).padding(20.dp)) {
+            InvoiceDocument(receipt, items)
         }
     }
 }

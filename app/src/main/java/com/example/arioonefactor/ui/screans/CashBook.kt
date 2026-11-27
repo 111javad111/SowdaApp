@@ -1,5 +1,6 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.*
 import android.content.ClipData
 import android.content.Intent
 import androidx.compose.foundation.clickable
@@ -91,14 +92,16 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("دفتر درآمد و هزینه") },
+                title = { Text("درآمد و هزینه", style = MaterialTheme.typography.titleMedium) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 navigationIcon = { IconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت") } },
                 actions = { IconButton(enabled = !busy, onClick = vm::export) { Icon(Icons.Default.Share, "خروجی CSV از تمام نتایج فیلترشده") } }
             )
         },
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { if (!busy) { vm.resetFormError(); editing = null; editorOpen = true } }) { Icon(Icons.Default.Add, "ثبت درآمد یا هزینه") }
+            FloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = { if (!busy) { vm.resetFormError(); editing = null; editorOpen = true } }) { Icon(Icons.Default.Add, "ثبت درآمد یا هزینه") }
         }
     ) { padding ->
         LazyColumn(
@@ -110,24 +113,24 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
                 Text("درآمد و هزینه‌های مستقل از فاکتورها؛ پرداخت مشتری را دوباره اینجا ثبت نکنید. همهٔ مبالغ به تومان است.", style = MaterialTheme.typography.bodySmall)
             }
             item(key = "filters") {
-                Card(shape = RoundedCornerShape(16.dp)) {
+                SoftCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(query, { query = it.take(120); vm.search(query) }, Modifier.fillMaxWidth(), label = { Text("جستجوی عنوان، دسته یا یادداشت") }, singleLine = true)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CashDateField(from, { from = it }, "از تاریخ", vm.today, Modifier.weight(1f))
-                            CashDateField(to, { to = it }, "تا تاریخ", vm.today, Modifier.weight(1f))
+                        OutlinedTextField(query, { query = it.take(120); vm.search(query) }, Modifier.fillMaxWidth(), label = { Text("جستجوی عنوان، دسته یا یادداشت") }, singleLine = true, colors = sowdaFieldColors())
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CashDateField(from, { from = it }, "از تاریخ", vm.today, Modifier.fillMaxWidth())
+                            CashDateField(to, { to = it }, "تا تاریخ", vm.today, Modifier.fillMaxWidth())
                         }
                         TextButton(onClick = { vm.setDates(from, to) }) { Text("اعمال بازه (خالی = همهٔ تاریخ‌ها)") }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(-1 to "همه", 1 to "درآمد", 0 to "هزینه").forEach { (value, title) ->
-                                FilterChip(selected = kind == value, onClick = { kind = value; vm.setKind(value) }, label = { Text(title) })
+                                FilterChip(colors = sowdaChipColors(), selected = kind == value, onClick = { kind = value; vm.setKind(value) }, label = { Text(title) })
                             }
                         }
                     }
                 }
             }
             item(key = "summary") {
-                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                SoftCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("جمع نتایج فیلترشده", style = MaterialTheme.typography.titleMedium)
                         Text("درآمد: ${state.summary.income.toString().toPriceFormat()} تومان")
@@ -140,7 +143,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
             if (busy || state.loading) item(key = "loading") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (state.entries.isEmpty() && !state.loading) item(key = "empty") { Text("سندی در این بازه نیست. برای ثبت از دکمهٔ + استفاده کنید.", Modifier.padding(16.dp)) }
             items(state.entries, key = { it.id }) { entry ->
-                Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) { vm.resetFormError(); editing = entry; editorOpen = true }) {
+                SoftCard(Modifier.fillMaxWidth().clickable(enabled = !busy) { vm.resetFormError(); editing = entry; editorOpen = true }) {
                     Row(Modifier.padding(12.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(entry.title, style = MaterialTheme.typography.titleMedium)
@@ -173,18 +176,19 @@ private fun CashEntryDialog(entry: CashEntry?, today: String, error: String?, bu
     var note by rememberSaveable { mutableStateOf(entry?.note.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(if (entry == null) "ثبت سند مالی" else "ویرایش سند مالی") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(income, { income = true }, label = { Text("درآمد") }, enabled = !busy)
-                    FilterChip(!income, { income = false }, label = { Text("هزینه") }, enabled = !busy)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(colors = sowdaChipColors(), selected = income, onClick = { income = true }, label = { Text("درآمد") }, enabled = !busy)
+                    FilterChip(colors = sowdaChipColors(), selected = !income, onClick = { income = false }, label = { Text("هزینه") }, enabled = !busy)
                 }
-                OutlinedTextField(title, { title = it.take(120) }, label = { Text("عنوان *") }, singleLine = true, enabled = !busy)
-                OutlinedTextField(category, { category = it.take(60) }, label = { Text("دسته (اجاره، حقوق، حمل و...) *") }, singleLine = true, enabled = !busy)
-                OutlinedTextField(amount, { amount = it.take(16) }, label = { Text("مبلغ به تومان *") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy)
+                OutlinedTextField(title, { title = it.take(120) }, label = { Text("عنوان *") }, singleLine = true, enabled = !busy, colors = sowdaFieldColors())
+                OutlinedTextField(category, { category = it.take(60) }, label = { Text("دسته (اجاره، حقوق، حمل و...) *") }, singleLine = true, enabled = !busy, colors = sowdaFieldColors())
+                OutlinedTextField(amount, { amount = it.take(16) }, label = { Text("مبلغ به تومان *") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !busy, colors = sowdaFieldColors())
                 CashDateField(date, { date = it }, "تاریخ شمسی *", today, enabled = !busy)
-                OutlinedTextField(note, { note = it.take(1000) }, label = { Text("یادداشت") }, minLines = 2, maxLines = 4, enabled = !busy)
+                OutlinedTextField(note, { note = it.take(1000) }, label = { Text("یادداشت") }, minLines = 2, maxLines = 4, enabled = !busy, colors = sowdaFieldColors())
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text("ثبت این سند، ماندهٔ مشتری و اعتبار فاکتورها را تغییر نمی‌دهد.", style = MaterialTheme.typography.bodySmall)
             }
@@ -195,7 +199,7 @@ private fun CashEntryDialog(entry: CashEntry?, today: String, error: String?, bu
 }
 
 @Composable
-private fun CashDateField(value: String, onChange: (String) -> Unit, label: String, today: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun CashDateField(value: String, onChange: (String) -> Unit, label: String, today: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
     var pickerOpen by remember { mutableStateOf(false) }
     if (pickerOpen) {
         val current = today.split('/').map { it.toInt() }
@@ -214,7 +218,7 @@ private fun CashDateField(value: String, onChange: (String) -> Unit, label: Stri
     }
     OutlinedTextField(
         value, { onChange(it.take(10)) }, modifier,
-        label = { Text(label) }, placeholder = { Text("۱۴۰۵/۰۱/۰۱") }, singleLine = true, enabled = enabled,
+        label = { Text(label) }, placeholder = { Text("۱۴۰۵/۰۱/۰۱") }, singleLine = true, enabled = enabled, colors = sowdaFieldColors(),
         trailingIcon = { IconButton(enabled = enabled, onClick = { pickerOpen = true }) { Icon(Icons.Default.CalendarMonth, "انتخاب $label") } }
     )
 }

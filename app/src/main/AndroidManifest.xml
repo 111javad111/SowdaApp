@@ -34,6 +34,14 @@
 
 
         <activity
+            android:name=".base.RestartActivity"
+            android:process=":restart"
+            android:taskAffinity="${applicationId}.restart"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.AriooneFactor" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"

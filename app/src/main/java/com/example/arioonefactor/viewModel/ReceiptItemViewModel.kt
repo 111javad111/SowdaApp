@@ -103,7 +103,8 @@ class ReceiptItemViewModel @Inject constructor(
             totalPrice = receiptItem.totalPrice,
             profit = receiptItem.profit,
             returned = receiptItem.returned,
-            date = repo.getNowDate()
+            date = repo.getNowDate(),
+            consumerPrice = receiptItem.consumerPrice
         )
         viewModelScope.launch {
             val result = repo.addReceiptItem(newReceiptItem)

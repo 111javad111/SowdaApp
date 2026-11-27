@@ -11,6 +11,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.arioonefactor.accounting.BackupCipher
 import com.example.arioonefactor.data.local.db.DataBase
+import com.example.arioonefactor.data.local.db.MIGRATION_2_3
 import com.example.arioonefactor.data.local.db.MIGRATION_1_2
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -47,7 +48,7 @@ object BackupManager {
         try {
             BackupCipher.decrypt(backupFile, candidate, password)
             SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
-                require(sqlite.version in 1..2)
+                require(sqlite.version in 1..3)
                 sqlite.rawQuery("PRAGMA integrity_check", null).use { cursor ->
                     check(cursor.moveToFirst() && cursor.getString(0) == "ok")
                 }
@@ -56,7 +57,7 @@ object BackupManager {
             }
             // Room validates every table/column/index and migrates old files before staging.
             val verification = Room.databaseBuilder(context.applicationContext, DataBase::class.java, candidate.path)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE).build()
             try { verification.openHelper.writableDatabase } finally { verification.close() }
             val staged = pending(context)

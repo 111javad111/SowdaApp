@@ -29,7 +29,7 @@ import com.example.arioonefactor.data.local.db.entities.Amount
         CashEntry::class,
         Amount::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 

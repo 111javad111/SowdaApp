@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.arioonefactor.data.local.db.DataBase
+import com.example.arioonefactor.data.local.db.MIGRATION_2_3
 import com.example.arioonefactor.data.local.db.MIGRATION_1_2
 import com.example.arioonefactor.data.local.db.entities.CashEntry
 import kotlinx.coroutines.runBlocking
@@ -29,7 +30,7 @@ class AccountingMigrationTest {
                 old.version = 1
             }
             val upgraded = Room.databaseBuilder(context, DataBase::class.java, name)
-                .addMigrations(MIGRATION_1_2).build()
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
             try {
                 assertEquals(1200L, upgraded.buyerDao().getBuyer(1)?.buyerDebt)
                 val dao = upgraded.cashEntryDao()

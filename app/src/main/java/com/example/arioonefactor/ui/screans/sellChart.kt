@@ -201,6 +201,8 @@ fun SellChart(
 
             Spacer(Modifier.height(8.dp))
 
+            ProductSalesCalculator(receiptItems)
+
             DailySalesCollapsibleCard(receiptItems)
 
             Spacer(Modifier.height(8.dp))
@@ -893,73 +895,31 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 
 @Composable
 fun SalesDashboard(allReceiptItems: List<ReceiptItem>) {
-    var selectedDate by remember { mutableStateOf(Calendar.getInstance()) }
-    val (currentJy, currentJm) = getJalaliYearMonth(selectedDate)
-
-    // ۱. 🔹 فیلتر دیتای کل سال جاری (مخصوص چارت سالانه شما)
-    val yearlyItems = remember(currentJy, allReceiptItems) {
-        val yearlyPattern = "$currentJy/"
-        allReceiptItems.filter { it.date.startsWith(yearlyPattern) }
+    var monthKey by androidx.compose.runtime.saveable.rememberSaveable {
+        mutableStateOf(com.example.arioonefactor.base.PersianDate().today().take(7))
     }
-
-    // ۲. فیلتر دیتای ماه جاری (مخصوص چارت‌های ماهانه خودت)
-    val filteredMonthlyItems = remember(selectedDate, allReceiptItems) {
-        val monthPattern = "$currentJy/$currentJm/"
-        allReceiptItems.filter { it.date.startsWith(monthPattern) }
+    val (year, month) = monthKey.split('/').map { it.toInt() }
+    val yearlyItems = remember(year, allReceiptItems) {
+        allReceiptItems.filter { normalizeShamsi(it.date).take(4) == year.toString() }
     }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth() // برای جلوگیری از اسکرول نخوردن چارت‌ها روی صفحه‌های کوچک
-    ) {
-        // هدر جابه‌جایی بین ماه‌ها و سال‌ها
-        MonthNavigationHeader(
-            currentDate = selectedDate,
-            onPrevious = {
-                selectedDate = (selectedDate.clone() as Calendar).apply { add(Calendar.MONTH, -1) }
-            },
-            onNext = {
-                selectedDate = (selectedDate.clone() as Calendar).apply { add(Calendar.MONTH, 1) }
+    val monthlyItems = remember(monthKey, allReceiptItems) {
+        allReceiptItems.filter { com.example.arioonefactor.accounting.SalesAnalytics.inMonth(it.date, monthKey) }
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { monthKey = com.example.arioonefactor.accounting.SalesAnalytics.shiftMonth(monthKey, -1) }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "ماه قبل")
             }
-        )
-
-
-        Text(
-            text = "وضعیت فروش ماه جاری ($currentJm / $currentJy)",
-            modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
-        )
-
-        if (filteredMonthlyItems.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "در این ماه فروشی ثبت نشده است.",
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+            Text("${getJalaliMonthName(month)} $year", style = MaterialTheme.typography.titleMedium)
+            IconButton(onClick = { monthKey = com.example.arioonefactor.accounting.SalesAnalytics.shiftMonth(monthKey, 1) }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, "ماه بعد")
             }
-        } else {
-            UnifiedMonthlySalesProfitChart(filteredMonthlyItems)
         }
-
-
-        Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f), thickness = 1.dp)
-        Spacer(modifier = Modifier.height(16.dp))
-        // -----------------------------------------------------------------
-        // بخش اول: چارت سالانه (دیتای کل سال جاری را بدون وابستگی به ماه نشان می‌دهد)
-        // -----------------------------------------------------------------
+        if (monthlyItems.isEmpty()) Text("در این ماه تراکنشی ثبت نشده؛ ماه‌های دیگر را انتخاب کنید.", Modifier.padding(16.dp))
+        UnifiedMonthlySalesProfitChart(monthlyItems, monthKey)
+        Spacer(Modifier.height(12.dp))
         UnifiedAnnualColumnChart(yearlyItems)
-        // -----------------------------------------------------------------
-        // بخش دوم: دیتای ماهانه (بر اساس ماه انتخاب شده تغییر می‌کند)
-        // -----------------------------------------------------------------
-
     }
 }
 

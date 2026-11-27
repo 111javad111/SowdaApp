@@ -118,15 +118,17 @@ fun UpdateProduct(
     var name by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("") }
+    var consumerPrice by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var sellePrice by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
 
     LaunchedEffect(product) {
         product?.let {
             name = it.name
-            price = it.price.toString()
+            price = it.price?.toString().orEmpty()
+            consumerPrice = it.consumerPrice?.toString().orEmpty()
             type = it.type
-            sellePrice = it.sellePrice.toString()
+            sellePrice = it.sellePrice?.toString().orEmpty()
             details = it.details
             img = it.img
         }
@@ -239,7 +241,8 @@ fun UpdateProduct(
                                             sellePrice = sellePrice.toLongOrNull() ?: 0L,
                                             type = type,
                                             details = details,
-                                            img = img
+                                            img = img,
+                                            consumerPrice = consumerPrice.toLongOrNull()
                                         )
                                         viewModel.updateProduct(result)
 
@@ -508,10 +511,10 @@ fun UpdateProduct(
                 title = "قیمت‌گذاری",
                 icon = Icons.Default.Sell
             ) {
-                EditProductLabel("قیمت فروش (واحد)", required = true)
+                EditProductLabel("قیمت فروش شما به مشتری (هر واحد)", required = true)
                 OutlinedTextField(
                     value = price,
-                    onValueChange = { price = it.filter { char -> char.isDigit() } },
+                    onValueChange = { price = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { char -> char.isDigit() }.take(12) },
                     visualTransformation = PriceVisualTransformation(),
                     textStyle = TextStyle(
                         fontSize = 20.sp,
@@ -554,7 +557,7 @@ fun UpdateProduct(
                 EditProductLabel("قیمت خرید", required = true)
                 OutlinedTextField(
                     value = sellePrice,
-                    onValueChange = { sellePrice = it.filter { char -> char.isDigit() } },
+                    onValueChange = { sellePrice = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { char -> char.isDigit() }.take(12) },
                     visualTransformation = PriceVisualTransformation(),
                     textStyle = TextStyle(
                         fontSize = 20.sp,
@@ -592,6 +595,19 @@ fun UpdateProduct(
                     colors = editProductColors()
                 )
 
+                Spacer(Modifier.height(12.dp))
+                EditProductLabel("قیمت مصرف‌کننده (اختیاری)")
+                OutlinedTextField(
+                    value = consumerPrice,
+                    onValueChange = { raw -> consumerPrice = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).filter { it.isDigit() }.take(12) },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    visualTransformation = PriceVisualTransformation(),
+                    suffix = { Text("تومان") },
+                    supportingText = { Text("قیمت پیشنهادی فروش مجدد توسط مشتری؛ جدا از قیمت فروش شما در فاکتور درج می‌شود.") },
+                    colors = com.example.arioonefactor.ui.components.sowdaFieldColors(),
+                    shape = RoundedCornerShape(16.dp)
+                )
                 Spacer(Modifier.height(8.dp))
 
                 Text(

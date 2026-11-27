@@ -26,9 +26,6 @@ class ProductViewModel @Inject constructor(
     private val recIRepo: ReceiptItemRepo
 ): ViewModel(){
 
-    init {
-        getProducts()
-    }
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products
 
@@ -42,6 +39,8 @@ class ProductViewModel @Inject constructor(
     private val _massage = MutableSharedFlow<String>()
     val massage: SharedFlow<String> = _massage
 
+    init { getProducts() }
+
     fun addProduct(
         name: String,
         price: Long?,
@@ -49,7 +48,8 @@ class ProductViewModel @Inject constructor(
         type: String,
         details: String,
         img: String?,
-        date: String = repo.getNowDate()
+        date: String = repo.getNowDate(),
+        consumerPrice: Long? = null
     ) {
         val product = Product(
             name = name,
@@ -59,6 +59,7 @@ class ProductViewModel @Inject constructor(
             img = img,
             details = details,
             date = date,
+            consumerPrice = consumerPrice
         )
         viewModelScope.launch {
             val result = repo.addProduct(product)

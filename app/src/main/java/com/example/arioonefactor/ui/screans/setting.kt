@@ -1325,13 +1325,11 @@ fun BackupRestoreSection(
                             1 -> {
                                 Toast.makeText(
                                     context,
-                                    "فایل تأیید شد؛ بازیابی با اجرای دوبارهٔ برنامه کامل می‌شود...",
+                                    "فایل تأیید شد؛ برنامه برای تکمیل بازیابی دوباره راه‌اندازی می‌شود...",
                                     Toast.LENGTH_LONG
                                 ).show()
                                 tempRestoreFile?.delete()
-                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                                    kotlin.system.exitProcess(0)
-                                }, 2000)
+                                com.example.arioonefactor.base.restartAfterRestore(context)
                             }
 
                             0 -> {

@@ -8,6 +8,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import com.example.arioonefactor.ui.components.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -345,7 +348,8 @@ fun InvoiceScreen(
                                     unitPrice = unitPrice,
                                     totalPrice = totalPrice,
                                     profit = profit,
-                                    returned = false
+                                    returned = false,
+                                    consumerPrice = selectProducts.firstOrNull { it.name == name }?.consumerPrice
                                 )
                                 receiptItem.removeAll { it.productName == name }
                                 receiptItem.add(item)
@@ -370,7 +374,8 @@ fun InvoiceScreen(
                                     unitPrice = unitPrice,
                                     totalPrice = totalPrice,
                                     profit = profit,
-                                    returned = true
+                                    returned = true,
+                                    consumerPrice = returnedProducts.firstOrNull { it.name == name }?.consumerPrice
                                 )
                                 returnedItem.removeAll { it.productName == name }
                                 returnedItem.add(item)
@@ -591,7 +596,7 @@ fun SelectProduct(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .height(56.dp),
+                    .heightIn(min = 56.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accent)
             ) {
@@ -881,170 +886,47 @@ private fun ProductItem(
     item: (String, String, Float, Long, Long, Long) -> Unit,
     content: (Int) -> Unit
 ) {
-    val quantity = com.example.arioonefactor.accounting.AccountingRules.latinDigits(quantityText).toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f } ?: 0f
-    val accent = if (isReturnMode) ReturnAccent else MaterialTheme.colorScheme.primary
+    val quantity = com.example.arioonefactor.accounting.AccountingRules.latinDigits(quantityText)
+        .toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f } ?: 0f
+    val accent = MaterialTheme.colorScheme.primary
     val lineTotal = remember(unitPrice, quantity) {
         runCatching { com.example.arioonefactor.accounting.AccountingRules.lineTotal(unitPrice ?: 0L, quantity) }.getOrDefault(0L)
     }
-
-    // Local arithmetic must be immediately reflected before final submission.
     LaunchedEffect(quantityText, unitPrice, buyPrice) {
-        val totalPrice = lineTotal
         val cost = runCatching { com.example.arioonefactor.accounting.AccountingRules.lineTotal(buyPrice ?: 0L, quantity) }.getOrDefault(0L)
-        val grossProfit = totalPrice - cost
-        val profit = if (isReturnMode) -grossProfit else grossProfit
-        item(title, type, quantity, unitPrice ?: 0L, totalPrice, profit)
+        val grossProfit = lineTotal - cost
+        item(title, type, quantity, unitPrice ?: 0L, lineTotal, if (isReturnMode) -grossProfit else grossProfit)
     }
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
-        shadowElevation = 2.dp,
-        border = if (isReturnMode) BorderStroke(1.dp, accent.copy(alpha = 0.5f)) else null
-    ) {
-        Column {
-            if (isReturnMode) {
-                Surface(color = accent.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        "مرجوعی",
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        textAlign = TextAlign.Center,
-                        color = accent,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelMedium
-                    )
+    SoftCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (!img.isNullOrBlank()) AsyncImage(model = File(img), contentDescription = null,
+                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                    Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(if (isReturnMode) "مرجوعی • $type" else type, style = MaterialTheme.typography.bodySmall, color = accent)
+                }
+                IconButton(onClick = { content(id); receiptItem.removeAll { it.productName == title } }) {
+                    Icon(Icons.Default.Delete, "حذف $title", tint = MaterialTheme.colorScheme.error)
                 }
             }
-
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (img != null) {
-                        AsyncImage(
-                            model = File(img),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(R.drawable.product),
-                            contentDescription = "Default Product",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        IconButton({
-                            content(id)
-                            receiptItem.removeAll { it.productName == title }
-                        }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                "Delete",
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        }
-                    }
-                    Text(
-                        "قیمت واحد: ${(unitPrice ?: 0L).toString().toPriceFormat()} تومان",
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        "${if (isReturnMode) "کسر از فاکتور" else "جمع"}: ${
-                            lineTotal.toString().toPriceFormat()
-                        } تومان",
-                        fontWeight = FontWeight.Bold,
-                        color = accent,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
+            Text("قیمت فروش به مشتری: ${(unitPrice ?: 0L).toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = { onQuantityChange(formatQty((quantity - 1).coerceAtLeast(0f))) }, contentPadding = PaddingValues(8.dp)) { Text("−") }
+                OutlinedTextField(quantityText, { raw ->
+                    val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).replace('٫', '.')
+                    if (value.length <= 12 && value.all { it.isDigit() || it == '.' } && value.count { it == '.' } <= 1) onQuantityChange(value)
+                }, Modifier.weight(1f), label = { Text("تعداد / مقدار") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
+                    colors = sowdaFieldColors(), shape = RoundedCornerShape(12.dp))
+                OutlinedButton(onClick = { onQuantityChange(formatQty(quantity + 1)) }, contentPadding = PaddingValues(8.dp)) { Text("+") }
             }
-
-            Surface(color = MaterialTheme.colorScheme.surface) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            QuantityBtn("۵+", 5f, true, accentColor = accent) {
-                                onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f)))
-                            }
-                            QuantityBtn("۱+", 1f, false, textColor = accent, accentColor = accent) {
-                                onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f)))
-                            }
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 8.dp)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.surface)
-                                .border(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outline,
-                                    RoundedCornerShape(12.dp)
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            BasicTextField(
-                                value = quantityText,
-                                onValueChange = { raw ->
-                                    val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).replace('٫', '.')
-                                    if (value.length <= 12 && value.all { it.isDigit() || it == '.' } && value.count { it == '.' } <= 1) onQuantityChange(value)
-                                },
-                                textStyle = TextStyle(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                ),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            QuantityBtn(
-                                "-۱", -1f, false, Color.Gray,
-                                MaterialTheme.colorScheme.background, accent
-                            ) { onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f))) }
-                            QuantityBtn(
-                                "-۵", -5f, false, Color.Gray,
-                                MaterialTheme.colorScheme.background, accent
-                            ) { onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f))) }
-                        }
-                    }
-                }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onQuantityChange(formatQty((quantity - 5).coerceAtLeast(0f))) }) { Text("۵−") }
+                TextButton(onClick = { onQuantityChange(formatQty(quantity + 5)) }) { Text("۵+") }
+                Text("${if (isReturnMode) "کسر" else "جمع"}: ${lineTotal.toString().toPriceFormat()} تومان",
+                    modifier = Modifier.padding(vertical = 10.dp), color = accent,
+                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -1330,7 +1212,7 @@ private fun BottomSummaryBar(
             }
 
             Spacer(Modifier.height(24.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            HorizontalDivider(color = MaterialTheme.colorScheme.surface)
             Spacer(Modifier.height(16.dp))
 
             SummaryRow(
@@ -1449,7 +1331,7 @@ private fun BottomSummaryBar(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(Icons.Default.Draw, null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -1505,7 +1387,7 @@ private fun BottomSummaryBar(
                             onClick = { clearTrigger++ },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp),
+                                .heightIn(min = 52.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) { Text("پاک‌کردن", color = Color.Red) }
 
@@ -1562,7 +1444,7 @@ private fun BottomSummaryBar(
                             },
                             modifier = Modifier
                                 .weight(1.5f)
-                                .height(52.dp),
+                                .heightIn(min = 52.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             if (isSubmitting) CircularProgressIndicator(color = Color.White)
@@ -1688,7 +1570,7 @@ fun CustomerCardModal(
                         text = statusText,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSettled) MaterialTheme.colorScheme.onSurfaceVariant else statusColor
+                        color = if (isSettled) MaterialTheme.colorScheme.onSurface.copy(alpha = .65f) else statusColor
                     )
                 }
             }

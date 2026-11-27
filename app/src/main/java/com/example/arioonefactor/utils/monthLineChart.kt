@@ -104,37 +104,19 @@ data class MonthChartData(
 // ═══════════════════════════════════════════════════════════
 
 @Composable
-fun UnifiedMonthlySalesProfitChart(monthItems: List<ReceiptItem>) {
-
-    // ۱. تجمیع روزانه با تفکیک فروش از مرجوعی
-    val monthlyData = remember(monthItems) {
-        if (monthItems.isEmpty()) return@remember emptyList<MonthChartData>()
-
-        val groupedByDay = monthItems.groupBy { item ->
-            item.date.substringAfterLast("/").trim().toIntOrNull() ?: 0
-        }
-
-        val maxDay = groupedByDay.keys.maxOrNull() ?: 1
-
-        (1..maxDay).map { day ->
-            val dayItems = groupedByDay[day] ?: emptyList()
-
-            // ⭐ تفکیک بر اساس پرچم returned
-            val sold = dayItems.filter { !it.returned }
-            val returned = dayItems.filter { it.returned }
-
-            MonthChartData(
-                day = day,
-                grossSales = sold.sumOf { it.totalPrice },
-                grossProfit = sold.sumOf { it.profit },
-                returnedAmount = returned.sumOf { it.totalPrice },
-                returnedProfit = abs(returned.sumOf { it.profit }),
-                returnedCount = returned.size
-            )
-        }
+fun UnifiedMonthlySalesProfitChart(
+    monthItems: List<ReceiptItem>,
+    monthKey: String = monthItems.firstOrNull()?.date?.let {
+        com.example.arioonefactor.accounting.AccountingRules.normalizeDate(it).take(7)
+    }.orEmpty().ifBlank { com.example.arioonefactor.base.PersianDate().today().take(7) }
+) {
+    val monthlyData = remember(monthItems, monthKey) {
+        val parts = monthKey.split('/').map { it.toInt() }
+        com.example.arioonefactor.accounting.SalesAnalytics.days(monthItems, monthKey, persianMonthLength(parts[0], parts[1]))
+            .map { MonthChartData(it.day, it.grossSales, it.grossProfit, it.returnedAmount, it.returnedProfit, it.returnedCount) }
     }
 
-    var selectedIndex by remember { mutableStateOf<Int?>(null) }
+    var selectedIndex by remember(monthKey) { mutableStateOf<Int?>(null) }
     var showReturns by remember { mutableStateOf(true) }   //  کلید نمایش مرجوعی
 
     val salesColor = MaterialTheme.colorScheme.primary
@@ -150,7 +132,7 @@ fun UnifiedMonthlySalesProfitChart(monthItems: List<ReceiptItem>) {
                 .fillMaxWidth()
                 .padding(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                containerColor = MaterialTheme.colorScheme.surface
             )
         ) {
             Text(

@@ -18,5 +18,6 @@ data class Product(
     val type: String = "بدون نوع",
     val img: String? = "",
     val details: String = "",
+    val consumerPrice: Long? = null,
     val date: String
 )
