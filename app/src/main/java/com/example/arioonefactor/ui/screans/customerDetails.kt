@@ -379,7 +379,7 @@ fun CustomerDetails(
                             SowdaButton(
                                 onClick = {
                                     val updatedBuyer =
-                                        buyer?.copy(buyerDebt = finalDebt) ?: return@Button
+                                        buyer?.copy(buyerDebt = finalDebt) ?: return@SowdaButton
 
                                     lastPaidAmount = paidAmount
                                     lastFinalDebt = finalDebt

@@ -22,6 +22,7 @@ class DesignSystemTests(unittest.TestCase):
                 text = code(path)
                 self.assertTrue("Sowda" in text or "sowdaRelief" in text, path.name)
                 self.assertIsNone(re.search(PRIMITIVES, text), path.name)
+                self.assertNotRegex(text, r"return@(?:Button|IconButton|Card|Surface)\b")
                 self.assertNotRegex(text, r"\.(?:surfaceVariant|onSurfaceVariant|primaryVariant|outlineVariant)\b")
 
     def test_dialogs_charts_and_bottom_navigation_also_migrated(self):

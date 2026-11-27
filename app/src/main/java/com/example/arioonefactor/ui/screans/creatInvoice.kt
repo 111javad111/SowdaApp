@@ -1397,7 +1397,7 @@ private fun BottomSummaryBar(
                         SowdaButton(
                             enabled = !isSubmitting,
                             onClick = {
-                                if (isSubmitting) return@Button
+                                if (isSubmitting) return@SowdaButton
                                 isSubmitting = true
                                 showSignatureDialog = false
                                 scope.launch {
