@@ -28,6 +28,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideMyDatabase(@ApplicationContext context: Context): DataBase {
+        com.example.arioonefactor.utils.BackupManager.applyPendingRestore(context)
         return Room.databaseBuilder(
              context,
             DataBase::class.java,

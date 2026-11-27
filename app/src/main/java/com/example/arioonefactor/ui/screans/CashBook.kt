@@ -43,7 +43,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
     var to by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableIntStateOf(-1) }
     var editing by remember { mutableStateOf<CashEntry?>(null) }
-    var editorOpen by rememberSaveable { mutableStateOf(false) }
+    var editorOpen by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<CashEntry?>(null) }
 
     LaunchedEffect(vm) {

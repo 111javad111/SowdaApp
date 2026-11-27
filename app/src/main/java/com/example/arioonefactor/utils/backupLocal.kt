@@ -2,105 +2,88 @@ package com.example.arioonefactor.utils
 
 import android.content.Context
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
 import android.os.Environment
+import android.util.AtomicFile
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import com.example.arioonefactor.buyManagment.PreferenceManager
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.example.arioonefactor.accounting.BackupCipher
+import com.example.arioonefactor.data.local.db.DataBase
+import com.example.arioonefactor.data.local.db.MIGRATION_1_2
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import java.io.File
-import java.io.FileOutputStream
-import java.nio.ByteBuffer
-import java.security.MessageDigest
-import javax.crypto.Cipher
-import javax.crypto.spec.SecretKeySpec
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface BackupDatabaseAccess {
+    fun database(): DataBase
+}
 
 object BackupManager {
+    private val lock = Any()
+    private fun pending(context: Context) = File(context.noBackupFilesDir, "pending_restore.db")
 
-    private const val ALGORITHM = "AES"
-
-    private fun generateKey(password: String): SecretKeySpec {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val bytes = password.toByteArray(Charsets.UTF_8)
-        digest.update(bytes, 0, bytes.size)
-        val key = digest.digest()
-        return SecretKeySpec(key, 0, 16, ALGORITHM)
+    fun createBackup(context: Context, password: String): File? = synchronized(lock) {
+        val output = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Sowda_Backup_${System.currentTimeMillis()}.sowda")
+        try {
+            val db = EntryPointAccessors.fromApplication(context.applicationContext, BackupDatabaseAccess::class.java).database()
+            // DatabaseModule deliberately uses TRUNCATE, not WAL. Holding the Room transaction
+            // prevents concurrent writes while the committed database file is streamed.
+            db.runInTransaction {
+                BackupCipher.encrypt(context.getDatabasePath("business_db"), output, password)
+            }
+            output
+        } catch (_: Exception) { output.delete(); null }
     }
 
-    fun createBackup(context: Context, password: String): File? {
+    /** Verify in isolation, then stage for next launch. Never overwrite an open Room database. */
+    fun restoreBackup(context: Context, backupFile: File, password: String): Int = synchronized(lock) {
+        val candidate = File(context.noBackupFilesDir, "restore_candidate.db")
         try {
-            val dbFile = context.getDatabasePath("business_db")
-            if (!dbFile.exists()) return null
-
-            // ۱. دریافت مقدار اعتبار فعلی از PreferenceManager
-            val prefManager = PreferenceManager(context)
-            val currentCredits = prefManager.getInvoiceCredits()
-
-            // ۲. خواندن بایت‌های دیتابیس
-            val dbBytes = dbFile.readBytes()
-
-            // ۳. ترکیب اعتبار و دیتابیس در یک پکیج واحد
-            // ۴ بایت برای عدد Int اعتبار + طول دیتابیس
-            val combinedBuffer = ByteBuffer.allocate(4 + dbBytes.size)
-            combinedBuffer.putInt(currentCredits) // ۴ بایت اول برای شارژ
-            combinedBuffer.put(dbBytes) // بقیه برای دیتابیس
-            val combinedBytes = combinedBuffer.array()
-
-            // ۴. رمزگذاری پکیج ترکیبی
-            val keySpec = generateKey(password)
-            val cipher = Cipher.getInstance(ALGORITHM)
-            cipher.init(Cipher.ENCRYPT_MODE, keySpec)
-            val encryptedBytes = cipher.doFinal(combinedBytes)
-
-            val backupDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-            val backupFile = File(backupDir, "Sowda_Backup_${System.currentTimeMillis()}.sowda")
-
-            FileOutputStream(backupFile).use { it.write(encryptedBytes) }
-            return backupFile
-        } catch (e: Exception) {
-            e.printStackTrace()
-            return null
-        }
+            BackupCipher.decrypt(backupFile, candidate, password)
+            SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READONLY).use { sqlite ->
+                require(sqlite.version in 1..2)
+                sqlite.rawQuery("PRAGMA integrity_check", null).use { cursor ->
+                    check(cursor.moveToFirst() && cursor.getString(0) == "ok")
+                }
+            }
+            // Room validates every table/column/index and migrates old files before staging.
+            val verification = Room.databaseBuilder(context.applicationContext, DataBase::class.java, candidate.path)
+                .addMigrations(MIGRATION_1_2)
+                .setJournalMode(RoomDatabase.JournalMode.TRUNCATE).build()
+            try { verification.openHelper.writableDatabase } finally { verification.close() }
+            val staged = pending(context)
+            val atomic = AtomicFile(staged)
+            val output = atomic.startWrite()
+            try {
+                candidate.inputStream().use { it.copyTo(output) }
+                atomic.finishWrite(output)
+            } catch (error: Exception) { atomic.failWrite(output); throw error }
+            1
+        } catch (_: Exception) { 0 } // Wrong password, tampering and invalid schema all leave live data untouched.
+        finally { SQLiteDatabase.deleteDatabase(candidate) }
     }
 
-    fun restoreBackup(context: Context, backupFile: File, password: String): Int {
+    /** Called by DatabaseModule BEFORE constructing the application's singleton Room instance. */
+    fun applyPendingRestore(context: Context) = synchronized(lock) {
+        val target = context.getDatabasePath("business_db")
+        val atomic = AtomicFile(target)
+        if (File(target.path + ".bak").exists()) atomic.openRead().close() // Recover an interrupted atomic replacement.
+        val staged = pending(context)
+        if (!staged.exists() && !File(staged.path + ".bak").exists()) return@synchronized
+        target.parentFile?.mkdirs()
+        val output = atomic.startWrite()
         try {
-            if (!backupFile.exists()) return -1
-
-            val encryptedBytes = backupFile.readBytes()
-
-            val keySpec = generateKey(password)
-            val cipher = Cipher.getInstance(ALGORITHM)
-            cipher.init(Cipher.DECRYPT_MODE, keySpec)
-
-            // ۱. رمزگشایی کل پکیج
-            val decryptedBytes = cipher.doFinal(encryptedBytes)
-            val buffer = ByteBuffer.wrap(decryptedBytes)
-
-            // ۲. جدا کردن ۴ بایت اول (مقدار اعتبار)
-            val restoredCredits = buffer.int
-
-            // ۳. جدا کردن بقیه بایت‌ها (فایل دیتابیس)
-            val dbOnlyBytes = ByteArray(decryptedBytes.size - 4)
-            buffer.get(dbOnlyBytes)
-
-            // Purchase entitlements are device-local, not user-editable backup data.
-            // Legacy backup credit bytes are parsed for compatibility but never restored.
-
-            // ۵. جایگزینی فایل دیتابیس
-            val dbFile = context.getDatabasePath("business_db")
-            val walFile = File(dbFile.path + "-wal")
-            val shmFile = File(dbFile.path + "-shm")
-            if (walFile.exists()) walFile.delete()
-            if (shmFile.exists()) shmFile.delete()
-
-            FileOutputStream(dbFile).use { it.write(dbOnlyBytes) }
-
-            return 1 // موفق
-        } catch (e: javax.crypto.BadPaddingException) {
-            return 0 // رمز اشتباه
-        } catch (e: Exception) {
-            e.printStackTrace()
-            return -1
-        }
+            AtomicFile(staged).openRead().use { it.copyTo(output) }
+            atomic.finishWrite(output)
+            listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
+            AtomicFile(staged).delete()
+        } catch (error: Exception) { atomic.failWrite(output); throw error }
     }
 
     fun shareBackupFile(context: Context, file: File) {

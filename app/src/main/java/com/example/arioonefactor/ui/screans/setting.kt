@@ -1283,7 +1283,7 @@ fun BackupRestoreSection(
     if (showBackupPasswordDialog) {
         PasswordDialog(
             title = "رمزگذاری فایل پشتیبان",
-            desc = "یک رمز عبور دلخواه وارد کنید. برای بازگرداندن این فایل در آینده، به این رمز نیاز خواهید داشت! آن را فراموش نکنید.",
+            desc = "یک رمز عبور قوی انتخاب کنید و فراموش نکنید. بکاپ شامل اطلاعات حسابداری است؛ تصاویر محصولات و اعتبار خریداری‌شده منتقل نمی‌شوند.",
             onConfirm = { userPassword ->
                 showBackupPasswordDialog = false
                 coroutineScope.launch(Dispatchers.IO) {
@@ -1325,7 +1325,7 @@ fun BackupRestoreSection(
                             1 -> {
                                 Toast.makeText(
                                     context,
-                                    "اطلاعات با موفقیت بازیابی شد. برنامه بسته می‌شود...",
+                                    "فایل تأیید شد؛ بازیابی با اجرای دوبارهٔ برنامه کامل می‌شود...",
                                     Toast.LENGTH_LONG
                                 ).show()
                                 tempRestoreFile?.delete()
@@ -1335,7 +1335,7 @@ fun BackupRestoreSection(
                             }
 
                             0 -> {
-                                Toast.makeText(context, "❌ رمز عبور اشتباه است!", Toast.LENGTH_LONG)
+                                Toast.makeText(context, "رمز اشتباه است یا فایل آسیب‌دیده و نامعتبر است.", Toast.LENGTH_LONG)
                                     .show()
                             }
 

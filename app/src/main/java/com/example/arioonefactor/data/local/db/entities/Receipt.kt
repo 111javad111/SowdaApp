@@ -40,17 +40,61 @@ data class Receipt(
     val createdAt: Long = System.currentTimeMillis(),
 
     val signatureBytes: ByteArray? = null
-){
-    // به خاطر وجود ByteArray، نوشتن equals و hashCode به صورت دستی برای دیتابیس Room پیشنهاد می‌شود
+) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-        other as Receipt
-        if (id != other.id) return false
-        return true
+        if (other !is Receipt) return false
+        return id == other.id &&
+            receiptNumber == other.receiptNumber &&
+            recNum == other.recNum &&
+            sellerName == other.sellerName &&
+            sellerNIN == other.sellerNIN &&
+            sellerPhon == other.sellerPhon &&
+            sellerCN == other.sellerCN &&
+            sellerIBAN == other.sellerIBAN &&
+            sellerAddress == other.sellerAddress &&
+            sellerBusiness == other.sellerBusiness &&
+            buyerId == other.buyerId &&
+            buyerName == other.buyerName &&
+            buyerPhon == other.buyerPhon &&
+            buyerDebt == other.buyerDebt &&
+            totalAmount == other.totalAmount &&
+            paymentAmount == other.paymentAmount &&
+            finalAmount == other.finalAmount &&
+            disCount == other.disCount &&
+            tax == other.tax &&
+            wage == other.wage &&
+            paymentMethod == other.paymentMethod &&
+            date == other.date &&
+            createdAt == other.createdAt &&
+            (signatureBytes?.contentEquals(other.signatureBytes) ?: (other.signatureBytes == null))
     }
 
     override fun hashCode(): Int {
-        return id
+        var result = id
+        result = 31 * result + receiptNumber.hashCode()
+        result = 31 * result + recNum.hashCode()
+        result = 31 * result + sellerName.hashCode()
+        result = 31 * result + sellerNIN.hashCode()
+        result = 31 * result + sellerPhon.hashCode()
+        result = 31 * result + sellerCN.hashCode()
+        result = 31 * result + sellerIBAN.hashCode()
+        result = 31 * result + sellerAddress.hashCode()
+        result = 31 * result + sellerBusiness.hashCode()
+        result = 31 * result + buyerId.hashCode()
+        result = 31 * result + buyerName.hashCode()
+        result = 31 * result + buyerPhon.hashCode()
+        result = 31 * result + buyerDebt.hashCode()
+        result = 31 * result + totalAmount.hashCode()
+        result = 31 * result + paymentAmount.hashCode()
+        result = 31 * result + finalAmount.hashCode()
+        result = 31 * result + disCount.hashCode()
+        result = 31 * result + tax.hashCode()
+        result = 31 * result + wage.hashCode()
+        result = 31 * result + paymentMethod.hashCode()
+        result = 31 * result + date.hashCode()
+        result = 31 * result + createdAt.hashCode()
+        result = 31 * result + (signatureBytes?.contentHashCode() ?: 0)
+        return result
     }
 }

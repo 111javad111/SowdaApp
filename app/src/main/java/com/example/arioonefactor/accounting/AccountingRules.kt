@@ -24,6 +24,14 @@ object AccountingRules {
 
     fun netSale(totalPrice: Long, returned: Boolean): Long = if (returned) -totalPrice else totalPrice
 
+    /** Preserve large integer prices; Float multiplication loses units above 16,777,216. */
+    fun lineTotal(unitPrice: Long, quantity: Float): Long {
+        require(unitPrice >= 0 && quantity.isFinite() && quantity >= 0f)
+        return java.math.BigDecimal.valueOf(unitPrice)
+            .multiply(java.math.BigDecimal(quantity.toString()))
+            .setScale(0, java.math.RoundingMode.DOWN).longValueExact()
+    }
+
     /** Money is an integer in the app's existing unit (toman); never parse via Float. */
     fun positiveMoney(raw: String): Long? = latinDigits(raw).trim().let {
         if (it.isEmpty() || it.any { char -> char !in '0'..'9' }) null

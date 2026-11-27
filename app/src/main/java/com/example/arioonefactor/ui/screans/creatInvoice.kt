@@ -881,14 +881,17 @@ private fun ProductItem(
     item: (String, String, Float, Long, Long, Long) -> Unit,
     content: (Int) -> Unit
 ) {
-    val quantity = quantityText.toFloatOrNull() ?: 0f
+    val quantity = com.example.arioonefactor.accounting.AccountingRules.latinDigits(quantityText).toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f } ?: 0f
     val accent = if (isReturnMode) ReturnAccent else MaterialTheme.colorScheme.primary
+    val lineTotal = remember(unitPrice, quantity) {
+        runCatching { com.example.arioonefactor.accounting.AccountingRules.lineTotal(unitPrice ?: 0L, quantity) }.getOrDefault(0L)
+    }
 
-    // دیبانس ۴۰۰ms
-    LaunchedEffect(quantityText) {
-        delay(400)
-        val totalPrice = ((unitPrice ?: 0L) * quantity).toLong()
-        val grossProfit = totalPrice - ((buyPrice ?: 0L) * quantity).toLong()
+    // Local arithmetic must be immediately reflected before final submission.
+    LaunchedEffect(quantityText, unitPrice, buyPrice) {
+        val totalPrice = lineTotal
+        val cost = runCatching { com.example.arioonefactor.accounting.AccountingRules.lineTotal(buyPrice ?: 0L, quantity) }.getOrDefault(0L)
+        val grossProfit = totalPrice - cost
         val profit = if (isReturnMode) -grossProfit else grossProfit
         item(title, type, quantity, unitPrice ?: 0L, totalPrice, profit)
     }
@@ -974,7 +977,7 @@ private fun ProductItem(
                     )
                     Text(
                         "${if (isReturnMode) "کسر از فاکتور" else "جمع"}: ${
-                            ((unitPrice ?: 0L) * quantity).toLong().toString().toPriceFormat()
+                            lineTotal.toString().toPriceFormat()
                         } تومان",
                         fontWeight = FontWeight.Bold,
                         color = accent,
@@ -992,10 +995,10 @@ private fun ProductItem(
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             QuantityBtn("۵+", 5f, true, accentColor = accent) {
-                                onQuantityChange(formatQty(quantity + it))
+                                onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f)))
                             }
                             QuantityBtn("۱+", 1f, false, textColor = accent, accentColor = accent) {
-                                onQuantityChange(formatQty(quantity + it))
+                                onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f)))
                             }
                         }
 
@@ -1015,7 +1018,10 @@ private fun ProductItem(
                         ) {
                             BasicTextField(
                                 value = quantityText,
-                                onValueChange = { onQuantityChange(it) },
+                                onValueChange = { raw ->
+                                    val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).replace('٫', '.')
+                                    if (value.length <= 12 && value.all { it.isDigit() || it == '.' } && value.count { it == '.' } <= 1) onQuantityChange(value)
+                                },
                                 textStyle = TextStyle(
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold,
@@ -1031,11 +1037,11 @@ private fun ProductItem(
                             QuantityBtn(
                                 "-۱", -1f, false, Color.Gray,
                                 MaterialTheme.colorScheme.background, accent
-                            ) { onQuantityChange(formatQty(quantity + it)) }
+                            ) { onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f))) }
                             QuantityBtn(
                                 "-۵", -5f, false, Color.Gray,
                                 MaterialTheme.colorScheme.background, accent
-                            ) { onQuantityChange(formatQty(quantity + it)) }
+                            ) { onQuantityChange(formatQty((quantity + it).coerceAtLeast(0f))) }
                         }
                     }
                 }
@@ -1151,7 +1157,6 @@ private fun BottomSummaryBar(
     val amountLeft by remember(finalTotalPrice, paidAmount, buyerDebt) {
         derivedStateOf { buyerDebt + finalTotalPrice - paidAmount }
     }
-    val upBuyer = buyer?.copy(buyerDebt = amountLeft)
 
     ElevatedCard(
         shape = RoundedCornerShape(24.dp),
@@ -1511,47 +1516,48 @@ private fun BottomSummaryBar(
                                 isSubmitting = true
                                 showSignatureDialog = false
                                 scope.launch {
-                                    val signatureBytes =
-                                        currentPath?.let { convertPathToByteArray(it) }
-                                    val receipt = recVM.addReceipt(
-                                        seller?.sellerName ?: "",
-                                        seller?.sellerNIN ?: "",
-                                        seller?.sellerPhone ?: "",
-                                        seller?.sellerCN ?: "",
-                                        seller?.sellerIBAN ?: "",
-                                        seller?.address ?: "",
-                                        seller?.businessName ?: "",
-                                        buyer?.id ?: 0,
-                                        buyer?.buyerName ?: "",
-                                        buyer?.buyerPhone ?: "",
-                                        buyer?.buyerDebt ?: 0L,
-                                        finalTotalPrice,
-                                        amountLeft,
-                                        totalDiscountAmount,
-                                        totalTaxAmount,
-                                        wageAmount,
-                                        paidAmount,
-                                        selectedPaymentMethod,
-                                        signatureBytes
-                                    )
-                                    val newId = receipt.toInt()
-                                    if (newId > 0) prefManager.useOneCredit()
-
-                                    receiptItem.forEach { rec ->
-                                        recIVM.addReceiptItem(
-                                            rec.copy(receiptId = newId, returned = false)
+                                    try {
+                                        check(prefManager.getInvoiceCredits() > 0) { "اعتبار کافی نیست" }
+                                        val signatureBytes =
+                                            currentPath?.let { convertPathToByteArray(it) }
+                                        val receipt = recVM.addReceipt(
+                                            seller?.sellerName ?: "",
+                                            seller?.sellerNIN ?: "",
+                                            seller?.sellerPhone ?: "",
+                                            seller?.sellerCN ?: "",
+                                            seller?.sellerIBAN ?: "",
+                                            seller?.address ?: "",
+                                            seller?.businessName ?: "",
+                                            buyer?.id ?: 0,
+                                            buyer?.buyerName ?: "",
+                                            buyer?.buyerPhone ?: "",
+                                            buyer?.buyerDebt ?: 0L,
+                                            finalTotalPrice,
+                                            amountLeft,
+                                            totalDiscountAmount,
+                                            totalTaxAmount,
+                                            wageAmount,
+                                            paidAmount,
+                                            selectedPaymentMethod,
+                                            signatureBytes,
+                                            items = receiptItem.toList().map { it.copy(returned = false) } +
+                                                returnedItem.toList().map { it.copy(returned = true) }
                                         )
+                                        val newId = receipt.toInt()
+                                        // Once the database commit succeeds, never offer a blind retry that could duplicate it.
+                                        runCatching { check(prefManager.useOneCredit()) }.onFailure {
+                                            android.widget.Toast.makeText(navController.context, "فاکتور ذخیره شد؛ بررسی اعتبار با خطا روبه‌رو شد", android.widget.Toast.LENGTH_LONG).show()
+                                        }
+    
+                                        onFinish()
+                                        navController.navigate("${Screens.ReceiptPreview.rout}/$newId")
+                                    } catch (e: kotlinx.coroutines.CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        android.widget.Toast.makeText(navController.context, e.message ?: "ثبت فاکتور انجام نشد؛ دوباره تلاش کنید", android.widget.Toast.LENGTH_LONG).show()
+                                    } finally {
+                                        isSubmitting = false
                                     }
-                                    returnedItem.forEach { rec ->
-                                        recIVM.addReceiptItem(
-                                            rec.copy(receiptId = newId, returned = true)
-                                        )
-                                    }
-
-                                    upBuyer?.let { buyerVM.updateBuyer(it) }
-                                    onFinish()
-                                    isSubmitting = false
-                                    navController.navigate("${Screens.ReceiptPreview.rout}/$newId")
                                 }
                             },
                             modifier = Modifier

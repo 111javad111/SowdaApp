@@ -6,6 +6,11 @@ fun main() {
         check(expected == actual) { "Expected $expected, got $actual" }
         checks++
     }
+    expect(100000001L, Rules.lineTotal(100000001L, 1f))
+    expect(250L, Rules.lineTotal(100L, 2.5f))
+    expect(33L, Rules.lineTotal(101L, 0.33f))
+    expect(true, runCatching { Rules.lineTotal(Long.MAX_VALUE, 2f) }.isFailure)
+    expect(true, runCatching { Rules.lineTotal(1, Float.NaN) }.isFailure)
     expect(80L, Rules.netSale(100, false) + Rules.netSale(20, true))
     expect(-20L, Rules.netSale(20, true))
     expect(0L, Rules.netSale(100, false) + Rules.netSale(100, true))

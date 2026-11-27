@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AccountingRulesTest {
+    @Test fun linePricesPreserveIntegerPrecision() {
+        assertEquals(100000001L, AccountingRules.lineTotal(100000001L, 1f))
+        assertEquals(250L, AccountingRules.lineTotal(100L, 2.5f))
+        assertEquals(33L, AccountingRules.lineTotal(101L, 0.33f))
+        assertTrue(runCatching { AccountingRules.lineTotal(Long.MAX_VALUE, 2f) }.isFailure)
+        assertTrue(runCatching { AccountingRules.lineTotal(1, Float.NaN) }.isFailure)
+    }
     @Test fun returnsSubtractRatherThanInflateSales() {
         assertEquals(80L, AccountingRules.netSale(100, false) + AccountingRules.netSale(20, true))
         assertEquals(-20L, AccountingRules.netSale(20, true))

@@ -2,6 +2,7 @@ package com.example.arioonefactor.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.arioonefactor.data.local.db.entities.ReceiptItem
 import com.example.arioonefactor.data.local.db.entities.Buyer
 import com.example.arioonefactor.data.local.db.entities.Receipt
 import com.example.arioonefactor.repository.ReceiptRepo
@@ -84,7 +85,8 @@ class ReceiptViewModel @Inject constructor(
         paid: Long,
         paymentMethod: String,
         signatureBytes: ByteArray? = null, // 👈 اضافه شدن فیلد امضا با مقدار پیش‌فرض نال
-        date: String = repo.getNowDate()
+        date: String = repo.getNowDate(),
+        items: List<ReceiptItem>
     ): Long {
 
         val newNumber: Int = repo.generateNextInvoiceNumber()
@@ -113,7 +115,7 @@ class ReceiptViewModel @Inject constructor(
             signatureBytes = signatureBytes // 👈 نشاندن بایت‌های امضا روی مدل دیتابیس
         )
 
-        val result = repo.addReceipt(receipt)
+        val result = repo.addReceipt(receipt, items)
         return result
     }
 

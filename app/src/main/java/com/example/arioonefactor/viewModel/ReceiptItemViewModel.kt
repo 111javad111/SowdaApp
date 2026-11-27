@@ -126,6 +126,7 @@ class ReceiptItemViewModel @Inject constructor(
             kotlinx.coroutines.flow.combine(repo.getReceiptItems(), clock) { items, today -> items to today }
                 .flowOn(kotlinx.coroutines.Dispatchers.Default)
                 .collectLatest { (allItems, today) ->
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                     _allReceiptItems.value = allItems
                     val todayList = ArrayList<ReceiptItem>()
                     val monthList = ArrayList<ReceiptItem>()
@@ -150,6 +151,7 @@ class ReceiptItemViewModel @Inject constructor(
                     _todayProfitSum.value = todayList.sumOf { it.profit }
                     _currentMonthProfitSum.value = monthList.sumOf { it.profit }
                     _currentYearProfitSum.value = yearList.sumOf { it.profit }
+                    }
                 }
         }
     }
