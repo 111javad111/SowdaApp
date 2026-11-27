@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.arioonefactor.data.local.db.DataBase
-import com.example.arioonefactor.data.local.db.MIGRATION_3_4
+import com.example.arioonefactor.data.local.db.MIGRATION_1_2
 import com.example.arioonefactor.data.local.db.dao.AmountDao
 import com.example.arioonefactor.data.local.db.dao.BuyerDao
 import com.example.arioonefactor.data.local.db.dao.ProductDao
@@ -33,7 +33,7 @@ object DatabaseModule {
             DataBase::class.java,
             "business_db"
         )
-//            .addMigrations(MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .build()
     }

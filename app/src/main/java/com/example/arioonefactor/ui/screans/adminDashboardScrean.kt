@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -149,12 +150,13 @@ fun AdminDashboard(
         HomeCart(Icons.AutoMirrored.Default.ReceiptLong, "فاکتورها", rout = Screens.Receipts.rout),
         HomeCart(Icons.Default.BarChart, "آمار فروش", rout = Screens.SellChart.rout),
         HomeCart(Icons.Default.Settings, "تنظیمات", rout = Screens.Setting.rout),
-        HomeCart(Icons.Default.Assessment, "ریزحساب", rout = Screens.AccountDetails.rout)
+        HomeCart(Icons.Default.Assessment, "ریزحساب", rout = Screens.AccountDetails.rout),
+        HomeCart(Icons.Default.AccountBalanceWallet, "درآمد و هزینه", rout = Screens.CashBook.rout)
     )
 
     val prefManager = remember { PreferenceManager(context) }
 
-    val credits = prefManager.getInvoiceCredits()
+    val credits by prefManager.creditsFlow.collectAsState(initial = prefManager.getInvoiceCredits())
 
     // ۱. ساخت نمونه از کلاس دیتواستور و کوروتین اسکوپ برای ذخیره‌سازی
     val guideDataStore = remember { GuideDataStore(context) }
@@ -346,7 +348,7 @@ fun AdminDashboard(
                         DaySalesProfitChart(receiptItems)
 
                         SectionLabelDash(
-                            modifier = Modifier.introShowCaseTarget(
+                            modifier = Modifier.clickable { showGuide = true }.introShowCaseTarget(
                                 index = 1,
                                 style = ShowcaseStyle.Default.copy(
                                     backgroundColor = Color.Black.copy(alpha = 0.85f),

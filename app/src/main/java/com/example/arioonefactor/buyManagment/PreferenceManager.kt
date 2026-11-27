@@ -1,5 +1,7 @@
 package com.example.arioonefactor.buyManagment
 
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.distinctUntilChanged
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -20,6 +22,7 @@ class PreferenceManager(private val context: Context) {
         private const val TAG = "SecurePrefs"
         private const val PREFS_FILE_NAME = "SevdaPrefs" // همان اسم قبلی
         private const val KEY_INVOICE_CREDITS = "invoice_credits"
+        private val creditLock = Any()
         private const val DEFAULT_CREDITS = 10 // هدیه اول نصب
     }
 
@@ -60,53 +63,52 @@ class PreferenceManager(private val context: Context) {
             sharedPreferences.getInt(KEY_INVOICE_CREDITS, DEFAULT_CREDITS)
         } catch (e: Exception) {
             Log.e(TAG, "Error reading credits", e)
-            DEFAULT_CREDITS
+            0 // Never grant new credits when storage cannot be read.
         }
     }
 
     /**
      * تنظیم مستقیم مقدار شارژ
      */
-    fun setCredits(amount: Int) {
-        try {
-            sharedPreferences.edit().putInt(KEY_INVOICE_CREDITS, amount).apply()
-        } catch (e: Exception) {
-            Log.e(TAG, "Error setting credits", e)
+    fun setCredits(amount: Int) = synchronized(creditLock) {
+        require(amount >= 0) { "Credit balance cannot be negative" }
+        check(sharedPreferences.edit().putInt(KEY_INVOICE_CREDITS, amount).commit()) {
+            "Could not persist credit balance"
         }
     }
 
-    /**
-     * اضافه کردن اعتبار بعد از خرید بسته
-     */
-    fun addCredits(amount: Int) {
-        val current = getInvoiceCredits()
-        setCredits(current + amount)
+    fun addCredits(amount: Int) = synchronized(creditLock) {
+        require(amount > 0) { "Purchased credit amount must be positive" }
+        val balance = getInvoiceCredits().toLong() + amount
+        require(balance <= Int.MAX_VALUE) { "Credit balance overflow" }
+        setCredits(balance.toInt())
     }
 
-    /**
-     * کم کردن یک واحد بعد از ثبت هر فاکتور
-     * @return true اگر شارژ کافی بود و کسر شد، false اگر شارژ تمام شده
-     */
-    fun useOneCredit(): Boolean {
+    fun useOneCredit(): Boolean = synchronized(creditLock) {
         val current = getInvoiceCredits()
-        return if (current > 0) {
+        if (current <= 0) false else {
             setCredits(current - 1)
             true
-        } else {
-            false
         }
     }
 
-    /**
-     * پاک کردن تمام تنظیمات (موقع خروج از حساب)
-     */
-    fun clearAllPreferences() {
-        try {
-            sharedPreferences.edit().clear().apply()
-        } catch (e: Exception) {
-            Log.e(TAG, "Error clearing prefs", e)
-        }
+    /** Clear business preferences, preserving purchased balance and one-time entitlements. */
+    fun clearAllPreferences() = synchronized(creditLock) {
+        val balance = getInvoiceCredits()
+        val giftClaimed = sharedPreferences.getBoolean("gift_claimed", false)
+        check(sharedPreferences.edit().clear()
+            .putInt(KEY_INVOICE_CREDITS, balance)
+            .putBoolean("gift_claimed", giftClaimed).commit())
     }
+
+    val creditsFlow: kotlinx.coroutines.flow.Flow<Int> = kotlinx.coroutines.flow.callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_INVOICE_CREDITS || key == null) trySend(getInvoiceCredits())
+        }
+        sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(getInvoiceCredits())
+        awaitClose { sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
 
     // ═══════════════════════════════════════════════════════════
     //  اختیاری: متدهای عمومی برای ذخیره مقادیر امن دیگر

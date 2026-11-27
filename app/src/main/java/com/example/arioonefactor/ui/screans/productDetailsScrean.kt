@@ -100,9 +100,9 @@ fun ProductDetails(
 
     val receiptItem by viewModel.receiptItemsByName.collectAsState()
 
-    val sellWeight = receiptItem.sumOf { it.quantity.toDouble() }
+    val sellWeight = receiptItem.sumOf { if (it.returned) -it.quantity.toDouble() else it.quantity.toDouble() }
     val profit = receiptItem.sumOf { it.profit }
-    val totalSell = receiptItem.sumOf { it.totalPrice }
+    val totalSell = receiptItem.sumOf { if (it.returned) -it.totalPrice else it.totalPrice }
 
     var name by remember { mutableStateOf("") }
     var price by remember { mutableStateOf<Long?>(0L) }

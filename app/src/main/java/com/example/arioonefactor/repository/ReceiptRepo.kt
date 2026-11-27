@@ -14,13 +14,13 @@ class ReceiptRepo @Inject constructor(
     private val date: PersianDate
 ) {
     fun getNowDate() =
-        "${date.year}/${date.month}/${date.dayOfMonth}"
+        date.today()
 
     fun getNowYear() =
-        "${date.year}"
+        date.today().take(4)
 
     fun getNowHour() =
-        "${date.hour}:${date.minute}:${date.second}"
+        date.nowTime()
 
 
     fun getReceipts() = receiptDao.getReceipts()

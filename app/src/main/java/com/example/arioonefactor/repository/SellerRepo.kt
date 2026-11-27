@@ -13,9 +13,9 @@ class SellerRepo @Inject constructor(
     private val date: PersianDate
 ){
     fun getNowDate() =
-        "${date.year}/${date.month}/${date.dayOfMonth}"
+        date.today()
     fun getNowHour() =
-        "${date.hour}:${date.minute}:${date.second}"
+        date.nowTime()
 
     fun getSeller() = sellerDao.getSeller()
 

@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
     private fun setupMyketBilling() {
         // ایجاد هلپر
         mHelper = IabHelper(this, BuildConfig.IAB_PUBLIC_KEY)
-        mHelper?.enableDebugLogging(true)
+        mHelper?.enableDebugLogging(BuildConfig.DEBUG)
 
         mHelper?.startSetup { result ->
             if (!result.isSuccess) {

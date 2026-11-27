@@ -1,5 +1,7 @@
 package com.example.arioonefactor.data.local.db
 
+import com.example.arioonefactor.data.local.db.dao.CashEntryDao
+import com.example.arioonefactor.data.local.db.entities.CashEntry
 import androidx.annotation.Keep
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -24,13 +26,16 @@ import com.example.arioonefactor.data.local.db.entities.Amount
         Product::class,
         Receipt::class,
         ReceiptItem::class,
+        CashEntry::class,
         Amount::class
     ],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 
 abstract class DataBase : RoomDatabase() {
+
+    abstract fun cashEntryDao(): CashEntryDao
 
     abstract fun sellerDao(): SellerDao
     abstract fun buyerDao(): BuyerDao

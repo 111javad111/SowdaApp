@@ -293,6 +293,10 @@ fun SetupNavigation() {
                 SellChart(navController = navController)
             }
 
+            composable(route = Screens.CashBook.rout) {
+                com.example.arioonefactor.ui.screans.CashBook(navController)
+            }
+
             composable(route = Screens.Guide.rout) {
                 GuideScreen(navController = navController)
             }

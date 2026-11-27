@@ -19,5 +19,7 @@ sealed class Screens(val rout: String) {
     object SellChart: Screens("sellChart")
     object Splash: Screens("splash")
 
+    object CashBook : Screens("cashBook")
+
     object Guide : Screens("guide")
 }

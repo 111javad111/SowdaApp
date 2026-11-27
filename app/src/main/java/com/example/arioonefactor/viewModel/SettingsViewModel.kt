@@ -21,14 +21,8 @@ class SettingsViewModel @Inject constructor(
     private val db: DataBase
 ) : ViewModel() {
 
-    fun logOutAndClearData() {
-        // حتما باید تو محیط IO اجرا بشه چون کار سنگین دیتابیسه
-        viewModelScope.launch(Dispatchers.IO) {
-
-            // اینجا روی همون db که بالا اینجکت کردیم صداش می‌زنیم (نه روی کلاس DataBase)
-            db.clearAllTables()
-
-        }
+    suspend fun logOutAndClearData() = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        db.clearAllTables()
     }
 
     val fontScale = fontPreferences.fontScale
@@ -56,14 +50,14 @@ class SettingsViewModel @Inject constructor(
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            true
+            false
         )
 
     val wageEnabled = fontPreferences.wageFlow
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            true
+            false
         )
 
     val paperWidth = fontPreferences.paperWidthFlow
@@ -94,40 +88,19 @@ class SettingsViewModel @Inject constructor(
 
     fun toggleDiscount(context: Context, enabled: Boolean) {
         viewModelScope.launch {
-
             fontPreferences.setDiscountEnabled(enabled)
-
-            if (enabled) {
-                scheduleDailyMotivation(context)
-            } else {
-                cancelDailyMotivation(context)
-            }
         }
     }
 
     fun toggleTax(context: Context, enabled: Boolean) {
         viewModelScope.launch {
-
             fontPreferences.setTaxEnabled(enabled)
-
-            if (enabled) {
-                scheduleDailyMotivation(context)
-            } else {
-                cancelDailyMotivation(context)
-            }
         }
     }
 
     fun toggleWage(context: Context, enabled: Boolean) {
         viewModelScope.launch {
-
             fontPreferences.setWageEnabled(enabled)
-
-            if (enabled) {
-                scheduleDailyMotivation(context)
-            } else {
-                cancelDailyMotivation(context)
-            }
         }
     }
 }

@@ -82,11 +82,8 @@ object BackupManager {
             val dbOnlyBytes = ByteArray(decryptedBytes.size - 4)
             buffer.get(dbOnlyBytes)
 
-            // ۴. ذخیره اعتبار بازیابی شده در PreferenceManager گوشی
-            val prefManager = PreferenceManager(context)
-            prefManager.addCredits(restoredCredits - prefManager.getInvoiceCredits())
-            // توضیح: متد بالا رو طوری نوشتم که عدد جدید رو جایگزین قبلی کنه
-            // یا می‌تونی یک متد setCredits در PreferenceManager بسازی.
+            // Purchase entitlements are device-local, not user-editable backup data.
+            // Legacy backup credit bytes are parsed for compatibility but never restored.
 
             // ۵. جایگزینی فایل دیتابیس
             val dbFile = context.getDatabasePath("business_db")

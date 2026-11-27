@@ -102,20 +102,6 @@ class BuyerViewModel @Inject constructor(
         return buyers.value.size
     }
 
-    fun setDate(): String {
-        var date = ""
-        viewModelScope.launch {
-              date = repo.getNowDate()
-        }
-
-        return date
-    }
-
-    fun setHour(): String {
-        var hour = ""
-        viewModelScope.launch {
-               hour = repo.getNowHour()
-        }
-        return hour
-    }
+    fun setDate(): String = repo.getNowDate()
+    fun setHour(): String = repo.getNowHour()
 }

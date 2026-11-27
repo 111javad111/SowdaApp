@@ -195,7 +195,7 @@ fun SellChart(
                 receipts.size,
                 returnedDay   = returnedItems.filter { isToday(it.date) }.sumOf { it.totalPrice },
                 returnedMonth = returnedItems.filter { isThisMonth(it.date) }.sumOf { it.totalPrice },
-                returnedYear  = returnedItems.sumOf { it.totalPrice },
+                returnedYear  = returnedItems.filter { isThisYear(it.date) }.sumOf { it.totalPrice },
                 countReturnedItems = returnedItems.size
             )
 
@@ -297,9 +297,9 @@ fun ManagedShape(
             returnedYear != 0L || countReturnedItems > 0
 
     // ⭐ مقادیر خالص = ناخالص منهای مرجوعی
-    val netDay = desSD - returnedDay
-    val netMonth = desSM - returnedMonth
-    val netYear = desY - returnedYear
+    val netDay = desSD
+    val netMonth = desSM
+    val netYear = desY
 
     val allTabs = remember(
         titleSD, titleSM, titleSY, titleB, titleP, titleR, titleT,
@@ -316,7 +316,7 @@ fun ManagedShape(
                     icon = Icons.Rounded.AttachMoney,
                     isPrice = true,
                     grossText = if (returnedDay != 0L)
-                        "${desSD.toString().toPriceFormat()} ت" else null,
+                        "${(desSD + returnedDay).toString().toPriceFormat()} ت" else null,
                     returnedText = if (returnedDay != 0L)
                         "${returnedDay.toString().toPriceFormat()} ت" else null
                 )
@@ -330,7 +330,7 @@ fun ManagedShape(
                     icon = Icons.Rounded.CalendarMonth,
                     isPrice = true,
                     grossText = if (returnedMonth != 0L)
-                        "${desSM.toString().toPriceFormat()} ت" else null,
+                        "${(desSM + returnedMonth).toString().toPriceFormat()} ت" else null,
                     returnedText = if (returnedMonth != 0L)
                         "${returnedMonth.toString().toPriceFormat()} ت" else null
                 )
@@ -344,7 +344,7 @@ fun ManagedShape(
                     icon = Icons.Rounded.DateRange,
                     isPrice = true,
                     grossText = if (returnedYear != 0L)
-                        "${desY.toString().toPriceFormat()} ت" else null,
+                        "${(desY + returnedYear).toString().toPriceFormat()} ت" else null,
                     returnedText = if (returnedYear != 0L)
                         "${returnedYear.toString().toPriceFormat()} ت" else null
                 )
@@ -730,9 +730,9 @@ private fun BreakdownChip(label: String, value: String, color: Color) {
 //        desSD, desSM, desY, desB, desP, desR, desT, countB, countP, countR
 //    ) {
 //        listOf(
-//            CardTabItem(0, titleSD, "روزانه", "${desSD.toString().toPriceFormat()} تومان"),
-//            CardTabItem(1, titleSM, "ماهانه", "${desSM.toString().toPriceFormat()} تومان"),
-//            CardTabItem(2, titleSY, "سالانه", "${desY.toString().toPriceFormat()} تومان"),
+//            CardTabItem(0, titleSD, "روزانه", "${(desSD + returnedDay).toString().toPriceFormat()} تومان"),
+//            CardTabItem(1, titleSM, "ماهانه", "${(desSM + returnedMonth).toString().toPriceFormat()} تومان"),
+//            CardTabItem(2, titleSY, "سالانه", "${(desY + returnedYear).toString().toPriceFormat()} تومان"),
 //            CardTabItem(3, titleP, "محصولات", "$desP $countP"),
 //            CardTabItem(4, titleB, "مشتریان", "$desB $countB"),
 //            CardTabItem(5, titleR, "فاکتورها", "$desR $countR"),
@@ -1182,16 +1182,8 @@ fun shamsiCurrentMonth(): String = shamsiToday().substringBeforeLast('/')
  * نرمال‌سازی تاریخ دیتابیس به فرمت یکدست yyyy/MM/dd
  * "1405/2/1" یا "1405-2-1" یا "1405/02/01 14:30:00"  →  "1405/02/01"
  */
-fun normalizeShamsi(raw: String?): String {
-    if (raw.isNullOrBlank()) return ""
-    val dateOnly = raw.trim().substringBefore(' ')
-    val parts = dateOnly.split('/', '-', '.')
-    if (parts.size < 3) return dateOnly
-    val y = parts[0].trim().padStart(4, '0')
-    val m = parts[1].trim().padStart(2, '0')
-    val d = parts[2].trim().padStart(2, '0')
-    return "$y/$m/$d"
-}
+fun normalizeShamsi(raw: String?): String =
+    com.example.arioonefactor.accounting.AccountingRules.normalizeDate(raw)
 
 // ─────────── توابع بررسی بازه ───────────
 

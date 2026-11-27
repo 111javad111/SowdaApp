@@ -20,9 +20,9 @@ class ProductRepo @Inject constructor(
 
 
     fun getNowDate() =
-        "${date.year}/${date.month}/${date.dayOfMonth}"
+        date.today()
     fun getNowHour() =
-        "${date.hour}:${date.minute}:${date.second}"
+        date.nowTime()
 
 
     suspend fun addProduct(product: Product) =

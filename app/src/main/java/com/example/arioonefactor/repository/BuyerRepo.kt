@@ -17,11 +17,11 @@ class BuyerRepo @Inject constructor(
     suspend fun getBuyer(id: Int) = buyerDao.getBuyer(id)
 
     fun getNowDate(): String {
-        return "${date.year}/${date.month}/${date.dayOfMonth}"
+        return date.today()
     }
 
     fun getNowHour(): String {
-        return "${date.hour}:${date.minute}:${date.second}"
+        return date.nowTime()
     }
 
 

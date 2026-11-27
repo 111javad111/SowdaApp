@@ -15,6 +15,19 @@ class PersianDate @Inject constructor(){
     @RequiresApi(Build.VERSION_CODES.N)
     private var calendar: Calendar = Calendar.getInstance(locale)
 
+    /** Use one fresh calendar snapshot, including when the process survives midnight. */
+    fun today(): String {
+        val now = Calendar.getInstance(locale)
+        return java.lang.String.format(java.util.Locale.US, "%04d/%02d/%02d",
+            now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH))
+    }
+
+    fun nowTime(): String {
+        val now = Calendar.getInstance(locale)
+        return java.lang.String.format(java.util.Locale.US, "%02d:%02d:%02d",
+            now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND))
+    }
+
     // متدی برای به‌روزرسانی زمان به لحظه فعلی سیستم
     @RequiresApi(Build.VERSION_CODES.N)
     fun updateToNow() {

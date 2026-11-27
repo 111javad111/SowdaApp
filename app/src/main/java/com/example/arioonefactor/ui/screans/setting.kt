@@ -329,30 +329,20 @@ fun Setting(
 
                                 Button(
                                     onClick = {
-                                        seller?.let { viewModel.deleteSeller(it) }
-                                        prefManager.clearAllPreferences()
-
-                                        scope.launch(Dispatchers.IO) {
+                                        scope.launch {
                                             try {
                                                 settingVM.logOutAndClearData()
-
-                                                context.dataStore.edit { preferences ->
-                                                    preferences.clear()
-                                                }
-
-                                                delay(500)
-
-                                                withContext(Dispatchers.Main) {
-                                                    alert = false
-                                                    kotlin.system.exitProcess(0)
+                                                // Purchased credits belong to the installation, not the business profile.
+                                                prefManager.clearAllPreferences()
+                                                context.dataStore.edit { it.clear() }
+                                                alert = false
+                                                navController.navigate(Screens.Login.rout) {
+                                                    popUpTo(navController.graph.id) { inclusive = true }
+                                                    launchSingleTop = true
                                                 }
                                             } catch (e: Exception) {
-                                                e.printStackTrace()
+                                                android.widget.Toast.makeText(context, "پاک‌سازی انجام نشد؛ دوباره تلاش کنید", android.widget.Toast.LENGTH_LONG).show()
                                             }
-                                        }
-                                        alert = false
-                                        navController.navigate(Screens.AdminDashboard.rout) {
-                                            popUpTo(Screens.Setting.rout)
                                         }
                                     },
                                     modifier = Modifier

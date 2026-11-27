@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.arioonefactor"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.1"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -65,10 +65,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.animation.core)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -94,7 +92,6 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.materials)
     implementation(libs.escpos.thermalprinter.android)
-    implementation(libs.androidx.activity.compose.v193)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -104,4 +101,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
+}
+// Persist Room schemas so future upgrades can be reviewed and migration-tested.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }

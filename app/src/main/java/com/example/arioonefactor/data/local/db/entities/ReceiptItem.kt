@@ -1,6 +1,7 @@
 package com.example.arioonefactor.data.local.db.entities
 
 import androidx.annotation.Keep
+import androidx.room.Index
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.ForeignKey.Companion.CASCADE
@@ -8,6 +9,7 @@ import androidx.room.PrimaryKey
 
 @Keep
 @Entity(
+    indices = [Index(value = ["receiptId"]), Index(value = ["productName"])],
     foreignKeys = [
         ForeignKey(
             entity = Receipt::class,

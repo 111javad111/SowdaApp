@@ -4,6 +4,7 @@
     tools:ignore="MissingDefaultResource,UnusedNamespace">
 
     <!-- این خط اجازه می‌دهد فایل‌های داخل پوشه cache/images به اشتراک گذاشته شوند -->
+    <cache-path name="financial_reports" path="reports/"/>
     <cache-path name="shared_images" path="images/"/>
 
     <!-- 👈 مسیر جدید برای اشتراک‌گذاری فایل پشتیبان (بکاپ) -->

@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Generated Android outputs and local tooling
+**/build/
+**/.gradle/
+.kotlin/
+*.apk
+*.aab
+artifacts/

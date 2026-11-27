@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -109,82 +111,46 @@ class ReceiptItemViewModel @Inject constructor(
         }
     }
 
-//    fun getReceiptItem(){
-//        viewModelScope.launch {
-//            repo.getReceiptItems().collectLatest{
-//                _receiptItems.value = it
-//            }
-//        }
-//    }
-
-
-
-    // متد اصلی برای دریافت و تفکیک آیتم‌ها
-//    fun getReceiptItem() {
-//        viewModelScope.launch {
-//            // ۱. گرفتن تاریخ امروز از ریپازیتوری
-//            val todayDateStr = repo.getNowDate() // خروجی مثلاً: "1405/02/13"
-//
-//            // ۲. جدا کردن سال و ماه (۷ کاراکتر اول، مثلاً: "1405/02")
-//            // استفاده از take(7) امن‌تر است تا اگر طول رشته کمتر بود کرش نکند
-//            val currentMonthStr = todayDateStr.take(7)
-//
-//            // ۳. گوش دادن به جریان داده‌های ریپازیتوری
-//            repo.getReceiptItems().collectLatest { allItems ->
-//                // ذخیره کل لیست
-//                _allReceiptItems.value = allItems
-//
-//                // فیلتر بر اساس دقیقاً امروز
-//                _todayReceiptItems.value = allItems.filter { item ->
-//                    item.date == todayDateStr
-//                }
-//
-//                // فیلتر بر اساس ماه جاری
-//                _currentMonthReceiptItems.value = allItems.filter { item ->
-//                    item.date.startsWith(currentMonthStr)
-//                }
-//            }
-//        }
-//    }
+    private var collectionJob: kotlinx.coroutines.Job? = null
 
     fun getReceiptItem() {
-        viewModelScope.launch {
-            // ۱. گرفتن تاریخ امروز از ریپازیتوری
-            val todayDateStr = repo.getNowDate() // خروجی مثلاً: "1405/02/13"
-
-            // ۲. جدا کردن سال و ماه (۷ کاراکتر اول، مثلاً: "1405/02")
-            val currentMonthStr = todayDateStr.take(7)
-
-            val currentYearStr = todayDateStr.take(4)
-
-            // ۳. گوش دادن به جریان داده‌های ریپازیتوری
-            repo.getReceiptItems().collectLatest { allItems ->
-                // ذخیره کل لیست
-                _allReceiptItems.value = allItems
-
-                // --- بخش امروز ---
-                val todayList = allItems.filter { item -> item.date == todayDateStr }
-                _todayReceiptItems.value = todayList
-
-                // 👈 محاسبه مجموع فروش و سود امروز
-                _todaySalesSum.value = todayList.sumOf { it.totalPrice }
-                _todayProfitSum.value = todayList.sumOf { it.profit }
-
-
-                // --- بخش ماه جاری ---
-                val monthList = allItems.filter { item -> item.date.startsWith(currentMonthStr) }
-                _currentMonthReceiptItems.value = monthList
-
-                // 👈 محاسبه مجموع فروش و سود ماه جاری
-                _currentMonthSalesSum.value = monthList.sumOf { it.totalPrice }
-                _currentMonthProfitSum.value = monthList.sumOf { it.profit }
-
-                val yearList = allItems.filter { item -> item.date.startsWith(currentYearStr) }
-                _currentYearReceiptItems.value = yearList
-
-                _currentYearSalesSum.value = yearList.sumOf { it.totalPrice }
-                _currentYearProfitSum.value = yearList.sumOf { it.profit }
-            }
+        // Repeated refreshes must not create duplicate database subscriptions.
+        collectionJob?.cancel()
+        collectionJob = viewModelScope.launch {
+            val clock = kotlinx.coroutines.flow.flow {
+                while (true) {
+                    emit(repo.getNowDate())
+                    kotlinx.coroutines.delay(60_000)
+                }
+            }.distinctUntilChanged()
+            kotlinx.coroutines.flow.combine(repo.getReceiptItems(), clock) { items, today -> items to today }
+                .flowOn(kotlinx.coroutines.Dispatchers.Default)
+                .collectLatest { (allItems, today) ->
+                    _allReceiptItems.value = allItems
+                    val todayList = ArrayList<ReceiptItem>()
+                    val monthList = ArrayList<ReceiptItem>()
+                    val yearList = ArrayList<ReceiptItem>()
+                    for (item in allItems) {
+                        val date = com.example.arioonefactor.accounting.AccountingRules.normalizeDate(item.date)
+                        if (date.take(4) == today.take(4)) {
+                            yearList.add(item)
+                            if (date.take(7) == today.take(7)) {
+                                monthList.add(item)
+                                if (date == today) todayList.add(item)
+                            }
+                        }
+                    }
+                    _todayReceiptItems.value = todayList
+                    _currentMonthReceiptItems.value = monthList
+                    _currentYearReceiptItems.value = yearList
+                    _todaySalesSum.value = todayList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
+                    _currentMonthSalesSum.value = monthList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
+                    _currentYearSalesSum.value = yearList.sumOf { com.example.arioonefactor.accounting.AccountingRules.netSale(it.totalPrice, it.returned) }
+                    // Returned profit is already stored with its negative sign by invoice creation.
+                    _todayProfitSum.value = todayList.sumOf { it.profit }
+                    _currentMonthProfitSum.value = monthList.sumOf { it.profit }
+                    _currentYearProfitSum.value = yearList.sumOf { it.profit }
+                }
         }
     }
 
