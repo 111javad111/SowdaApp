@@ -46,11 +46,13 @@ object BackupManager {
         val candidate = File(context.noBackupFilesDir, "restore_candidate.db")
         try {
             BackupCipher.decrypt(backupFile, candidate, password)
-            SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READONLY).use { sqlite ->
+            SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
                 require(sqlite.version in 1..2)
                 sqlite.rawQuery("PRAGMA integrity_check", null).use { cursor ->
                     check(cursor.moveToFirst() && cursor.getString(0) == "ok")
                 }
+                // Do not trust an imported room_master_table identity hash: force full validation.
+                sqlite.execSQL("DROP TABLE IF EXISTS room_master_table")
             }
             // Room validates every table/column/index and migrates old files before staging.
             val verification = Room.databaseBuilder(context.applicationContext, DataBase::class.java, candidate.path)
