@@ -23,3 +23,6 @@ local.properties
 artifacts/
 
 .cache/
+
+# Python helper caches
+__pycache__/

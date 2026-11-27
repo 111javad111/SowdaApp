@@ -1,0 +1,19 @@
+{
+  "anchor_date": "2026-11-13",
+  "shamsi_date": "1405/08/22",
+  "counts": {
+    "Seller": 1,
+    "Buyer": 10,
+    "Product": 12,
+    "Receipt": 40,
+    "ReceiptItem": 106,
+    "Amount": 7,
+    "CashEntry": 24
+  },
+  "returned_lines": 6,
+  "fictional": true,
+  "password": "sowda1234",
+  "apk_sha256": "faa27fa0c114679f1d772b4c99c29d5ae5ade95ff9745355fb8d9d0e914b1755",
+  "backup_sha256": "5ffc120721499529cdcefb7af9c76f2ecb7ed159de199ca62d6f6bc3d7c43e0f",
+  "bytes": 77876
+}
