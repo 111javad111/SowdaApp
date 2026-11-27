@@ -816,7 +816,7 @@ fun CustomerDetails(
                     onClick = {
                         navController.navigate("${Screens.AccountDetails.rout}/$id")
                     },
-                    Modifier.fillMaxWidth().padding(top = 5.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.primary
                     )
