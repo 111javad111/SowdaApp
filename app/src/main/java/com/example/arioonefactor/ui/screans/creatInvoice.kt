@@ -834,10 +834,10 @@ private fun SectionHeader(
     icon: ImageVector,
     onClick: () -> Unit
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             title,
@@ -872,7 +872,7 @@ private fun SectionHeader(
  *  آیتم محصول — تعداد از بیرون می‌آید (state در ViewModel)
  * ══════════════════════════════════════════════════════════════ */
 @Composable
-private fun ProductItem(
+internal fun ProductItem(
     title: String,
     unitPrice: Long?,
     buyPrice: Long?,
@@ -1050,7 +1050,7 @@ private fun BottomSummaryBar(
 
             OutlinedTextField(
                 value = amountText,
-                onValueChange = { amountText = it.filter { char -> char.isDigit() } },
+                onValueChange = { amountText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { char -> char in '0'..'9' }.take(18) },
                 visualTransformation = PriceVisualTransformation(),
                 label = {
                     Text(
@@ -1074,22 +1074,20 @@ private fun BottomSummaryBar(
 
             if (discountB) {
                 Text("اعمال تخفیف روی فاکتور:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedTextField(
                         value = percentDiscountText,
                         onValueChange = {
-                            percentDiscountText = it.filter { c -> c.isDigit() }.take(2)
+                            percentDiscountText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18).take(2)
                         },
                         label = {
                             Text("درصدی", color = MaterialTheme.colorScheme.onSurface.copy(0.7f))
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         trailingIcon = {
                             Text(
@@ -1101,7 +1099,7 @@ private fun BottomSummaryBar(
                     )
                     OutlinedTextField(
                         value = flatDiscountText,
-                        onValueChange = { flatDiscountText = it.filter { c -> c.isDigit() } },
+                        onValueChange = { flatDiscountText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18) },
                         visualTransformation = PriceVisualTransformation(),
                         label = {
                             Text(
@@ -1110,7 +1108,7 @@ private fun BottomSummaryBar(
                             )
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1.3f),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     )
                 }
@@ -1119,20 +1117,18 @@ private fun BottomSummaryBar(
 
             if (taxB) {
                 Text("اعمال مالیات روی فاکتور:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedTextField(
                         value = percentTaxText,
-                        onValueChange = { percentTaxText = it.filter { c -> c.isDigit() }.take(2) },
+                        onValueChange = { percentTaxText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18).take(2) },
                         label = {
                             Text("درصدی", color = MaterialTheme.colorScheme.onSurface.copy(0.7f))
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         trailingIcon = {
                             Text(
@@ -1144,7 +1140,7 @@ private fun BottomSummaryBar(
                     )
                     OutlinedTextField(
                         value = flatTaxText,
-                        onValueChange = { flatTaxText = it.filter { c -> c.isDigit() } },
+                        onValueChange = { flatTaxText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18) },
                         visualTransformation = PriceVisualTransformation(),
                         label = {
                             Text(
@@ -1153,7 +1149,7 @@ private fun BottomSummaryBar(
                             )
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1.3f),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     )
                 }
@@ -1164,7 +1160,7 @@ private fun BottomSummaryBar(
                 Text("اعمال کارمزد روی فاکتور:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 OutlinedTextField(
                     value = wageText,
-                    onValueChange = { wageText = it.filter { c -> c.isDigit() } },
+                    onValueChange = { wageText = com.example.arioonefactor.accounting.AccountingRules.latinDigits(it).filter { c -> c in '0'..'9' }.take(18) },
                     visualTransformation = PriceVisualTransformation(),
                     label = {
                         Text("مبلغ(تومان)", color = MaterialTheme.colorScheme.onSurface.copy(0.7f))
@@ -1189,7 +1185,7 @@ private fun BottomSummaryBar(
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
+                            .heightIn(min = 48.dp)
                             .clickable { selectedPaymentMethod = option },
                         shape = RoundedCornerShape(12.dp),
                         color = if (isSelected) MaterialTheme.colorScheme.primary
@@ -1274,12 +1270,9 @@ private fun BottomSummaryBar(
                 }
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
                     "مانده نهایی حساب",
@@ -1361,6 +1354,7 @@ private fun BottomSummaryBar(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                         .padding(top = 20.dp, start = 4.dp, end = 4.dp, bottom = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1463,15 +1457,12 @@ private fun SummaryRow(
     amountText: String,
     valueColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Text(title, color = valueColor.copy(alpha = 0.7f), fontWeight = FontWeight.Medium)
-        Text("$amountText تومان", fontWeight = FontWeight.Bold, color = valueColor)
+        Text(title, style = MaterialTheme.typography.bodySmall, color = valueColor.copy(alpha = 0.7f), fontWeight = FontWeight.Medium)
+        Text("$amountText تومان", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = valueColor)
     }
 }
 

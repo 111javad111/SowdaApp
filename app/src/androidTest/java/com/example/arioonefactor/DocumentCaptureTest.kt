@@ -40,7 +40,7 @@ class DocumentCaptureTest {
             }
         }
         compose.waitForIdle()
-        val bitmap = runBlocking { withContext(Dispatchers.Main) { layer.toImageBitmap().asAndroidBitmap() } }
+        val bitmap = runBlocking { withContext(Dispatchers.Main) { layer.toImageBitmap().asAndroidBitmap().copy(android.graphics.Bitmap.Config.ARGB_8888, false) } }
         assertTrue(bitmap.width >= 640)
         assertTrue(bitmap.height > 400)
         val colors = mutableSetOf<Int>()
