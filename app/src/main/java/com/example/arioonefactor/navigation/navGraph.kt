@@ -1,6 +1,9 @@
 package com.example.arioonefactor.navigation
 
 import android.os.Build
+import androidx.navigation.navDeepLink
+import com.example.arioonefactor.ui.screans.BusinessPurchases
+import com.example.arioonefactor.ui.screans.PurchaseReminders
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -254,6 +257,16 @@ fun SetupNavigation(
                 route = Screens.AddCustomer.rout
             ) {
                 AddCustomer(navController = navController)
+            }
+            composable(Screens.BusinessPurchases.rout + "?reminder={reminder}",
+                arguments = listOf(navArgument("reminder") { type = NavType.StringType; nullable = true; defaultValue = null })) { entry ->
+                BusinessPurchases(onBack = { navController.popBackStack() }, fromReminder = entry.arguments?.getString("reminder"))
+            }
+            composable(Screens.PurchaseReminders.rout + "?open={id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
+                deepLinks = listOf(navDeepLink { uriPattern = "sowda://reminders/{id}" })) { entry ->
+                PurchaseReminders(onBack = { navController.popBackStack() }, openId = entry.arguments?.getString("id"),
+                    onPurchase = { id -> navController.navigate(Screens.BusinessPurchases.rout + "?reminder=$id") })
             }
             composable(
                 route = Screens.CreateInvoice.rout

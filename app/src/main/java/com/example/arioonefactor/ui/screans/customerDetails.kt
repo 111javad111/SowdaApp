@@ -1,5 +1,7 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaRadioButton
+
 import androidx.compose.foundation.layout.heightIn
 
 import com.example.arioonefactor.ui.components.SowdaButton
@@ -1066,7 +1068,7 @@ private fun PaymentTypeOption(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            RadioButton(selected = selected, onClick = onClick)
+            SowdaRadioButton(selected = selected, onClick = onClick)
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,

@@ -87,7 +87,7 @@ fun CustomSplashScreen(onNavigationComplete: (route: String) -> Unit) {
                 painter = painterResource(id = R.drawable.sevda_combo), // نام فایل را چک کن
                 contentDescription = "Sevda Logo",
                 modifier = Modifier
-                    .size(160.dp)
+                    .size(80.dp)
                     .sowdaRelief(RoundedCornerShape(32.dp)) // اندازه لوگو را کمی بزرگتر کردم تا ۳ بعدی بودن مشخص شود
                     .padding(bottom = 16.dp)
             )
@@ -98,7 +98,7 @@ fun CustomSplashScreen(onNavigationComplete: (route: String) -> Unit) {
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 32.sp,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurface // رنگ زغالی شیک
             )
@@ -117,7 +117,7 @@ fun CustomSplashScreen(onNavigationComplete: (route: String) -> Unit) {
 
             // شعار کوتاه (اختیاری)
             Text(
-                text = "مدیریت هوشمند فاکتور و فروش",
+                text = "مدیریت فروش و حساب مشتریان",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )

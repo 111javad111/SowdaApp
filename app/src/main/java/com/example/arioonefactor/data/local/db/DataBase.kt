@@ -27,13 +27,17 @@ import com.example.arioonefactor.data.local.db.entities.Amount
         Receipt::class,
         ReceiptItem::class,
         CashEntry::class,
+        com.example.arioonefactor.business.BusinessPurchase::class,
+        com.example.arioonefactor.business.ShoppingReminder::class,
         Amount::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 
 abstract class DataBase : RoomDatabase() {
+
+    abstract fun businessWorkDao(): com.example.arioonefactor.business.BusinessWorkDao
 
     abstract fun cashEntryDao(): CashEntryDao
 

@@ -21,5 +21,8 @@ sealed class Screens(val rout: String) {
 
     object CashBook : Screens("cashBook")
 
+    object BusinessPurchases : Screens("businessPurchases")
+    object PurchaseReminders : Screens("purchaseReminders")
+
     object Guide : Screens("guide")
 }

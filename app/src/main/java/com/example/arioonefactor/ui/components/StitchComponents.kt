@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -82,8 +83,8 @@ fun StitchPill(label: String, selected: Boolean, onClick: () -> Unit, modifier: 
 fun SowdaSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier,
     enabled: Boolean = true, colors: SwitchColors = SwitchDefaults.colors()) {
     Box(modifier.sizeIn(minWidth = 56.dp, minHeight = 48.dp)
-        .selectable(checked, enabled = enabled && onCheckedChange != null, role = Role.Switch,
-            onClick = { onCheckedChange?.invoke(!checked) }), contentAlignment = Alignment.Center) {
+        .toggleable(checked, enabled = enabled && onCheckedChange != null, role = Role.Switch,
+            onValueChange = { onCheckedChange?.invoke(it) }), contentAlignment = Alignment.Center) {
         Box(Modifier.size(52.dp, 30.dp).sowdaRelief(RoundedCornerShape(50), inset = true)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(50)).padding(4.dp)) {
             Box(Modifier.align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
@@ -97,11 +98,24 @@ fun SowdaSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifie
 fun SowdaCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier,
     enabled: Boolean = true, colors: CheckboxColors = CheckboxDefaults.colors()) {
     Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-        .selectable(checked, enabled = enabled && onCheckedChange != null, role = Role.Checkbox,
-            onClick = { onCheckedChange?.invoke(!checked) }), contentAlignment = Alignment.Center) {
+        .toggleable(checked, enabled = enabled && onCheckedChange != null, role = Role.Checkbox,
+            onValueChange = { onCheckedChange?.invoke(it) }), contentAlignment = Alignment.Center) {
         Box(Modifier.size(26.dp).sowdaRelief(RoundedCornerShape(8.dp), inset = checked)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
             if (checked) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+fun SowdaRadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier,
+    enabled: Boolean = true, colors: RadioButtonColors = RadioButtonDefaults.colors()) {
+    Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+        .then(if (onClick != null) Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick) else Modifier),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.size(25.dp).sowdaRelief(CircleShape, inset = true)
+            .background(MaterialTheme.colorScheme.surface, CircleShape), contentAlignment = Alignment.Center) {
+            if (selected) Box(Modifier.size(13.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
         }
     }
 }

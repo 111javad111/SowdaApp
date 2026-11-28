@@ -30,7 +30,7 @@ class AccountingMigrationTest {
                 old.version = 1
             }
             val upgraded = Room.databaseBuilder(context, DataBase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4).build()
             try {
                 assertEquals(1200L, upgraded.buyerDao().getBuyer(1)?.buyerDebt)
                 val dao = upgraded.cashEntryDao()

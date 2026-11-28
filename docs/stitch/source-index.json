@@ -1,0 +1,286 @@
+{
+  "archive": "stitch_sowda_neumorphic_accounting_app.zip",
+  "sha256": "905e1b23217d5a145fae1ce656acfbe3c6271d628fae6b5644cee8e0f4a0eb4d",
+  "screens": [
+    {
+      "source": "sowda_cashbook_entry",
+      "sha256_html": "aa38e916c52ef13143ec66f8f640dfbbc164384e8287d798a0899b709cfe536d",
+      "headings": [
+        "ثبت سند   سودا (Sowda Cashbook Entry)",
+        "این دفتر مستقل از فاکتورها و پرداخت مشتریان است"
+      ]
+    },
+    {
+      "source": "sowda_edit_product",
+      "sha256_html": "79404819c9a751f33510b51b7051242d6375ccd53d207ad95d2000cd800ff612",
+      "headings": []
+    },
+    {
+      "source": "sowda_sales_analytics",
+      "sha256_html": "1e0be3122672870a68023cb318d1386b2eab4f10780c9692ab9569d1d99be1f2",
+      "headings": [
+        "Reports",
+        "تراز تحلیلی فروش"
+      ]
+    },
+    {
+      "source": "sowda_invoice_credits",
+      "sha256_html": "eac27d42b2aea8749616c2f7b3dc1d3077f3c803773792c27ca69f64d4737f68",
+      "headings": [
+        "Buy Credits Stack"
+      ]
+    },
+    {
+      "source": "sowda_dashboard_1",
+      "sha256_html": "e105fe4556e1eae13c8d180824133bc36f493c878d77df462f46f0f04a5efe06",
+      "headings": []
+    },
+    {
+      "source": "sowda_customers",
+      "sha256_html": "738c62a9b8ce17b2d49b633ff8014161cfc81e42a70ff97ce2487ffa63339e81",
+      "headings": [
+        "Customers"
+      ]
+    },
+    {
+      "source": "_1",
+      "sha256_html": "3700729ec5135c78913749d1519e3617a71a4ebf174952097f6328a2a2d90a66",
+      "headings": [
+        "Product Details",
+        "چای سیاه قلم ۵۰۰ گرمی"
+      ]
+    },
+    {
+      "source": "sowda_add_product",
+      "sha256_html": "148e86243a01ca505d405e32656b6a8fdab57904b8a817312a3297201ae79d34",
+      "headings": [
+        "مشخصات اصلی کالا",
+        "قیمت‌گذاری و تراز مالی"
+      ]
+    },
+    {
+      "source": "sowda_dashboard_2",
+      "sha256_html": "3fde935093c08ef567b04f5ceacba6af05f43e3f9b2012185684ce9cc3fc275e",
+      "headings": [
+        "روز بخیر، علی آقا"
+      ]
+    },
+    {
+      "source": "sowda_business_setup",
+      "sha256_html": "255eacc0d265361a431489b309d2096505dff0b7d99c45273785874194ca6261",
+      "headings": [
+        "معرفی کسب‌وکار"
+      ]
+    },
+    {
+      "source": "sowda_invoice_checkout",
+      "sha256_html": "bc81e31116269bd46f2e765b3e9c3d41cd9b2a7f898e79f1cda308be06b2294e",
+      "headings": [
+        "New Invoice Wizard",
+        "مریم رضایی"
+      ]
+    },
+    {
+      "source": "sowda_add_customer",
+      "sha256_html": "95ae509f1ae46be305cfc2cfbc972e1fbe2d1f1bba28dcf9823f21dd21b066b3",
+      "headings": []
+    },
+    {
+      "source": "_2",
+      "sha256_html": "e6b9bfe4db6ebc2532810441989dcd436ba840c60c935bff853531152bc9141f",
+      "headings": [
+        "فاکتور جدید",
+        "مریم رضایی",
+        "بازرگانی پارسا (علیرضا پارسا)",
+        "کافه رستوران سپیدار"
+      ]
+    },
+    {
+      "source": "sowda_settings",
+      "sha256_html": "23730b507a2f54002e0bb82246916a702376ffb1379f48bd99179cad2765651f",
+      "headings": [
+        "فروشگاه مواد غذایی و بازرگانی صبا"
+      ]
+    },
+    {
+      "source": "sowda_database_backup",
+      "sha256_html": "6a27a685d3b4db3454cf080434cddc218e640faf3728c47ff105e53f380e7cc6",
+      "headings": [
+        "نسخهٔ پشتیبان",
+        "پشتیبان‌گیری آفلاین محلی"
+      ]
+    },
+    {
+      "source": "sowda_database_restore",
+      "sha256_html": "a4f811be3b45f149c6729d0207e5c2c7002d58879624331f75e7716af6edf0af",
+      "headings": [
+        "بازیابی اطلاعات   سودا",
+        "هشدار بسیار مهم: جایگزینی کامل اطلاعات"
+      ]
+    },
+    {
+      "source": "sowda_products",
+      "sha256_html": "78f2617e7dd3917aa190bbb969b10c5f19852f0b7fb62f7db3e74cbfa53a3d69",
+      "headings": [
+        "محصولات",
+        "قهوه اسپرسو ربوستا ۱۰۰٪ (رست مدیوم)",
+        "چای سیاه قلم اعلای لاهیجان ممتاز بهاره",
+        "قهوه عربیکا اتیوپی یرگاچف تخصصی"
+      ]
+    },
+    {
+      "source": "_3",
+      "sha256_html": "e7ac9ead48ff96ca4117451fad64583bc425d4ebd6c78e0df2e11dc63f13c6f9",
+      "headings": [
+        "Product Sales Report",
+        "خلاصه تراز فروش کالاها"
+      ]
+    },
+    {
+      "source": "_4",
+      "sha256_html": "f7b1e3653a45e87729938b703816f484e570af23b12294f9017fe8f4d81e77a9",
+      "headings": [
+        "انتخاب کالا و خدمات"
+      ]
+    },
+    {
+      "source": "_5",
+      "sha256_html": "a6737e94bc95c053eedf1e445e2fd2522219b2f530165d8cb3d486ec07e53acb",
+      "headings": [
+        "انتخاب کالا و خدمات"
+      ]
+    },
+    {
+      "source": "sowda_invoices",
+      "sha256_html": "fbab39266993a6a1e4800654703302e9e4a490b6237d05a4789f2953f1bd7da4",
+      "headings": [
+        "فاکتورها",
+        "مریم رضایی",
+        "بازرگانی پارسا (علیرضا پارسا)",
+        "کافه رستوران سپیدار"
+      ]
+    },
+    {
+      "source": "sowda_account_statement",
+      "sha256_html": "905e41990269b037f24311b7be5f5d33c97897b660f94663f5464f8189ddc20c",
+      "headings": [
+        "Customer Profile",
+        "مریم رضایی"
+      ]
+    },
+    {
+      "source": "sowda_customer_detail",
+      "sha256_html": "1d6b7dd1869b98290c9bc14a7d688a3991d63654e3db02066faf165f04076885",
+      "headings": [
+        "پروفایل مشتری",
+        "مریم رضایی"
+      ]
+    },
+    {
+      "source": "sowda_launch_screen",
+      "sha256_html": "c3c92dc210a4913a4198dacdea9a914da4ea4b761525242819c00b37552a82e5",
+      "headings": [
+        "سودا"
+      ]
+    },
+    {
+      "source": "sowda_help_center",
+      "sha256_html": "c932767a1befa5de97f3b43d60f44b13ef2ad3877dbffea406d99f4039e3b0cd",
+      "headings": [
+        "راهنمای سودا",
+        "مرور تور تعاملی سودا",
+        "فهرست آموزش‌های وظیفه‌محور"
+      ]
+    },
+    {
+      "source": "sowda_business_profile",
+      "sha256_html": "ab0e2716f764130278b7fcbc4de59754938e57ea8f15236a6569bd12c36b79a7",
+      "headings": [
+        "اطلاعات کسب‌وکار",
+        "مشخصات هویتی و مدیریتی",
+        "اطلاعات تماس و نشانی",
+        "اطلاعات حساب بانکی جهت تسویه"
+      ]
+    },
+    {
+      "source": "sowda_onboarding_overlay",
+      "sha256_html": "c1d4fd258bd0448d7bf0df348b3498482819516737e38798f793bd1eca5f2721",
+      "headings": []
+    },
+    {
+      "source": "sowda_cashbook",
+      "sha256_html": "ba850f54df6ec81a59e1fe0bb1c1deba91321a47836be339de1fa30973092ce4",
+      "headings": [
+        "Cashbook Hub"
+      ]
+    },
+    {
+      "source": "sowda_invoice_signature",
+      "sha256_html": "29a5dbe6f5ab6160ef627dd53766d97ee15f35894aa15619988d73ed25183a81",
+      "headings": [
+        "New Invoice Wizard",
+        "امضای مشتری یا تحویل‌گیرنده"
+      ]
+    },
+    {
+      "source": "sowda_date_picker",
+      "sha256_html": "f2933aa680d6bfabd7fdf9f4e22496064ed289bdc60790bb8130a79eb867babf",
+      "headings": [
+        "New Invoice Wizard",
+        "انتخاب تاریخ سررسید"
+      ]
+    },
+    {
+      "source": "sowda_edit_customer",
+      "sha256_html": "8eeb17223da391ea47721076c00ccf77ad05470439506ed5966df5ef53a31ddd",
+      "headings": [
+        "Edit Customer",
+        "مشخصات هویتی و ارتباطی",
+        "مانده حساب اول دوره (تعریف اولیه)"
+      ]
+    },
+    {
+      "source": "sowda_invoice_preview",
+      "sha256_html": "f915415789b122826ca8a3fdcc011d3311bab6223180c4dfc12385ad1baea258",
+      "headings": [
+        "پیش‌نمایش و چاپ فاکتور",
+        "فروشگاه مواد غذایی و بازرگانی صبا"
+      ]
+    },
+    {
+      "source": "sowda_invoice_document",
+      "sha256_html": "2f8e4dc68d32fd935bd549590d3f5a971d4c7b26b01174ee4e5bb12f5035c129",
+      "headings": [
+        "فروشگاه سپهر",
+        "اقلام خریداری‌شده",
+        "اقلام مرجوعی (برگشت از فروش)"
+      ]
+    },
+    {
+      "source": "sowda_record_purchase",
+      "sha256_html": "8888e232bfcfcaab70811accfac8c1468860c01a5fcf8316706584ea244a1766",
+      "headings": [
+        "ثبت سند   سودا (Sowda Cashbook Entry)",
+        "storefront\n          مشخصات کلی خرید",
+        "inventory_2\n            اقلام خریداری‌شده",
+        "payments\n          وضعیت پرداخت و تسویه"
+      ]
+    },
+    {
+      "source": "sowda_purchase_reminder",
+      "sha256_html": "4b6137c89e22bb5c28a4125762680dbd1a9a2cc0f99a825d6e5a643e400aa1d9",
+      "headings": [
+        "یادآور خرید",
+        "زمان‌بندی و یادآوری هوشمند",
+        "پیش‌نمایش اعلان روی گوشی"
+      ]
+    },
+    {
+      "source": "_6",
+      "sha256_html": "465262e81058c716b82d57623371e7395fa2562efcfed4c93edd875c81d1e18e",
+      "headings": [
+        "انتخاب کالا و خدمات"
+      ]
+    }
+  ]
+}

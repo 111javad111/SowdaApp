@@ -1,5 +1,7 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaRadioButton
+
 import com.example.arioonefactor.ui.components.SowdaSwitch
 
 import androidx.compose.foundation.layout.heightIn
@@ -305,7 +307,7 @@ fun Setting(
                             Spacer(Modifier.height(16.dp))
 
                             Text(
-                                "خروج از حساب کاربری",
+                                "پاک‌سازی اطلاعات کسب‌وکار",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -367,7 +369,7 @@ fun Setting(
                                     )
                                 ) {
                                     Text(
-                                        "خروج",
+                                        "پاک‌سازی",
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.error
                                     )
@@ -547,7 +549,7 @@ fun Setting(
                                         .padding(horizontal = 8.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    RadioButton(
+                                    SowdaRadioButton(
                                         selected = isSelected,
                                         onClick = null,
                                         colors = RadioButtonDefaults.colors(
@@ -673,7 +675,7 @@ fun Setting(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "خروج از حساب کاربری",
+                                "پاک‌سازی اطلاعات کسب‌وکار",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.error
@@ -1702,7 +1704,7 @@ fun PaperWidthSetting(
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RadioButton(
+                    SowdaRadioButton(
                         selected = isSelected,
                         onClick = { settingVM.setPaperWidth(paper.dots) }
                     )

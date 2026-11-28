@@ -63,13 +63,13 @@ class WholeAppDesignTest {
         }
         val routes = listOf("adminDashboard", "customerList", "customerDetails/1", "addCustomer", "updateCustomer/1",
             "productList", "ProductDetails/1", "addProduct", "updateProduct/1", "receipts", "invoicePreview/1",
-            "createInvoice", "accountDetails/1", "sellChart", "cashBook", "setting", "guide", "login")
+            "createInvoice", "accountDetails/1", "sellChart", "cashBook", "businessPurchases", "purchaseReminders", "setting", "guide", "login")
         val output = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "design-review").apply { mkdirs() }
         routes.forEach { route ->
             compose.runOnIdle { nav.navigate(route) { launchSingleTop = true } }
             compose.waitForIdle()
             compose.onRoot().assertExists()
-            compose.runOnIdle { assertEquals(route.substringBefore('/'), nav.currentDestination!!.route!!.substringBefore('/')) }
+            compose.runOnIdle { assertEquals(route.substringBefore('/').substringBefore('?'), nav.currentDestination!!.route!!.substringBefore('/').substringBefore('?')) }
             val image = compose.onRoot().captureToImage().asAndroidBitmap()
             File(output, "${theme.name}-${route.replace('/', '-')}.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

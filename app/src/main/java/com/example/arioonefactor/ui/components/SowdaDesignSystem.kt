@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
@@ -184,12 +185,13 @@ fun SowdaTopAppBar(
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors()
 ) {
-    TopAppBar(title, modifier.padding(horizontal = 6.dp), navigationIcon, actions,
-        windowInsets = windowInsets, colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.primary,
-            actionIconContentColor = MaterialTheme.colorScheme.primary))
+    Row(modifier.fillMaxWidth().windowInsetsPadding(windowInsets)
+        .heightIn(min = 76.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        navigationIcon()
+        Column(Modifier.weight(1f)) { ProvideTextStyle(MaterialTheme.typography.titleLarge) { title() } }
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -201,11 +203,15 @@ fun SowdaCenterAlignedTopAppBar(
     actions: @Composable RowScope.() -> Unit = {},
     @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors()
 ) {
-    CenterAlignedTopAppBar(title, modifier.padding(horizontal = 6.dp), navigationIcon, actions,
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.primary,
-            actionIconContentColor = MaterialTheme.colorScheme.primary))
+    Row(modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 76.dp)
+        .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        navigationIcon()
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            ProvideTextStyle(MaterialTheme.typography.titleLarge) { title() }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
 }
 
 @Composable

@@ -29,6 +29,15 @@ class MyApp : Application() {
         if (process.endsWith(":restart")) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) createChannel(this)
         applicationScope.launch {
+            // Reschedule imported reminders only after the database has applied any pending restore.
+            runCatching {
+                val db = com.example.arioonefactor.business.businessDb(this@MyApp)
+                db.businessWorkDao().reminders().first().filter { !it.done }.forEach {
+                    com.example.arioonefactor.business.scheduleShoppingReminder(this@MyApp, it)
+                }
+            }
+        }
+        applicationScope.launch {
             if (fontPreferences.notificationFlow.first()) scheduleDailyMotivation(this@MyApp)
             else cancelDailyMotivation(this@MyApp)
         }

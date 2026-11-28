@@ -35,7 +35,7 @@ object DatabaseModule {
             DataBase::class.java,
             "business_db"
         )
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .build()
     }

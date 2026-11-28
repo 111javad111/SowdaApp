@@ -1,6 +1,6 @@
 package com.example.arioonefactor.ui.screans
 
-import com.example.arioonefactor.ui.components.SowdaCard
+import com.example.arioonefactor.ui.components.*
 import com.example.arioonefactor.ui.components.SowdaExtendedFloatingActionButton
 import com.example.arioonefactor.ui.components.SowdaIconButton
 import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
@@ -83,82 +83,20 @@ fun Receipts(
     onBake: () -> Unit = { navController.popBackStack() }
 ) {
     Scaffold(
-        topBar = {
-            SowdaTopAppBar(
-                title = { Text("فاکتورها", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    SowdaIconButton(onClick = { onBake() }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            "Back",
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                },
-                actions = {
-                    Box(
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        SowdaIconButton(
-                            onClick = { navController.navigate(Screens.CreateInvoice.rout) }
-                        ) {
-                            Icon(
-                                Icons.Default.PostAdd,
-                                "AddReceipt",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
-            )
-        }
-        // 👈 floatingActionButton از اینجا حذف شد تا در Box اصلی با معماری درست قرار بگیرد
+        topBar = { SowdaTopAppBar(title = { Column {
+            Text("فاکتورها", fontWeight = FontWeight.Bold)
+            Text("بایگانی فروش و حساب مشتریان", style = MaterialTheme.typography.bodySmall)
+        } }, navigationIcon = { SowdaIconButton(onBake) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت") } }) },
+        bottomBar = { Column(Modifier.padding(horizontal = 16.dp)) {
+            SowdaButton({ navController.navigate(Screens.CreateInvoice.rout) }, Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.PostAdd, null); Spacer(Modifier.width(8.dp)); Text("صدور فاکتور جدید")
+            }
+            ModernBottomAppBar(navController)
+        } }
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            // ================= 1. محتوای اصلی صفحه =================
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ReceiptScreenContent(viewModel = viewModel, navController = navController)
-            }
-
-            // ================= 2. دکمه شناور (FAB) افزودن فاکتور =================
-            SowdaExtendedFloatingActionButton(
-                onClick = { navController.navigate(Screens.CreateInvoice.rout) },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(bottom = 112.dp, end = 16.dp), // قرارگیری دقیق بالای نوار پایین
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(16.dp),
-                icon = { Icon(Icons.Default.Add, "Add") },
-                text = { Text("افزودن فاکتور", fontWeight = FontWeight.Bold) }
-            )
-
-            // ================= 3. نوار پایین (Bottom Bar) =================
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 15.dp)
-            ) {
-                ModernBottomAppBar(navController = navController)
-            }
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ReceiptScreenContent(viewModel, navController)
         }
     }
 }
@@ -350,6 +288,7 @@ fun ReceiptScreenContent(
                         buyer = receipt.buyerName,
                         count = receipt.recNum,
                         receiptAmount = receipt.finalAmount,
+                        invoiceAmount = receipt.totalAmount,
                         date = receipt.date
                     )
                 }
@@ -409,145 +348,20 @@ private fun EmptyReceiptsState(isFiltered: Boolean) {
 
 @Composable
 fun ReceiptCard(
-    navController: NavHostController,
-    id: Int,
-    buyer: String,
-    count: String,
-    receiptAmount: Long,
-    date: String
+    navController: NavHostController, id: Int, buyer: String, count: String,
+    receiptAmount: Long, date: String, invoiceAmount: Long? = null
 ) {
-    // تعیین منطق وضعیت مالی
-    val isSettled = receiptAmount == 0L
-    val isDebtor = receiptAmount > 0L
-
-    val statusColor = when {
-        isSettled -> MaterialTheme.colorScheme.primary
-        isDebtor -> MaterialTheme.colorScheme.error // قرمز استاندارد متریال
-        else -> CreditGreen // سبز استاندارد
-    }
-
-    SowdaCard(
-        onClick = { navController.navigate("${Screens.ReceiptPreview.rout}/$id") },
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            // بخش بالایی کارت (آیکون، نام، تاریخ و شماره فاکتور)
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // آیکون فاکتور
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
-                        contentDescription = "Receipt",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text(
-                            text = buyer,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = date,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = "شماره فاکتور: $count",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
-                thickness = 1.dp
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // بخش پایینی کارت (وضعیت و مبلغ)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                // بج (برچسب) وضعیت
-                Text(
-                    text = when {
-                        isSettled -> "تسویه شده"
-                        isDebtor -> "بدهکار"
-                        else -> "بستانکار"
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = statusColor,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(statusColor.copy(alpha = 0.12f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-
-                // مبلغ
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = kotlin.math.abs(receiptAmount).toString()
-                            .toPriceFormat(), // abs برای حذف منفی
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (isSettled) MaterialTheme.colorScheme.onSurface
-                        else statusColor
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = "تومان",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isSettled)
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                        else statusColor.copy(alpha = 0.8f),
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
-                }
+    val status = when { receiptAmount > 0 -> "بدهکار"; receiptAmount < 0 -> "بستانکار"; else -> "تسویه‌شده" }
+    SowdaCard(Modifier.fillMaxWidth(), onClick = { navController.navigate("${Screens.ReceiptPreview.rout}/$id") }) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(buyer, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("شماره $count • $date", style = MaterialTheme.typography.bodySmall)
+            if (invoiceAmount != null) Text("مبلغ فاکتور: ${invoiceAmount.toString().toPriceFormat()} تومان", fontWeight = FontWeight.Bold)
+            StitchWell(Modifier.fillMaxWidth()) {
+                Text("مانده حساب پس از فاکتور • $status", style = MaterialTheme.typography.labelMedium)
+                Text("${kotlin.math.abs(receiptAmount).toString().toPriceFormat()} تومان",
+                    color = if (receiptAmount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold)
             }
         }
     }
