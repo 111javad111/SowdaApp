@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Sowda Stitch Standalone Release, O=Sowda, C=DE
+Signer #1 certificate SHA-256 digest: 51eb395dee2fb4d35b537d932ee1e147056fe132da8c31ee0cbe2aaf535ead00
+Signer #1 certificate SHA-1 digest: 88cce9d826a8c94a9cad42481a2a1b2b9851b718
+Signer #1 certificate MD5 digest: 1604534c6177b71e21df3d7db99ed9e1
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: b5ec158fe0affc797ffac1a9a0d2b34f309f3174bdfcf73074b304f9193f095f
+Signer #1 public key SHA-1 digest: b99e752a14b14070804bd321db6957b9dde69d4d
+Signer #1 public key MD5 digest: 9399341908149e10894c5e200b26165f

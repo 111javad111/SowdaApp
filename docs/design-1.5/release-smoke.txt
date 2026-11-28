@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.example.arioonefactor.stitch/com.example.arioonefactor.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.arioonefactor.stitch/com.example.arioonefactor.MainActivity
+TotalTime: 2828
+WaitTime: 3041
+Complete
