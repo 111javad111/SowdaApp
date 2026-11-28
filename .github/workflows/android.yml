@@ -44,6 +44,7 @@ jobs:
       - name: SQLite accounting regression tests
         run: |
           python3 tools/test_accounting_sql.py
+          python3 tools/test_stitch_workflows.py
           python3 tools/test_design_system.py
       - name: Unit tests and debug APK
         timeout-minutes: 20

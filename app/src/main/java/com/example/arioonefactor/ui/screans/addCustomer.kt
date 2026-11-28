@@ -304,7 +304,7 @@ fun AddCustomer(
                         Text(
                             "مثال: فروشگاه نمونه",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -337,7 +337,7 @@ fun AddCustomer(
                         Text(
                             "مثال: 09121111111",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -376,7 +376,7 @@ fun AddCustomer(
                             fontWeight = if (!type) FontWeight.ExtraBold else FontWeight.Medium,
                             style = MaterialTheme.typography.titleMedium,
                             color = if (!type) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                         Spacer(Modifier.width(12.dp))
                         SowdaSwitch(
@@ -394,7 +394,7 @@ fun AddCustomer(
                             fontWeight = if (type) FontWeight.ExtraBold else FontWeight.Medium,
                             style = MaterialTheme.typography.titleMedium,
                             color = if (type) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     }
                 }
@@ -450,7 +450,7 @@ fun AddCustomer(
                         Text(
                             "0",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -484,7 +484,7 @@ fun AddCustomer(
                         "در صورت نداشتن بدهی، مقدار را ۰ وارد کنید.",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -508,7 +508,7 @@ fun AddCustomer(
                         Text(
                             "آدرس کامل را وارد کنید...",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier

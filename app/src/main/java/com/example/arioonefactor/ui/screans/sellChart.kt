@@ -652,7 +652,7 @@ fun ManagedShape(
                                             BreakdownChip(
                                                 label = "ناخالص",
                                                 value = currentItem.grossText ?: "-",
-                                                color = colorScheme.onSurface.copy(alpha = 0.55f)
+                                                color = colorScheme.onSurface.copy(alpha = .7f)
                                             )
                                             BreakdownChip(
                                                 label = "مرجوعی",

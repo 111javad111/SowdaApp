@@ -19,9 +19,23 @@ import kotlin.math.abs
 /** One document for on-screen preview AND the image sent to the customer. No clipped table cells. */
 @Composable
 fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modifier = Modifier) {
+    // A customer document is paper, not an interactive neumorphic application surface.
+    MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1976D2),
+        background = Color.White, surface = Color.White, onSurface = Color(0xFF1A2533))) {
+        InvoicePaper(receipt, items, modifier)
+    }
+}
+
+@Composable
+private fun PaperSection(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.background(Color.White), content = content)
+}
+
+@Composable
+private fun InvoicePaper(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SoftCard(Modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().background(Color.White), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PaperSection(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DocumentText(receipt?.sellerBusiness.orEmpty().ifBlank { "فاکتور فروش" },
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.primary)
@@ -35,7 +49,7 @@ fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modif
                 if (!receipt?.buyerPhon.isNullOrBlank()) DocumentText(receipt?.buyerPhon.orEmpty(), style = MaterialTheme.typography.bodySmall)
             }
         }
-        SoftCard(Modifier.fillMaxWidth()) {
+        PaperSection(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DocumentText("شرح اقلام • مبالغ به تومان", style = MaterialTheme.typography.bodySmall, color = c.primary)
                 items.forEachIndexed { index, item ->
@@ -52,7 +66,7 @@ fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modif
                 }
             }
         }
-        SoftCard(Modifier.fillMaxWidth()) {
+        PaperSection(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 fun money(value: Long) = "${value.toString().toPriceFormat()} تومان"
                 ValueLine("جمع فروش", money(items.filterNot { it.returned }.sumOf { it.totalPrice }))
@@ -76,7 +90,7 @@ fun InvoiceDocument(receipt: Receipt?, items: List<ReceiptItem>, modifier: Modif
             }
         }
         receipt?.signatureBytes?.let { bytes ->
-            SoftCard(Modifier.fillMaxWidth()) {
+            PaperSection(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     DocumentText("امضای مشتری", style = MaterialTheme.typography.bodySmall)
                     DisplaySignature(bytes)

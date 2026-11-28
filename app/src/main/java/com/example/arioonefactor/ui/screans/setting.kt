@@ -347,6 +347,8 @@ fun Setting(
                                         scope.launch {
                                             try {
                                                 settingVM.logOutAndClearData()
+                                                androidx.work.WorkManager.getInstance(context).cancelAllWorkByTag("sowda-shopping-reminders")
+                                                androidx.core.app.NotificationManagerCompat.from(context).cancelAll()
                                                 // Purchased credits belong to the installation, not the business profile.
                                                 prefManager.clearAllPreferences()
                                                 context.dataStore.edit { it.clear() }
@@ -482,7 +484,7 @@ fun Setting(
                                 Text(
                                     "نمونه متن نمایشی",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                                 )
                             }
                         }
@@ -623,7 +625,7 @@ fun Setting(
                                 Icon(
                                     Icons.Default.KeyboardArrowDown,
                                     "ArrowDown",
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                                     modifier = Modifier
                                         .size(26.dp)
                                         .rotate(rotationAngle)
@@ -687,7 +689,7 @@ fun Setting(
                         Text(
                             "نسخه $versionName",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     }
 
@@ -825,7 +827,7 @@ private fun ProfileLine(label: String, value: String) {
         Text(
             text = "$label: ",
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
         )
         Text(
             text = value,
@@ -847,7 +849,7 @@ private fun SectionLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
         modifier = Modifier.padding(start = 6.dp, top = 8.dp)
     )
 }
@@ -961,7 +963,7 @@ private fun SwitchRow(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
             }
         }
@@ -1021,7 +1023,7 @@ private fun NavRow(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
                 note?.let {
                     Text(
@@ -1298,7 +1300,8 @@ fun BackupRestoreSection(
     if (showBackupPasswordDialog) {
         PasswordDialog(
             title = "رمزگذاری فایل پشتیبان",
-            desc = "یک رمز عبور قوی انتخاب کنید و فراموش نکنید. بکاپ شامل اطلاعات حسابداری است؛ تصاویر محصولات و اعتبار خریداری‌شده منتقل نمی‌شوند.",
+            requirePasswordConfirmation = true,
+            desc = "یک رمز عبور قوی انتخاب کنید و فراموش نکنید. بکاپ شامل اطلاعات حسابداری، خریدهای کاری و یادآورهاست؛ تصاویر محصولات و اعتبار خریداری‌شده منتقل نمی‌شوند.",
             onConfirm = { userPassword ->
                 showBackupPasswordDialog = false
                 coroutineScope.launch(Dispatchers.IO) {
@@ -1327,7 +1330,8 @@ fun BackupRestoreSection(
 
     if (showRestorePasswordDialog && tempRestoreFile != null) {
         PasswordDialog(
-            title = "رمزگشایی فایل",
+            title = "بازیابی اطلاعات",
+            confirmReplacement = true,
             desc = "لطفاً رمز عبوری که هنگام ساخت این فایل پشتیبان وارد کرده بودید را بنویسید.",
             onConfirm = { userPassword ->
                 showRestorePasswordDialog = false
@@ -1448,7 +1452,7 @@ fun ActionCard(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                     maxLines = 3
                 )
             }
@@ -1560,8 +1564,12 @@ fun PasswordDialog(
     title: String,
     desc: String,
     onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    requirePasswordConfirmation: Boolean = false,
+    confirmReplacement: Boolean = false
 ) {
+    var repeatedPassword by remember { mutableStateOf("") }
+    var acknowledged by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var click by remember { mutableStateOf(false) }
 
@@ -1613,7 +1621,7 @@ fun PasswordDialog(
                                 if (click) Icons.Default.Visibility
                                 else Icons.Default.VisibilityOff,
                                 "Visibility",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                             )
                         }
                     },
@@ -1622,6 +1630,23 @@ fun PasswordDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                if (requirePasswordConfirmation) {
+                    Spacer(Modifier.height(16.dp))
+                    SowdaOutlinedTextField(repeatedPassword, { repeatedPassword = it }, Modifier.fillMaxWidth(),
+                        label = { Text("تکرار رمز عبور") }, singleLine = true,
+                        visualTransformation = if (click) VisualTransformation.None else PasswordVisualTransformation(),
+                        isError = repeatedPassword.isNotEmpty() && repeatedPassword != password,
+                        supportingText = { if (repeatedPassword.isNotEmpty() && repeatedPassword != password) Text("رمزها یکسان نیستند") })
+                }
+                if (confirmReplacement) {
+                    Spacer(Modifier.height(16.dp))
+                    Text("بازیابی، اطلاعات فعلی این نسخه از برنامه را جایگزین می‌کند؛ اطلاعات ادغام نمی‌شوند. ابتدا نسخهٔ پشتیبان فعلی را تهیه کنید.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.example.arioonefactor.ui.components.SowdaCheckbox(acknowledged, { acknowledged = it })
+                        Text("جایگزینی اطلاعات فعلی را تأیید می‌کنم", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 Spacer(Modifier.height(24.dp))
 
                 Row(
@@ -1643,8 +1668,8 @@ fun PasswordDialog(
                     }
 
                     SowdaButton(
-                        onClick = { if (password.isNotEmpty()) onConfirm(password) },
-                        enabled = password.isNotEmpty(),
+                        onClick = { onConfirm(password) },
+                        enabled = password.isNotEmpty() && (!requirePasswordConfirmation || password == repeatedPassword) && (!confirmReplacement || acknowledged),
                         modifier = Modifier
                             .weight(1.4f)
                             .heightIn(min = 52.dp),
@@ -1680,7 +1705,7 @@ fun PaperWidthSetting(
         Text(
             "اگر فاکتور بریده چاپ شد، عرض را تغییر دهید",
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
             modifier = Modifier.padding(bottom = 6.dp)
         )
 
@@ -1721,7 +1746,7 @@ fun PaperWidthSetting(
                         Text(
                             "${paper.dots} نقطه",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     }
 

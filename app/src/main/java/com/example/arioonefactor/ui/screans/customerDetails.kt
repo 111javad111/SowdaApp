@@ -654,7 +654,7 @@ fun CustomerDetails(
                             text = buyer?.date ?: "وارد نشده",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     }
                 }
@@ -1223,7 +1223,7 @@ fun ReceiptCardCustomer(
                     )
                     Text(
                         text = date,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium
                     )
@@ -1246,7 +1246,7 @@ fun ReceiptCardCustomer(
                     Spacer(Modifier.width(3.dp))
                     Text(
                         text = "ت",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(bottom = 2.dp)
                     )
@@ -1534,7 +1534,7 @@ fun PaymentCardCustomer(
         "نقد" -> CreditGreen
         "چک" -> MaterialTheme.colorScheme.tertiary
         "کارت" -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
     }
 
     SowdaCard(
@@ -1591,14 +1591,14 @@ fun PaymentCardCustomer(
                     )
                     Text(
                         text = date,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium
                     )
                     if (description != null) {
                         Text(
                             text = description,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                             style = MaterialTheme.typography.labelSmall
                         )
                     }

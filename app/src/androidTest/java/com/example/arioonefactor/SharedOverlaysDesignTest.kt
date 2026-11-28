@@ -1,5 +1,14 @@
 package com.example.arioonefactor
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.asAndroidBitmap
+import com.example.arioonefactor.ui.components.sowdaRelief
+import org.junit.Assert.assertTrue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -56,4 +65,21 @@ class SharedOverlaysDesignTest {
         compose.onNodeWithText(name).performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithText("انتخاب شده").performScrollTo().assertIsDisplayed()
     }
+
+    @Test fun recessedSurfaceRemainsVisibleAboveOpaqueBackground() {
+        compose.setContent {
+            AriooneFactorTheme(themeType = AppThemeType.BLUE) {
+                val shape = RoundedCornerShape(12.dp)
+                Box(Modifier.size(160.dp, 96.dp).testTag("well")
+                    .sowdaRelief(shape, inset = true).background(MaterialTheme.colorScheme.surface, shape))
+            }
+        }
+        val image = compose.onNodeWithTag("well").captureToImage().asAndroidBitmap()
+        val center = android.graphics.Color.luminance(image.getPixel(image.width / 2, image.height / 2))
+        val top = android.graphics.Color.luminance(image.getPixel(image.width / 2, (image.height * .04f).toInt()))
+        val bottom = android.graphics.Color.luminance(image.getPixel(image.width / 2, (image.height * .96f).toInt()))
+        assertTrue("Inset shadow must not be hidden behind an opaque field fill", top < center - .01f)
+        assertTrue("The opposite inset edge must retain its highlight", bottom > center + .005f)
+    }
+
 }

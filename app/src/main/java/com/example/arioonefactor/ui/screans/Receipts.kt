@@ -160,7 +160,7 @@ fun ReceiptScreenContent(
         placeholder = {
             Text(
                 "جستجو با نام مشتری یا شماره فاکتور...",
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
             )
         },
         modifier = Modifier.fillMaxWidth(),
@@ -179,7 +179,7 @@ fun ReceiptScreenContent(
                     Icon(
                         Icons.Default.Clear,
                         "Clear",
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -237,7 +237,7 @@ fun ReceiptScreenContent(
             text = "فاکتورهای اخیر",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
         )
         Text(
             text = "$totalReceiptsCount",

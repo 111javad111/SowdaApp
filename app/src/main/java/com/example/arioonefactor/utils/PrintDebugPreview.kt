@@ -175,7 +175,7 @@ fun PrintDebugDialog(
                 Text(
                     "اندازهٔ واقعی: ${printerWidthPx} × ${targetHeight} پیکسل",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
 
                 // ⭐ هشدار ارتفاع بیش از حد
@@ -263,7 +263,7 @@ private fun PreviewBlock(
         Text(
             hint,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
         )
 
         Spacer(Modifier.height(8.dp))

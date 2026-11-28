@@ -298,118 +298,35 @@ fun AddProduct(
                     Icon(
                         Icons.Default.Info,
                         null,
-                        tint = MaterialTheme.colorScheme.error
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "قیمت فروش، مبلغ فاکتور مشتری است؛ قیمت خرید فقط برای محاسبهٔ سود شماست.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
             Spacer(Modifier.height(4.dp))
 
-            // ─── تصویر محصول ───
-            ProductFormSection(
-                title = "تصویر محصول",
-                icon = Icons.Default.AddAPhoto
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f))
-                        .border(
-                            1.5.dp,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                            RoundedCornerShape(16.dp)
-                        )
-                        .clickable {
-                            photo.launch(
-                                PickVisualMediaRequest(
-                                    ActivityResultContracts.PickVisualMedia.ImageOnly
-                                )
-                            )
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (selectedUri != null) {
-                        selectedUri?.let {
-                            AsyncImage(
-                                model = it,
-                                contentDescription = "image",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-                        // نوار تغییر تصویر
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .background(
-                                    MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)
-                                )
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Default.Edit,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    "تغییر تصویر",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimary
-                                )
-                            }
-                        }
-                    } else {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Default.AddAPhoto,
-                                    "AddPhoto",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(34.dp)
-                                )
-                            }
-
-                            Spacer(Modifier.height(12.dp))
-
-                            Text(
-                                "برای بارگذاری ضربه بزنید",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-
-                            Spacer(Modifier.height(4.dp))
-
-                            Text(
-                                "تصویر محصول اختیاری است",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                            )
-                        }
+            // Optional photo is compact, as in the supplied Stitch form.
+            ProductFormSection(title = "تصویر محصول — اختیاری", icon = Icons.Default.AddAPhoto) {
+                Row(Modifier.fillMaxWidth().clickable {
+                    photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }, verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
+                        val imageModel: Any? = selectedUri
+                        if (imageModel != null) AsyncImage(model = imageModel, contentDescription = "تصویر محصول",
+                            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else Icon(Icons.Default.AddAPhoto, "افزودن عکس", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("افزودن یا تغییر تصویر", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        Text("برای تشخیص سریع‌تر کالا در فاکتور", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -433,7 +350,7 @@ fun AddProduct(
                         Text(
                             "مثال: پسته اکبری اعلاء",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -467,7 +384,7 @@ fun AddProduct(
                         Text(
                             "واحد شمارش را انتخاب یا وارد کنید",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier
@@ -545,7 +462,7 @@ fun AddProduct(
                         Text(
                             "0",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -588,7 +505,7 @@ fun AddProduct(
                         Text(
                             "0",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -632,7 +549,7 @@ fun AddProduct(
                     "قیمت خرید فقط برای محاسبهٔ سود استفاده می‌شود و در فاکتور مشتری نمایش داده نمی‌شود.",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -656,7 +573,7 @@ fun AddProduct(
                         Text(
                             "ویژگی‌های خاص محصول را اینجا بنویسید...",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                         )
                     },
                     modifier = Modifier

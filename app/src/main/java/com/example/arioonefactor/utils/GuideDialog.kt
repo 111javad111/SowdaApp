@@ -128,13 +128,13 @@ fun GuideDialog(
                     Text(
                         "${index + 1} از ${topic.steps.size}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                     )
                     SowdaIconButton(onClick = onDismiss) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "بستن",
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -289,7 +289,7 @@ fun GuideDialog(
                         ) {
                             Text(
                                 "بعداً",
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                             )
                         }
                     } else {

@@ -332,7 +332,7 @@ private fun DaysGrid(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
             }
         }

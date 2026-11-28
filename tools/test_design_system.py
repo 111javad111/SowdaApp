@@ -1,6 +1,8 @@
 """Guard the whole-app migration, not just one redesigned screen."""
 from pathlib import Path
 import re
+import json
+import hashlib
 import subprocess
 import unittest
 
@@ -49,10 +51,18 @@ class DesignSystemTests(unittest.TestCase):
                     b"version = 3", b"version = 4").replace(b"    abstract fun cashEntryDao()", b"    abstract fun businessWorkDao(): com.example.arioonefactor.business.BusinessWorkDao\n\n    abstract fun cashEntryDao()")
             self.assertEqual(before, path.read_bytes(), name)
 
+    def test_all_uploaded_stitch_states_are_mapped(self):
+        index = json.loads((ROOT / "docs/stitch/source-index.json").read_text())
+        self.assertEqual(36, len(index["screens"]))
+        self.assertEqual(index["sha256"], hashlib.sha256((ROOT / index["archive"]).read_bytes()).hexdigest())
+        mapping = (ROOT / "docs/stitch/IMPLEMENTATION-fa.md").read_text()
+        for screen in index["screens"]:
+            self.assertIn(screen["source"], mapping)
+
     def test_stitch_depth_and_native_navigation(self):
         text = (SRC / "ui/components/SowdaDesignSystem.kt").read_text()
         self.assertIn(".dropShadow(", text)
-        self.assertIn(".innerShadow(", text)
+        self.assertIn(".createInnerShadowPainter(", text)
         self.assertIn("0xFFB8C4D9", text)
         theme = (SRC / "ui/theme/Theme.kt").read_text()
         self.assertIn("0xFFE6ECF5", theme)

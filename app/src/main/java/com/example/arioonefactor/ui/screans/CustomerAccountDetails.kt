@@ -524,7 +524,7 @@ fun ShareSheet(
             "از ${PersianDateUtils.prettyDate(fromDate)}" +
                     "  تا  ${PersianDateUtils.prettyDate(toDate)}",
             style = typo.bodySmall,
-            color = color.onSurface.copy(alpha = 0.6f)
+            color = color.onSurface.copy(alpha = .7f)
         )
 
         Spacer(Modifier.height(16.dp))
@@ -839,7 +839,7 @@ fun DateSelect(
                 Text(
                     that,
                     style = typo.labelSmall.copy(fontSize = 10.5.sp),
-                    color = color.onSurface.copy(alpha = 0.45f)
+                    color = color.onSurface.copy(alpha = .7f)
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -916,7 +916,7 @@ fun DesDocRow(
     val balanceColor = when (item.balance.debtState) {
         DebtState.DEBTOR -> DebtRed
         DebtState.CREDITOR -> CreditGreen
-        DebtState.SETTLED -> color.onSurface.copy(alpha = 0.55f)
+        DebtState.SETTLED -> color.onSurface.copy(alpha = .7f)
     }
 
     Row(
@@ -1072,7 +1072,7 @@ fun LedgerSummaryCard(
                     Text(
                         " تومان",
                         style = typo.labelSmall,
-                        color = color.onSurface.copy(alpha = 0.5f),
+                        color = color.onSurface.copy(alpha = .7f),
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }

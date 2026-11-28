@@ -254,7 +254,7 @@ fun InvoiceScreen(
             when (currentStep) {
 
                 STEP_BUYER -> {
-                    SelectBuyer(buyers) { nextStep, id ->
+                    SelectBuyer(buyers, onAddBuyer = { navController.navigate(Screens.AddCustomer.rout) }) { nextStep, id ->
                         step = nextStep
                         buyerViewModel.getBuyer(id) { buyer = it }
                     }
@@ -316,6 +316,7 @@ fun InvoiceScreen(
                             .padding(horizontal = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        StitchInvoiceProgress(3)
                         SowdaSurface(
                             color = MaterialTheme.colorScheme.errorContainer,
                             shape = RoundedCornerShape(12.dp),
@@ -434,15 +435,17 @@ fun InvoiceScreen(
  *  انتخاب مشتری
  * ══════════════════════════════════════════════════════════════ */
 @Composable
-fun SelectBuyer(buyers: List<Buyer>, content: (String, Int) -> Unit) {
+fun SelectBuyer(buyers: List<Buyer>, onAddBuyer: (() -> Unit)? = null, content: (String, Int) -> Unit) {
     var search by remember { mutableStateOf("") }
 
     val filteredBuyers = remember(buyers, search) {
         if (search.isBlank()) buyers
-        else buyers.filter { it.buyerName.contains(search, ignoreCase = true) }
+        else buyers.filter { it.buyerName.contains(search, ignoreCase = true) || it.buyerPhone.contains(search) }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        StitchInvoiceProgress(1)
+        if (onAddBuyer != null) SowdaTextButton(onAddBuyer, Modifier.padding(horizontal = 16.dp)) { Text("مشتری جدید +") }
         SowdaOutlinedTextField(
             value = search,
             onValueChange = { search = it },
@@ -467,14 +470,14 @@ fun SelectBuyer(buyers: List<Buyer>, content: (String, Int) -> Unit) {
             )
         )
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (filteredBuyers.isEmpty()) item { EmptyCustomersState(search.isNotBlank()) }
             items(items = filteredBuyers, key = { it.id }) { buyer ->
                 CustomerCardModal(buyer.buyerName, buyer.buyerDebt, buyer.id) { id ->
                     content(STEP_INVOICE, id)
@@ -511,6 +514,8 @@ fun SelectProduct(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
+
+            StitchInvoiceProgress(2)
 
             if (isReturnMode) {
                 SowdaSurface(
@@ -1496,108 +1501,22 @@ private fun SummaryRow(
  *  کارت مشتری در گرید
  * ══════════════════════════════════════════════════════════════ */
 @Composable
-fun CustomerCardModal(
-    name: String,
-    debit: Long,
-    id: Int,
-    content: (Int) -> Unit
-) {
-    val isSettled = debit == 0L
-    val isDebtor = debit > 0L
-    val statusColor = when {
-        isSettled -> Color.Gray
-        isDebtor -> Color(0xFFD32F2F)
-        else -> Color(0xFF2E7D32)
-    }
-    val statusText = when {
-        isSettled -> "تسویه شده"
-        isDebtor -> "بدهکار"
-        else -> "بستانکار"
-    }
-
-    SowdaCard(
-        onClick = { content(id) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(8.dp, 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onPrimary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "مشتری",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = name,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = kotlin.math.abs(debit).toString().toPriceFormat(),
-                        fontWeight = FontWeight.ExtraBold,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (isSettled) MaterialTheme.colorScheme.onSurface else statusColor
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "تومان",
-                        fontWeight = FontWeight.Medium,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isSettled) Color.Gray else statusColor,
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            if (isSettled) MaterialTheme.colorScheme.onPrimary
-                            else statusColor.copy(alpha = 0.12f)
-                        )
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSettled) MaterialTheme.colorScheme.onSurface.copy(alpha = .65f) else statusColor
-                    )
-                }
+fun CustomerCardModal(name: String, debit: Long, id: Int, content: (Int) -> Unit) {
+    SowdaCard(Modifier.fillMaxWidth(), onClick = { content(id) }) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StitchIcon(Icons.Default.Person)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(when { debit > 0 -> "بدهکار"; debit < 0 -> "بستانکار"; else -> "تسویه‌شده" },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (debit > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                Text("مانده قبلی: ${kotlin.math.abs(debit).toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
-/* ══════════════════════════════════════════════════════════════
- *  کارت محصول
- * ══════════════════════════════════════════════════════════════ */
 @Composable
 fun ProductCard(
     name: String,
@@ -1662,6 +1581,21 @@ internal fun InvoicePriceEditor(originalPrice: Long, overridePrice: Long?, isRet
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SowdaButton({ value?.let(onApply) }, enabled = value != null) { Text("اعمال") }
                 SowdaTextButton(onCancel) { Text("انصراف") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StitchInvoiceProgress(current: Int) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("مرحله $current از ۳ • ${when (current) { 1 -> "انتخاب مشتری"; 2 -> "انتخاب کالا و قیمت"; else -> "بررسی و تسویه" }}",
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (1..3).forEach { stage ->
+                Box(Modifier.weight(1f).height(5.dp)
+                    .sowdaRelief(RoundedCornerShape(50), inset = true)
+                    .background(if (stage <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, RoundedCornerShape(50)))
             }
         }
     }

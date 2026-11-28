@@ -447,7 +447,7 @@ private fun WeekNavigator(
                     color = if (weekInfo.isCurrentWeek.not())
                         MaterialTheme.colorScheme.primary
                     else
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
             }
         }

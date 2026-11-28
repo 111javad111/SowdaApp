@@ -147,7 +147,14 @@ fun AdminDashboard(
             navController.navigate(Screens.Setting.rout)
         } else navController.navigate(route)
     }
-    Scaffold(bottomBar = { Box(Modifier.padding(horizontal = 16.dp)) { ModernBottomAppBar(navController, seller != null) } }) { padding ->
+    val guideStore = remember { GuideDataStore(context) }
+    val showGuide by guideStore.getGuideState(GuideDataStore.GUIDE_DASHBOARD).collectAsState(initial = false)
+    val guideScope = rememberCoroutineScope()
+    IntroShowcase(showIntroShowCase = showGuide, onShowCaseCompleted = {
+        guideScope.launch { guideStore.setGuideShown(GuideDataStore.GUIDE_DASHBOARD) }
+    }) {
+    Scaffold(bottomBar = { Box(Modifier.padding(horizontal = 16.dp).introShowCaseTarget(index = 1,
+        content = { Text("از این نوار بین بخش‌های اصلی سودا جابه‌جا شوید.", color = Color.White) })) { ModernBottomAppBar(navController, seller != null) } }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
             item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +175,8 @@ fun AdminDashboard(
                     SowdaOutlinedButton({ showPurchase = true }) { Text("شارژ") }
                 }
             } }
-            item { SowdaButton({ open(Screens.CreateInvoice.rout) }, Modifier.fillMaxWidth()) {
+            item { SowdaButton({ open(Screens.CreateInvoice.rout) }, Modifier.fillMaxWidth().introShowCaseTarget(index = 0,
+                content = { Text("برای ثبت فروش، نسیه و مرجوعی از اینجا شروع کنید.", color = Color.White) })) {
                 Icon(Icons.Default.Add, null); Spacer(Modifier.width(10.dp))
                 Column { Text("صدور فاکتور جدید", fontWeight = FontWeight.Bold); Text("ثبت فروش، نسیه و مرجوعی", style = MaterialTheme.typography.bodySmall) }
             } }
@@ -239,6 +247,7 @@ fun AdminDashboard(
             Dialog(onDismissRequest = {}) { StitchSection("در حال اتصال به فروشگاه…") { CircularProgressIndicator() } }
         }
     }
+}
 }
 
 @Composable
@@ -415,7 +424,7 @@ fun PurchaseDialog(
                     Text(
                         "فعلاً نه، ممنون",
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                     )
                 }
             }

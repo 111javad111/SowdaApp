@@ -641,7 +641,7 @@ private fun AnnualReturnSummaryBar(
                         fontFamily = font,
                         fontSize = 10.sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
             }
         }

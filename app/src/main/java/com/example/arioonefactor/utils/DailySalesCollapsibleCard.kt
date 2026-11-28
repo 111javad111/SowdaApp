@@ -635,7 +635,7 @@ fun ProductRow(
                                 Icon(
                                     Icons.AutoMirrored.Filled.ReceiptLong,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(Modifier.width(3.dp))
@@ -645,7 +645,7 @@ fun ProductRow(
                                         fontFamily = font,
                                         fontSize = 10.sp
                                     ),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                                 )
                             }
                         }
@@ -737,7 +737,7 @@ fun ProductRow(
                                 label = "در چند فاکتور",
                                 value = "${product.returnedCount} فاکتور",
                                 font = font,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                             )
                         }
                         ReturnDetailLine(
@@ -809,7 +809,7 @@ private fun ReturnDetailLine(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontFamily = font),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
         )
         Text(
             text = value,

@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.draw.innerShadow
+import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.geometry.Offset
@@ -32,16 +32,30 @@ import androidx.compose.ui.window.DialogProperties
  * Real cached blur shadows, not a stroke masquerading as relief. Insets render on
  * the inside of the shape; raised surfaces cast paired highlights and shadows.
  */
-fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(16.dp), inset: Boolean = false): Modifier = composed {
+fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(16.dp), inset: Boolean = false, compact: Boolean = false): Modifier = composed {
     val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
     val highlight = if (dark) Color(0xFF435065).copy(alpha = .26f) else Color.White.copy(alpha = .9f)
     val shade = if (dark) Color.Black.copy(alpha = .65f) else Color(0xFFB8C4D9).copy(alpha = .7f)
     if (inset) {
-        this.innerShadow(shape, Shadow(radius = 7.dp, color = shade, offset = DpOffset(3.dp, 3.dp)))
-            .innerShadow(shape, Shadow(radius = 7.dp, color = highlight, offset = DpOffset((-3).dp, (-3).dp)))
+        // Modifier.innerShadow paints BEFORE its children in this Compose version.
+        // Drawing cached painters AFTER content keeps opaque field/card fills from hiding the wells.
+        val context = LocalGraphicsContext.current.shadowContext
+        val shadowPainter = remember(context, shape, shade) {
+            context.createInnerShadowPainter(shape, Shadow(radius = 7.dp, color = shade, offset = DpOffset(3.dp, 3.dp)))
+        }
+        val lightPainter = remember(context, shape, highlight) {
+            context.createInnerShadowPainter(shape, Shadow(radius = 7.dp, color = highlight, offset = DpOffset((-3).dp, (-3).dp)))
+        }
+        this.drawWithCache {
+            onDrawWithContent {
+                drawContent()
+                with(shadowPainter) { draw(size) }
+                with(lightPainter) { draw(size) }
+            }
+        }
     } else {
-        this.dropShadow(shape, Shadow(radius = 10.dp, color = shade, offset = DpOffset(5.dp, 5.dp)))
-            .dropShadow(shape, Shadow(radius = 10.dp, color = highlight, offset = DpOffset((-5).dp, (-5).dp)))
+        this.dropShadow(shape, Shadow(radius = if (compact) 5.dp else 10.dp, color = shade, offset = DpOffset(if (compact) 2.dp else 5.dp, if (compact) 2.dp else 5.dp)))
+            .dropShadow(shape, Shadow(radius = if (compact) 5.dp else 10.dp, color = highlight, offset = DpOffset(if (compact) (-2).dp else (-5).dp, if (compact) (-2).dp else (-5).dp)))
     }
 }
 
@@ -125,7 +139,12 @@ fun SowdaOutlinedButton(
 @Composable
 fun SowdaTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit) {
-    TextButton(onClick, modifier.heightIn(min = 48.dp), enabled, shape = MaterialTheme.shapes.small, content = content)
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    TextButton(onClick, modifier.heightIn(min = 48.dp).sowdaRelief(MaterialTheme.shapes.small, inset = pressed, compact = true),
+        enabled, shape = MaterialTheme.shapes.small,
+        colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+        interactionSource = source, content = content)
 }
 
 @Composable
@@ -267,6 +286,6 @@ fun SowdaFilterChip(
     enabled: Boolean = true,
     colors: SelectableChipColors = sowdaChipColors()
 ) {
-    FilterChip(selected, onClick, label, modifier.heightIn(min = 48.dp).sowdaRelief(MaterialTheme.shapes.small, selected),
-        enabled, shape = MaterialTheme.shapes.small, colors = colors, border = null)
+    FilterChip(selected, onClick, label, modifier.heightIn(min = 48.dp).sowdaRelief(RoundedCornerShape(50), selected),
+        enabled, shape = RoundedCornerShape(50), colors = colors, border = null)
 }

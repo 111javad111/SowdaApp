@@ -538,7 +538,7 @@ fun ReceiptA4Layout(
     // Fixed logical paper width and typography: sharing is independent of phone size/font settings.
     MaterialTheme(colorScheme = MaterialTheme.colorScheme,
         typography = com.example.arioonefactor.ui.theme.createTypography(1f)) {
-        Column(Modifier.requiredWidth(640.dp).background(MaterialTheme.colorScheme.background).padding(20.dp)) {
+        Column(Modifier.requiredWidth(640.dp).background(Color.White).padding(20.dp)) {
             InvoiceDocument(receipt, items)
         }
     }
@@ -1064,7 +1064,7 @@ fun CustomerCard(
                     Icon(
                         imageVector = Icons.Default.Phone,
                         contentDescription = "Phone",
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(Modifier.width(6.dp))
@@ -1213,13 +1213,13 @@ fun BankeDetails(receipt: Receipt?) {
                     Icon(
                         Icons.Default.AccountBalance,
                         null,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "شبا:",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.weight(1f))
@@ -1240,13 +1240,13 @@ fun BankeDetails(receipt: Receipt?) {
                     Icon(
                         Icons.Default.CreditCard,
                         null,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "کارت:",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.weight(1f))
@@ -1393,7 +1393,7 @@ fun SellerInfoItem(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                 fontWeight = FontWeight.Medium
             )
             Text(

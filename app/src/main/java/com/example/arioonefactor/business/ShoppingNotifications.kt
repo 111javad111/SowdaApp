@@ -22,16 +22,22 @@ import java.util.concurrent.TimeUnit
 
 private const val CHANNEL = "sowda-shopping"
 internal fun businessDb(context: Context) = EntryPointAccessors.fromApplication(context.applicationContext, BackupDatabaseAccess::class.java).database()
-fun canShowShoppingNotifications(context: Context): Boolean =
-    (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+fun canShowShoppingNotifications(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+    if (Build.VERSION.SDK_INT >= 26) {
+        val channel = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).getNotificationChannel(CHANNEL)
+        if (channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE) return false
+    }
+    return true
+}
 
 fun scheduleShoppingReminder(context: Context, reminder: ShoppingReminder) {
     if (reminder.done || reminder.notifiedAt == reminder.dueAt) return
     val request = OneTimeWorkRequestBuilder<ShoppingReminderWorker>()
         .setInputData(workDataOf("id" to reminder.id, "due" to reminder.dueAt))
         .setInitialDelay((reminder.dueAt - System.currentTimeMillis()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
-        .addTag("shopping-${reminder.id}").build()
+        .addTag("shopping-${reminder.id}").addTag("sowda-shopping-reminders").build()
     WorkManager.getInstance(context).enqueueUniqueWork("shopping-${reminder.id}-${reminder.dueAt}", ExistingWorkPolicy.KEEP, request)
 }
 

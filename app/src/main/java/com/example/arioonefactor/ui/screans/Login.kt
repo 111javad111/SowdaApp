@@ -579,7 +579,7 @@ fun LoginBody(
                     Text(
                         data.textBox,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -588,7 +588,7 @@ fun LoginBody(
                     Icon(
                         data.iconBox,
                         data.iconDes,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                         modifier = Modifier.size(35.dp)
                     )
                 },
@@ -596,7 +596,7 @@ fun LoginBody(
                     focusedContainerColor = MaterialTheme.colorScheme.background,
                     unfocusedContainerColor = MaterialTheme.colorScheme.background,
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f)
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
             )
         }

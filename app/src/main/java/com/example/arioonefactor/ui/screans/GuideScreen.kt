@@ -118,7 +118,7 @@ fun GuideScreen(
                 Text(
                     "روی هر بخش بزنید تا آموزشش باز شود",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                     modifier = Modifier.padding(start = 6.dp, bottom = 6.dp)
                 )
             }
@@ -215,7 +215,7 @@ private fun TopicCard(
                 Text(
                     topic.subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
                 )
             }
 
@@ -237,7 +237,7 @@ private fun TopicCard(
             Icon(
                 Icons.Default.ExpandMore,
                 null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
                 modifier = Modifier
                     .size(22.dp)
                     .rotate(rotation)
