@@ -33,6 +33,8 @@ adb shell am start -W -n com.example.arioonefactor.stitch/com.example.arioonefac
 sleep 10
 adb logcat -d > alarm-review/release-logcat.txt
 adb shell pidof com.example.arioonefactor.stitch | grep -q '[0-9]'
-! grep -A 3 'FATAL EXCEPTION' alarm-review/release-logcat.txt | grep -q 'com.example.arioonefactor.stitch'
+if grep -A 3 'FATAL EXCEPTION' alarm-review/release-logcat.txt | grep -q 'com.example.arioonefactor.stitch'; then
+  echo 'Release crashed' >&2; exit 1
+fi
 adb shell screencap -p /sdcard/release-smoke.png
 adb pull /sdcard/release-smoke.png alarm-review/release-smoke.png
