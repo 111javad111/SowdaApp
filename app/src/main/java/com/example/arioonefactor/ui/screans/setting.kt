@@ -484,7 +484,7 @@ fun Setting(
                                 Text(
                                     "نمونه متن نمایشی",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                                 )
                             }
                         }
@@ -625,7 +625,7 @@ fun Setting(
                                 Icon(
                                     Icons.Default.KeyboardArrowDown,
                                     "ArrowDown",
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                                     modifier = Modifier
                                         .size(26.dp)
                                         .rotate(rotationAngle)
@@ -689,7 +689,7 @@ fun Setting(
                         Text(
                             "نسخه $versionName",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     }
 
@@ -827,7 +827,7 @@ private fun ProfileLine(label: String, value: String) {
         Text(
             text = "$label: ",
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
         )
         Text(
             text = value,
@@ -849,7 +849,7 @@ private fun SectionLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
         modifier = Modifier.padding(start = 6.dp, top = 8.dp)
     )
 }
@@ -963,7 +963,7 @@ private fun SwitchRow(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                 )
             }
         }
@@ -1023,7 +1023,7 @@ private fun NavRow(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                 )
                 note?.let {
                     Text(
@@ -1452,7 +1452,7 @@ fun ActionCard(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                     maxLines = 3
                 )
             }
@@ -1621,7 +1621,7 @@ fun PasswordDialog(
                                 if (click) Icons.Default.Visibility
                                 else Icons.Default.VisibilityOff,
                                 "Visibility",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                             )
                         }
                     },
@@ -1705,7 +1705,7 @@ fun PaperWidthSetting(
         Text(
             "اگر فاکتور بریده چاپ شد، عرض را تغییر دهید",
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
             modifier = Modifier.padding(bottom = 6.dp)
         )
 
@@ -1746,7 +1746,7 @@ fun PaperWidthSetting(
                         Text(
                             "${paper.dots} نقطه",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     }
 

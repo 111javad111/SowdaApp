@@ -1594,7 +1594,7 @@ private fun StitchInvoiceProgress(current: Int) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (1..3).forEach { stage ->
                 Box(Modifier.weight(1f).height(5.dp)
-                    .sowdaRelief(RoundedCornerShape(50), inset = true)
+                    .sowdaRelief(RoundedCornerShape(50), pressed = true)
                     .background(if (stage <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, RoundedCornerShape(50)))
             }
         }

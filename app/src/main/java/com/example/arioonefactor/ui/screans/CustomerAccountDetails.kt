@@ -524,7 +524,7 @@ fun ShareSheet(
             "از ${PersianDateUtils.prettyDate(fromDate)}" +
                     "  تا  ${PersianDateUtils.prettyDate(toDate)}",
             style = typo.bodySmall,
-            color = color.onSurface.copy(alpha = .7f)
+            color = color.onSurface.copy(alpha = .82f)
         )
 
         Spacer(Modifier.height(16.dp))
@@ -839,7 +839,7 @@ fun DateSelect(
                 Text(
                     that,
                     style = typo.labelSmall.copy(fontSize = 10.5.sp),
-                    color = color.onSurface.copy(alpha = .7f)
+                    color = color.onSurface.copy(alpha = .82f)
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -864,7 +864,7 @@ fun MicroAccount(
     val finalBalance = transactions.lastOrNull()?.balance ?: 0L
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("گردش حساب • ${transactions.size} ردیف", style = typo.titleSmall, fontWeight = FontWeight.Bold)
-        Text("مبالغ به تومان • ماندهٔ مثبت بدهکاری و ماندهٔ منفی بستانکاری است.", style = typo.bodySmall, color = color.onSurface.copy(alpha = .65f))
+        Text("مبالغ به تومان • ماندهٔ مثبت بدهکاری و ماندهٔ منفی بستانکاری است.", style = typo.bodySmall, color = color.onSurface.copy(alpha = .82f))
         if (transactions.isEmpty()) SoftCard(Modifier.fillMaxWidth()) {
             Text("در این بازه سندی ثبت نشده است.", Modifier.padding(20.dp), style = typo.bodyMedium)
         }
@@ -872,7 +872,7 @@ fun MicroAccount(
             SoftCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(item.title, style = typo.bodyMedium, fontWeight = FontWeight.Bold, color = color.primary)
-                    Text(item.date, style = typo.bodySmall, color = color.onSurface.copy(alpha = .65f))
+                    Text(item.date, style = typo.bodySmall, color = color.onSurface.copy(alpha = .82f))
                     if (item.debit != 0L) ValueLine("بدهکار", "${item.debit.toString().toPriceFormat()} تومان")
                     if (item.credit != 0L) ValueLine("بستانکار / پرداخت", "${item.credit.toString().toPriceFormat()} تومان")
                     ValueLine("مانده پس از این سند", "${item.balance.toString().toPriceFormat()} تومان", accent = true)
@@ -916,7 +916,7 @@ fun DesDocRow(
     val balanceColor = when (item.balance.debtState) {
         DebtState.DEBTOR -> DebtRed
         DebtState.CREDITOR -> CreditGreen
-        DebtState.SETTLED -> color.onSurface.copy(alpha = .7f)
+        DebtState.SETTLED -> color.onSurface.copy(alpha = .82f)
     }
 
     Row(
@@ -1072,7 +1072,7 @@ fun LedgerSummaryCard(
                     Text(
                         " تومان",
                         style = typo.labelSmall,
-                        color = color.onSurface.copy(alpha = .7f),
+                        color = color.onSurface.copy(alpha = .82f),
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }

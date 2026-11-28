@@ -98,7 +98,7 @@ fun ProductCardOne(navController: NavHostController, name: String, price: Long?,
                 Text("${(price ?: 0).toString().toPriceFormat()} تومان", color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "جزئیات محصول", tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "جزئیات محصول", tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f))
         }
     }
 }

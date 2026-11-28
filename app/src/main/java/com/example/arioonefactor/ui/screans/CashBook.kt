@@ -148,7 +148,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
                 SoftCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("ماندهٔ دفتر در بازهٔ انتخابی", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f))
                         Text("${(state.summary.income - state.summary.expense).toString().toPriceFormat()} تومان",
                             style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                         HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))

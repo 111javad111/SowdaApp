@@ -373,7 +373,7 @@ fun GeneralInformation(
                         Text(
                             text = "واحد: $type",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     }
                 }
@@ -467,7 +467,7 @@ private fun StatTile(
             text = unit,
             style = MaterialTheme.typography.labelSmall,
             fontSize = 9.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
         )
     }
 }

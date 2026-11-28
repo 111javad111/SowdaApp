@@ -12,6 +12,8 @@ import com.example.arioonefactor.ui.screans.InvoicePriceEditor
 import com.example.arioonefactor.ui.theme.AriooneFactorTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -60,6 +62,47 @@ class StitchWorkflowTest {
             assertEquals(0, dao.advance("reminder", due + 60_000, due + 120_000))
             assertTrue(db.buyerDao().getBuyers().first().isEmpty())
             assertTrue(db.receiptDao().getReceipts().first().isEmpty())
+            assertEquals(0L, db.cashEntryDao().summary("0001/01/01", "9999/12/30", -1, "%").first().count)
+        } finally { db.close() }
+    }
+
+    @Test fun checklistPreservesQuantityNotesAndLegacyReminders() {
+        val lines = listOf(ShoppingLine("دستگیره", "۱۲", "عدد", "نقره‌ای مات", true), ShoppingLine("پیچ", "2", "بسته"))
+        assertEquals(lines, decodeChecklist(encodeChecklist(lines)))
+        assertTrue(reminderChecklistText(encodeChecklist(lines)).contains("نقره‌ای مات"))
+        val purchase = checklistToPurchase(encodeChecklist(lines))
+        assertEquals("۱۲", purchase.first().quantity)
+        assertEquals("عدد", purchase.first().unit)
+        assertEquals(listOf("قدیمی", "متنی"), decodeChecklist("قدیمی\nمتنی").map { it.name })
+    }
+
+    @Test fun purchaseEditAndDeleteKeepExactlyOneLinkedCashExpense() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = Room.inMemoryDatabaseBuilder(context, DataBase::class.java).build()
+        try {
+            val vm = BusinessWorkViewModel(db, context)
+            val saved = CompletableDeferred<Unit>()
+            vm.savePurchase("ابزار", "فروشگاه", "مریم", "1405/08/22", listOf(PurchaseLine("پیچ", "2", "بسته", "100")), "150", "یادداشت", receiptImage = "sample-image") { saved.complete(Unit) }
+            withTimeout(10_000) { saved.await() }
+            val original = db.businessWorkDao().purchases().first().single()
+            assertTrue(original.cashEntryId > 0)
+            assertEquals("sample-image", original.receiptImage)
+            assertEquals(150L, db.cashEntryDao().summary("0001/01/01", "9999/12/30", -1, "%").first().expense)
+            // action callback may run just before the busy flag clears; allow the main queue to finish.
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            val edited = CompletableDeferred<Unit>()
+            vm.savePurchase("ابزار اصلاح‌شده", "فروشگاه", "مریم", "1405/08/22", listOf(PurchaseLine("پیچ", "2", "بسته", "100")), "200", "", existing = original, receiptImage = original.receiptImage) { edited.complete(Unit) }
+            withTimeout(10_000) { edited.await() }
+            val updated = db.businessWorkDao().purchases().first().single()
+            assertEquals(original.cashEntryId, updated.cashEntryId)
+            val summary = db.cashEntryDao().summary("0001/01/01", "9999/12/30", -1, "%").first()
+            assertEquals(1L, summary.count); assertEquals(200L, summary.expense)
+            assertTrue(db.buyerDao().getBuyers().first().isEmpty())
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            val deleted = CompletableDeferred<Unit>()
+            vm.deletePurchase(updated) { deleted.complete(Unit) }
+            withTimeout(10_000) { deleted.await() }
+            assertTrue(db.businessWorkDao().purchases().first().isEmpty())
             assertEquals(0L, db.cashEntryDao().summary("0001/01/01", "9999/12/30", -1, "%").first().count)
         } finally { db.close() }
     }

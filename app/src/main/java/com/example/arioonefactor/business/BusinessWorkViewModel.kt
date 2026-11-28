@@ -95,7 +95,7 @@ class BusinessWorkViewModel @Inject constructor(private val db: DataBase, @Appli
         val lines = decodeChecklist(current.items).toMutableList()
         if (index in lines.indices) {
             lines[index] = lines[index].copy(checked = checked)
-            dao.save(current.copy(items = encodeChecklist(lines)))
+            dao.updateItems(current.id, encodeChecklist(lines))
         }
     }
     fun complete(reminder: ShoppingReminder) = action {

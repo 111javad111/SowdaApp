@@ -41,45 +41,21 @@ fun CustomSplashScreen(onNavigationComplete: (route: String) -> Unit) {
         }
     }
 
-    val color1 = MaterialTheme.colorScheme.background
-    val color2 = MaterialTheme.colorScheme.background.copy(alpha = 0.8f)
-
-    // انیمیشن‌ها
-    val alphaAnim = remember { Animatable(0f) }
-    val scaleAnim = remember { Animatable(0.8f) } // شروع از اندازه کوچک‌تر
-
-    LaunchedEffect(key1 = true) {
-        // اجرای همزمان انیمیشن شفافیت و بزرگ‌نمایی
-        alphaAnim.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 1000)
-        )
-        scaleAnim.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 800)
-        )
-
-        delay(1500) // مکث نهایی
+    LaunchedEffect(Unit) {
+        delay(350)
         onNavigationComplete(Screens.AdminDashboard.rout)
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                // گرادینت ملایم برای پس‌زمینه (مشابه کدی که برای وکتور نوشتم)
-                brush = Brush.verticalGradient(
-                    colors = listOf(color1, color2)
-                )
-            ),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .alpha(alphaAnim.value)
-                .scale(scaleAnim.value)
         ) {
             // لوگوی برنامه (یکی از آیکون‌های ۳ بعدی که ساختی را اینجا قرار بده)
             // فرض می‌کنیم نام فایل لوگوی شما logo_app_3d باشد

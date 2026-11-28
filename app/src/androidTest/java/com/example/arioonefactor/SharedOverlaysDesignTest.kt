@@ -71,7 +71,7 @@ class SharedOverlaysDesignTest {
             AriooneFactorTheme(themeType = AppThemeType.BLUE) {
                 val shape = RoundedCornerShape(12.dp)
                 Box(Modifier.size(160.dp, 96.dp).testTag("well")
-                    .sowdaRelief(shape, inset = true).background(MaterialTheme.colorScheme.surface, shape))
+                    .sowdaRelief(shape, pressed = true).background(MaterialTheme.colorScheme.surface, shape))
             }
         }
         val image = compose.onNodeWithTag("well").captureToImage().asAndroidBitmap()

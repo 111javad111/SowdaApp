@@ -37,6 +37,8 @@ interface BusinessWorkDao {
     @Query("SELECT * FROM ShoppingReminder ORDER BY done ASC, dueAt ASC") fun reminders(): Flow<List<ShoppingReminder>>
     @Query("SELECT * FROM ShoppingReminder WHERE id = :id") suspend fun reminder(id: String): ShoppingReminder?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun save(reminder: ShoppingReminder)
+    @Query("UPDATE ShoppingReminder SET items = :items WHERE id = :id")
+    suspend fun updateItems(id: String, items: String): Int
     @Query("DELETE FROM ShoppingReminder WHERE id = :id") suspend fun deleteReminder(id: String)
     @Query("UPDATE ShoppingReminder SET notifiedAt = :due WHERE id = :id AND dueAt = :due AND done = 0 AND notifiedAt != :due")
     suspend fun claim(id: String, due: Long): Int

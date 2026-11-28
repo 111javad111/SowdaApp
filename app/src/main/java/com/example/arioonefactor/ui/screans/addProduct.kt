@@ -353,7 +353,7 @@ fun AddProduct(
                         Text(
                             "مثال: پسته اکبری اعلاء",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -387,7 +387,7 @@ fun AddProduct(
                         Text(
                             "واحد شمارش را انتخاب یا وارد کنید",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     },
                     modifier = Modifier
@@ -467,7 +467,7 @@ fun AddProduct(
                         Text(
                             "0",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -517,7 +517,7 @@ fun AddProduct(
                         Text(
                             "0",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -561,7 +561,7 @@ fun AddProduct(
                     "قیمت خرید فقط برای محاسبهٔ سود استفاده می‌شود و در فاکتور مشتری نمایش داده نمی‌شود.",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -585,7 +585,7 @@ fun AddProduct(
                         Text(
                             "ویژگی‌های خاص محصول را اینجا بنویسید...",
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                         )
                     },
                     modifier = Modifier

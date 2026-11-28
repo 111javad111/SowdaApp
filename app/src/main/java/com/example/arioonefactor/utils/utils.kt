@@ -269,7 +269,7 @@ fun IslandNavItem(
         modifier = modifier
             .padding(3.dp)
             .heightIn(min = 64.dp)
-            .then(if (isSelected) Modifier.sowdaRelief(RoundedCornerShape(14.dp), inset = true) else Modifier)
+            .then(if (isSelected) Modifier.sowdaRelief(RoundedCornerShape(14.dp), pressed = true) else Modifier)
             .clip(RoundedCornerShape(16.dp))
             .background(c.surface)
             .selectable(selected = isSelected, enabled = true, role = androidx.compose.ui.semantics.Role.Tab,

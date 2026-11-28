@@ -1,5 +1,7 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
+import com.example.arioonefactor.ui.components.StitchWell
 import com.example.arioonefactor.ui.components.SowdaCard
 import com.example.arioonefactor.ui.components.SowdaCenterAlignedTopAppBar
 import com.example.arioonefactor.ui.components.SowdaIconButton
@@ -78,6 +80,10 @@ fun GuideScreen(
     val guideStore = remember { GuideDataStore(context) }
     val scope = rememberCoroutineScope()
 
+    var search by remember { mutableStateOf("") }
+    val topics = remember(search) { AppGuide.topics.filter { topic ->
+        search.isBlank() || topic.title.contains(search, true) || topic.subtitle.contains(search, true) || topic.steps.any { it.title.contains(search, true) || it.body.contains(search, true) }
+    } }
     var expandedKey by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -118,12 +124,14 @@ fun GuideScreen(
                 Text(
                     "روی هر بخش بزنید تا آموزشش باز شود",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                     modifier = Modifier.padding(start = 6.dp, bottom = 6.dp)
                 )
             }
 
-            items(AppGuide.topics, key = { it.key }) { topic ->
+            item { SowdaOutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), label = { Text("جستجو در مستندات و عملیات") }, placeholder = { Text("مثلاً مرجوعی، چاپ، بکاپ…") }, singleLine = true) }
+            if (topics.isEmpty()) item { StitchWell(Modifier.fillMaxWidth()) { Text("راهنمایی با این عبارت پیدا نشد.") } }
+            items(topics, key = { it.key }) { topic ->
                 TopicCard(
                     topic = topic,
                     expanded = expandedKey == topic.key,
@@ -215,7 +223,7 @@ private fun TopicCard(
                 Text(
                     topic.subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                 )
             }
 
@@ -237,7 +245,7 @@ private fun TopicCard(
             Icon(
                 Icons.Default.ExpandMore,
                 null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                 modifier = Modifier
                     .size(22.dp)
                     .rotate(rotation)

@@ -1,5 +1,6 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.StitchSalesReport
 import androidx.compose.foundation.layout.heightIn
 
 import com.example.arioonefactor.ui.components.SowdaCard
@@ -180,6 +181,8 @@ fun SellChart(
                 .verticalScroll(rememberScrollState())
         ) {
             val returnedItems = receiptItems.filter { it.returned }
+
+            StitchSalesReport(receiptItems, receipts)
 
             ManagedShape(
                 "فروش امروز $currentDayName ماه",
@@ -652,7 +655,7 @@ fun ManagedShape(
                                             BreakdownChip(
                                                 label = "ناخالص",
                                                 value = currentItem.grossText ?: "-",
-                                                color = colorScheme.onSurface.copy(alpha = .7f)
+                                                color = colorScheme.onSurface.copy(alpha = .82f)
                                             )
                                             BreakdownChip(
                                                 label = "مرجوعی",

@@ -1064,7 +1064,7 @@ fun CustomerCard(
                     Icon(
                         imageVector = Icons.Default.Phone,
                         contentDescription = "Phone",
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(Modifier.width(6.dp))
@@ -1213,13 +1213,13 @@ fun BankeDetails(receipt: Receipt?) {
                     Icon(
                         Icons.Default.AccountBalance,
                         null,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "شبا:",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.weight(1f))
@@ -1240,13 +1240,13 @@ fun BankeDetails(receipt: Receipt?) {
                     Icon(
                         Icons.Default.CreditCard,
                         null,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "کارت:",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.weight(1f))
@@ -1393,7 +1393,7 @@ fun SellerInfoItem(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f),
                 fontWeight = FontWeight.Medium
             )
             Text(

@@ -31,11 +31,11 @@ import androidx.compose.ui.window.DialogProperties
  * No inset painting, white bloom, translucent wash, or large blur masks.
  * Selected/pressed controls keep an outward edge; their state is shown by ink/fill/semantics.
  */
-fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(16.dp), inset: Boolean = false, compact: Boolean = false): Modifier = composed {
+fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(16.dp), pressed: Boolean = false, compact: Boolean = false): Modifier = composed {
     val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
     val edge = if (dark) Color(0xFF03060B).copy(alpha = .8f) else Color(0xFF64748B).copy(alpha = .40f)
-    val radius = if (compact || inset) 2.dp else 3.dp
-    val offset = if (compact || inset) 1.dp else 2.dp
+    val radius = if (compact || pressed) 2.dp else 3.dp
+    val offset = if (compact || pressed) 1.dp else 2.dp
     this.dropShadow(shape, Shadow(radius = radius, color = edge, offset = DpOffset(offset, offset)))
         .drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)
@@ -58,7 +58,7 @@ fun SowdaCard(
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val m = modifier.sowdaRelief(shape, inset = pressed)
+    val m = modifier.sowdaRelief(shape, pressed = pressed)
     if (onClick == null) {
         Card(m, shape, colors, CardDefaults.cardElevation(0.dp), null, content)
     } else {
@@ -128,7 +128,7 @@ fun SowdaTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled:
     content: @Composable RowScope.() -> Unit) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    TextButton(onClick, modifier.heightIn(min = 48.dp).sowdaRelief(MaterialTheme.shapes.small, inset = pressed, compact = true),
+    TextButton(onClick, modifier.heightIn(min = 48.dp).sowdaRelief(MaterialTheme.shapes.small, pressed = pressed, compact = true),
         enabled, shape = MaterialTheme.shapes.small,
         colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surface),
         interactionSource = source, content = content)
@@ -170,7 +170,7 @@ fun SowdaOutlinedTextField(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (label != null) ProvideTextStyle(MaterialTheme.typography.labelLarge) { label() }
-        OutlinedTextField(value, onValueChange, Modifier.fillMaxWidth().sowdaRelief(shape, inset = true),
+        OutlinedTextField(value, onValueChange, Modifier.fillMaxWidth().sowdaRelief(shape, pressed = true),
             enabled, readOnly, textStyle, label = null, placeholder = placeholder,
             leadingIcon = leadingIcon, trailingIcon = trailingIcon,
             suffix = suffix, supportingText = null, isError = isError,

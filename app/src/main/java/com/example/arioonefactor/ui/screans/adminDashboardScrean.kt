@@ -220,11 +220,16 @@ fun AdminDashboard(
                 }
             }
             if (receipts.isNotEmpty()) item {
-                val last = receipts.maxBy { it.createdAt }
-                StitchSection("آخرین فاکتور ثبت‌شده") {
-                    Text(last.buyerName, fontWeight = FontWeight.Bold)
-                    Text(last.date, style = MaterialTheme.typography.bodySmall)
-                    SowdaTextButton({ navController.navigate("${Screens.ReceiptPreview.rout}/${last.id}") }) { Text("مشاهده فاکتور") }
+                StitchSection("آخرین فاکتورهای ثبت‌شده", "مبلغ سند با مانده حساب مشتری متفاوت است.") {
+                    receipts.sortedByDescending { it.createdAt }.take(3).forEach { last ->
+                        StitchWell(Modifier.fillMaxWidth()) {
+                            Text(last.buyerName, fontWeight = FontWeight.Bold)
+                            Text("${last.recNum} • ${last.date}", style = MaterialTheme.typography.bodySmall)
+                            ValueLine("مبلغ فاکتور", "${last.totalAmount.toString().toPriceFormat()} تومان", accent = true)
+                            SowdaTextButton({ navController.navigate("${Screens.ReceiptPreview.rout}/${last.id}") }) { Text("مشاهده فاکتور") }
+                        }
+                    }
+                    SowdaOutlinedButton({ open(Screens.Receipts.rout) }, Modifier.fillMaxWidth()) { Text("مشاهده همه فاکتورها") }
                 }
             }
             item { StitchWell(Modifier.fillMaxWidth()) {
@@ -424,7 +429,7 @@ fun PurchaseDialog(
                     Text(
                         "فعلاً نه، ممنون",
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
                     )
                 }
             }

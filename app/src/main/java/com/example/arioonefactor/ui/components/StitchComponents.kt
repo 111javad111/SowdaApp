@@ -28,7 +28,7 @@ fun StitchSection(title: String, subtitle: String? = null, modifier: Modifier = 
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f))
             content()
         }
     }
@@ -39,13 +39,13 @@ fun StitchSectionTitle(title: String, subtitle: String? = null) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f))
     }
 }
 
 @Composable
 fun StitchWell(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.sowdaRelief(RoundedCornerShape(12.dp), inset = true)
+    Column(modifier.sowdaRelief(RoundedCornerShape(12.dp), pressed = true)
         .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
 }
@@ -53,14 +53,14 @@ fun StitchWell(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
 @Composable
 fun StitchMetric(label: String, value: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     StitchWell(modifier) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .75f))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .82f))
         Text(value, style = MaterialTheme.typography.titleLarge, color = color, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 fun StitchIcon(icon: ImageVector, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
-    Box(modifier.size(48.dp).sowdaRelief(RoundedCornerShape(12.dp), inset = true)
+    Box(modifier.size(48.dp).sowdaRelief(RoundedCornerShape(12.dp), pressed = true)
         .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = color, modifier = Modifier.size(24.dp))
     }
@@ -69,7 +69,7 @@ fun StitchIcon(icon: ImageVector, modifier: Modifier = Modifier, color: Color = 
 @Composable
 fun StitchPill(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)
-    Box(modifier.heightIn(min = 48.dp).sowdaRelief(shape, inset = selected)
+    Box(modifier.heightIn(min = 48.dp).sowdaRelief(shape, pressed = selected)
         .clip(shape).background(MaterialTheme.colorScheme.surface)
         .selectable(selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center) {
@@ -85,7 +85,7 @@ fun SowdaSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifie
     Box(modifier.sizeIn(minWidth = 56.dp, minHeight = 48.dp)
         .toggleable(checked, enabled = enabled && onCheckedChange != null, role = Role.Switch,
             onValueChange = { onCheckedChange?.invoke(it) }), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(52.dp, 30.dp).sowdaRelief(RoundedCornerShape(50), inset = true)
+        Box(Modifier.size(52.dp, 30.dp).sowdaRelief(RoundedCornerShape(50), pressed = true)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(50)).padding(4.dp)) {
             Box(Modifier.align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
                 .size(22.dp).sowdaRelief(CircleShape).background(
@@ -100,7 +100,7 @@ fun SowdaCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modif
     Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
         .toggleable(checked, enabled = enabled && onCheckedChange != null, role = Role.Checkbox,
             onValueChange = { onCheckedChange?.invoke(it) }), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(26.dp).sowdaRelief(RoundedCornerShape(8.dp), inset = checked)
+        Box(Modifier.size(26.dp).sowdaRelief(RoundedCornerShape(8.dp), pressed = checked)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
             if (checked) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
@@ -113,7 +113,7 @@ fun SowdaRadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifi
     Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
         .then(if (onClick != null) Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center) {
-        Box(Modifier.size(25.dp).sowdaRelief(CircleShape, inset = true)
+        Box(Modifier.size(25.dp).sowdaRelief(CircleShape, pressed = true)
             .background(MaterialTheme.colorScheme.surface, CircleShape), contentAlignment = Alignment.Center) {
             if (selected) Box(Modifier.size(13.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
         }
