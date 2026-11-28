@@ -1560,7 +1560,7 @@ internal fun InvoicePriceEditor(originalPrice: Long, overridePrice: Long?, isRet
     expanded: Boolean, onExpand: () -> Unit, onCancel: () -> Unit,
     onApply: (Long) -> Unit, onReset: () -> Unit) {
     var raw by remember(expanded, overridePrice, originalPrice) { mutableStateOf((overridePrice ?: originalPrice).toString()) }
-    val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).toLongOrNull()
+    val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).toLongOrNull()?.takeIf { it in 0..1_000_000_000_000L }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (overridePrice != null) Text("قیمت مخصوص این فاکتور", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary)

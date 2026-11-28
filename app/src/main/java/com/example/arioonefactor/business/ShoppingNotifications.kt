@@ -75,7 +75,8 @@ class ShoppingReminderWorker(context: Context, params: WorkerParameters) : Corou
             val next = nextShoppingDay(System.currentTimeMillis(), reminder.weekdays.split(',').mapNotNull { it.toIntOrNull() }.toSet(), reminder.hour, reminder.minute)
             if (next != null) {
                 val updated = reminder.copy(dueAt = next, notifiedAt = expected)
-                dao.save(updated); scheduleShoppingReminder(applicationContext, updated)
+                // Never overwrite an edit, snooze, deletion or completion racing with delivery.
+                if (dao.advance(id, expected, next) == 1) scheduleShoppingReminder(applicationContext, updated)
             }
             Result.success()
         } catch (e: CancellationException) { throw e }

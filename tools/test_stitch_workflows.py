@@ -34,6 +34,14 @@ class WorkflowSqlTests(unittest.TestCase):
         self.assertEqual(1, self.db.execute(query,(1000,'r',1000,1000)).rowcount)
         self.assertEqual(0, self.db.execute(query,(1000,'r',1000,1000)).rowcount)
 
+    def test_recurring_advance_cannot_overwrite_completed_reminder(self):
+        self.db.execute("INSERT INTO ShoppingReminder VALUES('r','title','customer','items','',1000,'',9,0,1,1000)")
+        query = 'UPDATE ShoppingReminder SET dueAt = ? WHERE id = ? AND dueAt = ? AND done = 0 AND notifiedAt = ?'
+        self.assertEqual(0, self.db.execute(query, (2000,'r',1000,1000)).rowcount)
+        self.db.execute("UPDATE ShoppingReminder SET done=0 WHERE id='r'")
+        self.assertEqual(1, self.db.execute(query, (2000,'r',1000,1000)).rowcount)
+        self.assertEqual(0, self.db.execute(query, (3000,'r',1000,1000)).rowcount)
+
     def test_purchase_does_not_touch_customer_balance(self):
         self.db.execute("INSERT INTO BusinessPurchase VALUES('p','tools','store','customer','1405/08/22','[]',1140000,1000000,'',1)")
         self.assertEqual((1140000,1000000), self.db.execute('SELECT total,paid FROM BusinessPurchase').fetchone())

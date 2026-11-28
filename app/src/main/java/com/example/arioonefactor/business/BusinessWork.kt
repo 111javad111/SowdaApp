@@ -38,6 +38,8 @@ interface BusinessWorkDao {
     @Query("DELETE FROM ShoppingReminder WHERE id = :id") suspend fun deleteReminder(id: String)
     @Query("UPDATE ShoppingReminder SET notifiedAt = :due WHERE id = :id AND dueAt = :due AND done = 0 AND notifiedAt != :due")
     suspend fun claim(id: String, due: Long): Int
+    @Query("UPDATE ShoppingReminder SET dueAt = :next WHERE id = :id AND dueAt = :expected AND done = 0 AND notifiedAt = :expected")
+    suspend fun advance(id: String, expected: Long, next: Long): Int
 }
 
 val MIGRATION_3_4 = object : Migration(3, 4) {
