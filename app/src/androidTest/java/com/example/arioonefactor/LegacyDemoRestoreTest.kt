@@ -28,7 +28,7 @@ class LegacyDemoRestoreTest {
                 assertEquals(106, db.receiptItemDao().getReceiptItems().first().size)
                 assertEquals(12, db.productDao().getProducts().first().size)
                 assertTrue(db.productDao().getProducts().first().all { it.consumerPrice == null })
-                assertEquals(4, db.openHelper.writableDatabase.version)
+                assertEquals(5, db.openHelper.writableDatabase.version)
             } finally { db.close() }
         } finally { encrypted.delete(); android.database.sqlite.SQLiteDatabase.deleteDatabase(database) }
     }

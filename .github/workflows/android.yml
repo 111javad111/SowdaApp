@@ -223,6 +223,20 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash tools/test_closed_app_alarm.sh
+      - name: Surface closed-process alarm diagnostic evidence
+        if: failure()
+        run: |
+          python3 - <<'PYALARM'
+          from pathlib import Path
+          for name in ('setup.txt', 'doze.txt', 'release-start.txt'):
+              path = Path('alarm-review') / name
+              if path.exists(): print('::error::' + name + ': ' + path.read_text()[-8000:].replace('\n', '%0A'))
+          for name in ('armed.txt', 'notification.txt', 'release-logcat.txt'):
+              path = Path('alarm-review') / name
+              if path.exists():
+                  lines = [line for line in path.read_text().splitlines() if any(word in line for word in ('arioonefactor', 'SHOPPING_ALARM', 'reminder', 'FATAL EXCEPTION', 'AndroidRuntime'))]
+                  print('::error::' + name + ': ' + '\n'.join(lines)[-10000:].replace('\n', '%0A'))
+          PYALARM
       - uses: actions/upload-artifact@v4
         if: always()
         with:

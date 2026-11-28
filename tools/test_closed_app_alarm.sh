@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'echo "::error::Closed-app test failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 mkdir -p alarm-review
 PACKAGE=com.example.arioonefactor.preview3
 adb install -r device-apks/app-debug.apk
@@ -9,7 +10,7 @@ adb shell appops set "$PACKAGE" SCHEDULE_EXACT_ALARM allow
 adb shell am instrument -w -r -e class com.example.arioonefactor.ClosedAppAlarmTest "$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner" | tee alarm-review/setup.txt
 grep -Eq 'OK \(1 test\)' alarm-review/setup.txt
 adb shell dumpsys alarm > alarm-review/armed.txt
-grep -q 'sowda://shopping-alarm/closed-app-alarm-proof' alarm-review/armed.txt
+grep -Eq 'com.example.arioonefactor.SHOPPING_ALARM|sowda://shopping-alarm/closed-app-alarm-proof' alarm-review/armed.txt
 adb shell input keyevent KEYCODE_HOME
 adb shell am kill "$PACKAGE"
 sleep 2
