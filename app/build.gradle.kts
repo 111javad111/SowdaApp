@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.arioonefactor"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -47,6 +47,16 @@ android {
         }
     }
 
+    // Standalone release identity protects installs signed with the unavailable original key.
+    signingConfigs.create("stitchRelease") {
+        System.getenv("SOWDA_RELEASE_KEYSTORE")?.let { path ->
+            storeFile = file(path)
+            storePassword = System.getenv("SOWDA_RELEASE_STORE_PASSWORD")
+            keyAlias = "sowda-stitch-release"
+            keyPassword = System.getenv("SOWDA_RELEASE_STORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         debug {
             // Install the test build alongside the user's real accounting app; never require uninstalling it.
@@ -55,6 +65,10 @@ android {
             resValue("string", "app_name", "سودا — آزمایشی ۳")
         }
         release {
+            applicationIdSuffix = ".stitch"
+            resValue("string", "app_name", "سودا — استیچ")
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("stitchRelease")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -77,6 +91,7 @@ android {
 }
 
 dependencies {
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.animation.core)

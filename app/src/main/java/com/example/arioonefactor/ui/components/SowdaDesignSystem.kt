@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.geometry.Offset
@@ -28,35 +27,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
-/** Sculpted Ledger tokens from the user-provided Stitch export.
- * Real cached blur shadows, not a stroke masquerading as relief. Insets render on
- * the inside of the shape; raised surfaces cast paired highlights and shadows.
+/** Raised-only adaptation explicitly requested by the owner.
+ * No inset painting, white bloom, translucent wash, or large blur masks.
+ * Selected/pressed controls keep an outward edge; their state is shown by ink/fill/semantics.
  */
 fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(16.dp), inset: Boolean = false, compact: Boolean = false): Modifier = composed {
     val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
-    val highlight = if (dark) Color(0xFF435065).copy(alpha = .26f) else Color.White.copy(alpha = .9f)
-    val shade = if (dark) Color.Black.copy(alpha = .65f) else Color(0xFFB8C4D9).copy(alpha = .7f)
-    if (inset) {
-        // Modifier.innerShadow paints BEFORE its children in this Compose version.
-        // Drawing cached painters AFTER content keeps opaque field/card fills from hiding the wells.
-        val context = LocalGraphicsContext.current.shadowContext
-        val shadowPainter = remember(context, shape, shade) {
-            context.createInnerShadowPainter(shape, Shadow(radius = 7.dp, color = shade, offset = DpOffset(3.dp, 3.dp)))
-        }
-        val lightPainter = remember(context, shape, highlight) {
-            context.createInnerShadowPainter(shape, Shadow(radius = 7.dp, color = highlight, offset = DpOffset((-3).dp, (-3).dp)))
-        }
-        this.drawWithCache {
+    val edge = if (dark) Color(0xFF03060B).copy(alpha = .8f) else Color(0xFF64748B).copy(alpha = .40f)
+    val radius = if (compact || inset) 2.dp else 3.dp
+    val offset = if (compact || inset) 1.dp else 2.dp
+    this.dropShadow(shape, Shadow(radius = radius, color = edge, offset = DpOffset(offset, offset)))
+        .drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
             onDrawWithContent {
                 drawContent()
-                with(shadowPainter) { draw(size) }
-                with(lightPainter) { draw(size) }
+                drawOutline(outline, edge.copy(alpha = if (dark) .65f else .18f), style = Stroke(.65.dp.toPx()))
             }
         }
-    } else {
-        this.dropShadow(shape, Shadow(radius = if (compact) 5.dp else 10.dp, color = shade, offset = DpOffset(if (compact) 2.dp else 5.dp, if (compact) 2.dp else 5.dp)))
-            .dropShadow(shape, Shadow(radius = if (compact) 5.dp else 10.dp, color = highlight, offset = DpOffset(if (compact) (-2).dp else (-5).dp, if (compact) (-2).dp else (-5).dp)))
-    }
 }
 
 @Composable

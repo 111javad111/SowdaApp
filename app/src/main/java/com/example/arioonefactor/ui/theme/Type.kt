@@ -90,7 +90,7 @@ fun createTypography(fontScale: Float = 1f): Typography {
         titleLarge = defaultTypography.titleLarge.copy(
             fontFamily = Vazirmatn,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp * fontScale,
+            fontSize = 20.sp * fontScale,
             lineHeight = defaultTypography.titleLarge.lineHeight * fontScale
         ),
 

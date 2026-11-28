@@ -31,7 +31,7 @@ import com.example.arioonefactor.data.local.db.entities.Amount
         com.example.arioonefactor.business.ShoppingReminder::class,
         Amount::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 

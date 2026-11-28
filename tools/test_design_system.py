@@ -43,12 +43,12 @@ class DesignSystemTests(unittest.TestCase):
             before = subprocess.check_output(["git", "show", f"4a07f8b:{path.relative_to(ROOT)}"], cwd=ROOT)
             # Only additive workflow tables / migration registration may cross this boundary.
             if name == "utils/backupLocal.kt":
-                before = before.replace(b"sqlite.version in 1..3", b"sqlite.version in 1..4").replace(
+                before = before.replace(b"sqlite.version in 1..3", b"sqlite.version in 1..5").replace(
                     b".addMigrations(MIGRATION_1_2, MIGRATION_2_3)",
-                    b".addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4)")
+                    b".addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4, com.example.arioonefactor.business.MIGRATION_4_5)")
             if name == "data/local/db/DataBase.kt":
                 before = before.replace(b"        Amount::class", b"        com.example.arioonefactor.business.BusinessPurchase::class,\n        com.example.arioonefactor.business.ShoppingReminder::class,\n        Amount::class").replace(
-                    b"version = 3", b"version = 4").replace(b"    abstract fun cashEntryDao()", b"    abstract fun businessWorkDao(): com.example.arioonefactor.business.BusinessWorkDao\n\n    abstract fun cashEntryDao()")
+                    b"version = 3", b"version = 5").replace(b"    abstract fun cashEntryDao()", b"    abstract fun businessWorkDao(): com.example.arioonefactor.business.BusinessWorkDao\n\n    abstract fun cashEntryDao()")
             self.assertEqual(before, path.read_bytes(), name)
 
     def test_all_uploaded_stitch_states_are_mapped(self):
@@ -62,8 +62,9 @@ class DesignSystemTests(unittest.TestCase):
     def test_stitch_depth_and_native_navigation(self):
         text = (SRC / "ui/components/SowdaDesignSystem.kt").read_text()
         self.assertIn(".dropShadow(", text)
-        self.assertIn(".createInnerShadowPainter(", text)
-        self.assertIn("0xFFB8C4D9", text)
+        self.assertNotIn("createInnerShadowPainter", text)
+        self.assertNotIn("innerShadow(", text)
+        self.assertIn("0xFF64748B", text)
         theme = (SRC / "ui/theme/Theme.kt").read_text()
         self.assertIn("0xFFE6ECF5", theme)
         nav = (SRC / "navigation/navGraph.kt").read_text()

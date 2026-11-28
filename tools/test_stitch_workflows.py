@@ -13,7 +13,7 @@ class WorkflowSqlTests(unittest.TestCase):
         self.db.execute('CREATE TABLE Buyer(id INTEGER PRIMARY KEY, buyerDebt INTEGER NOT NULL)')
         self.db.execute('INSERT INTO Buyer VALUES(1,350000)')
         text = (BUSINESS / 'BusinessWork.kt').read_text()
-        for sql in re.findall(r'db.execSQL\("(CREATE TABLE[^"\n]+)"\)', text):
+        for sql in re.findall(r'db.execSQL\("((?:CREATE TABLE|ALTER TABLE)[^"\n]+)"\)', text):
             self.db.execute(sql)
 
     def tearDown(self):
@@ -42,8 +42,12 @@ class WorkflowSqlTests(unittest.TestCase):
         self.assertEqual(1, self.db.execute(query, (2000,'r',1000,1000)).rowcount)
         self.assertEqual(0, self.db.execute(query, (3000,'r',1000,1000)).rowcount)
 
+    def test_receipt_and_cash_link_migration_defaults(self):
+        self.db.execute("INSERT INTO BusinessPurchase(id,title,supplier,customer,date,items,total,paid,note,createdAt) VALUES('old','tools','','','1405/08/22','[]',100,0,'',1)")
+        self.assertEqual(('', 0), self.db.execute('SELECT receiptImage,cashEntryId FROM BusinessPurchase').fetchone())
+
     def test_purchase_does_not_touch_customer_balance(self):
-        self.db.execute("INSERT INTO BusinessPurchase VALUES('p','tools','store','customer','1405/08/22','[]',1140000,1000000,'',1)")
+        self.db.execute("INSERT INTO BusinessPurchase(id,title,supplier,customer,date,items,total,paid,note,createdAt) VALUES('p','tools','store','customer','1405/08/22','[]',1140000,1000000,'',1)")
         self.assertEqual((1140000,1000000), self.db.execute('SELECT total,paid FROM BusinessPurchase').fetchone())
         self.assertEqual(350000, self.db.execute('SELECT buyerDebt FROM Buyer').fetchone()[0])
 

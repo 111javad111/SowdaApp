@@ -41,7 +41,7 @@ fun sowdaFieldColors() = OutlinedTextFieldDefaults.colors(
     disabledBorderColor = Color.Transparent,
     errorBorderColor = MaterialTheme.colorScheme.error,
     focusedLabelColor = MaterialTheme.colorScheme.primary,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f),
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .80f),
     cursorColor = MaterialTheme.colorScheme.primary,
     focusedContainerColor = MaterialTheme.colorScheme.surface,
     unfocusedContainerColor = MaterialTheme.colorScheme.surface

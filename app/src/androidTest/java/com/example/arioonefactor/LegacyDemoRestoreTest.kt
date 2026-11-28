@@ -22,7 +22,7 @@ class LegacyDemoRestoreTest {
             instrumentation.context.assets.open("legacy-demo.sowda").use { input -> encrypted.outputStream().use { input.copyTo(it) } }
             BackupCipher.decrypt(encrypted, database, "sowda1234")
             val db = Room.databaseBuilder(context, DataBase::class.java, database.path)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4).build()
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4, com.example.arioonefactor.business.MIGRATION_4_5).build()
             try {
                 assertEquals(40, db.receiptDao().getReceipts().first().size)
                 assertEquals(106, db.receiptItemDao().getReceiptItems().first().size)

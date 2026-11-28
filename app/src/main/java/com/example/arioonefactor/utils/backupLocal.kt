@@ -48,7 +48,7 @@ object BackupManager {
         try {
             BackupCipher.decrypt(backupFile, candidate, password)
             SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READWRITE).use { sqlite ->
-                require(sqlite.version in 1..4)
+                require(sqlite.version in 1..5)
                 sqlite.rawQuery("PRAGMA integrity_check", null).use { cursor ->
                     check(cursor.moveToFirst() && cursor.getString(0) == "ok")
                 }
@@ -57,7 +57,7 @@ object BackupManager {
             }
             // Room validates every table/column/index and migrates old files before staging.
             val verification = Room.databaseBuilder(context.applicationContext, DataBase::class.java, candidate.path)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, com.example.arioonefactor.business.MIGRATION_3_4, com.example.arioonefactor.business.MIGRATION_4_5)
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE).build()
             try { verification.openHelper.writableDatabase } finally { verification.close() }
             val staged = pending(context)

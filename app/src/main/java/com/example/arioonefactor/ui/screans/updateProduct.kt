@@ -6,6 +6,8 @@ import com.example.arioonefactor.ui.components.SowdaButton
 import com.example.arioonefactor.ui.components.SowdaCard
 import com.example.arioonefactor.ui.components.SowdaIconButton
 import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.StitchBarcodeButton
+import com.example.arioonefactor.ui.components.withProductBarcode
 import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
 import com.example.arioonefactor.ui.components.SowdaSurface
 import com.example.arioonefactor.ui.components.SowdaTopAppBar
@@ -455,6 +457,8 @@ fun UpdateProduct(
                     }
                 }
             }
+
+            StitchBarcodeButton { barcode -> details = withProductBarcode(details, barcode) }
 
             // ─── قیمت‌گذاری ───
             EditProductSection(

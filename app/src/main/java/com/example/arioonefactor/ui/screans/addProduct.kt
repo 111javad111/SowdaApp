@@ -6,10 +6,13 @@ import com.example.arioonefactor.ui.components.SowdaButton
 import com.example.arioonefactor.ui.components.SowdaCard
 import com.example.arioonefactor.ui.components.SowdaIconButton
 import com.example.arioonefactor.ui.components.SowdaOutlinedButton
+import com.example.arioonefactor.ui.components.StitchBarcodeButton
+import com.example.arioonefactor.ui.components.withProductBarcode
 import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
 import com.example.arioonefactor.ui.components.SowdaSurface
 import com.example.arioonefactor.ui.components.SowdaTopAppBar
 
+import com.example.arioonefactor.utils.toPriceFormat
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -441,6 +444,8 @@ fun AddProduct(
                 }
             }
 
+            StitchBarcodeButton { barcode -> details = withProductBarcode(details, barcode) }
+
             // ─── قیمت‌گذاری ───
             ProductFormSection(
                 title = "قیمت‌گذاری",
@@ -489,6 +494,13 @@ fun AddProduct(
 
                 Spacer(Modifier.height(16.dp))
 
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(10_000L, 50_000L, 100_000L).forEach { step ->
+                        com.example.arioonefactor.ui.components.SowdaTextButton({
+                            price = ((price.toLongOrNull() ?: 0L) + step).coerceAtMost(999_999_999_999L).toString()
+                        }) { Text("+${step.toString().toPriceFormat()}") }
+                    }
+                }
                 ProductFieldLabel("قیمت خرید", required = true)
                 SowdaOutlinedTextField(
                     value = sellePrice,

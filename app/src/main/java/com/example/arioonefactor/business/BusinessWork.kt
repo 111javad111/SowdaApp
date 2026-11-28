@@ -16,7 +16,9 @@ data class BusinessPurchase(
     @PrimaryKey val id: String = UUID.randomUUID().toString(),
     val title: String, val supplier: String, val customer: String,
     val date: String, val items: String, val total: Long, val paid: Long, val note: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "''") val receiptImage: String = "",
+    @ColumnInfo(defaultValue = "0") val cashEntryId: Long = 0
 )
 
 @Entity
@@ -38,6 +40,8 @@ interface BusinessWorkDao {
     @Query("DELETE FROM ShoppingReminder WHERE id = :id") suspend fun deleteReminder(id: String)
     @Query("UPDATE ShoppingReminder SET notifiedAt = :due WHERE id = :id AND dueAt = :due AND done = 0 AND notifiedAt != :due")
     suspend fun claim(id: String, due: Long): Int
+    @Query("UPDATE ShoppingReminder SET notifiedAt = 0 WHERE id = :id AND dueAt = :due AND notifiedAt = :due")
+    suspend fun releaseClaim(id: String, due: Long): Int
     @Query("UPDATE ShoppingReminder SET dueAt = :next WHERE id = :id AND dueAt = :expected AND done = 0 AND notifiedAt = :expected")
     suspend fun advance(id: String, expected: Long, next: Long): Int
 }
@@ -92,3 +96,28 @@ fun jalaliTimestamp(date: String, hour: Int, minute: Int): Long? = runCatching {
 }.getOrNull()
 
 fun jalaliDisplay(time: Long): String = android.icu.text.SimpleDateFormat("yyyy/MM/dd • HH:mm", android.icu.util.ULocale("fa_IR@calendar=persian")).format(java.util.Date(time))
+
+/** Versioned checklist in the existing TEXT column; legacy one-line-per-item reminders still open. */
+data class ShoppingLine(val name: String = "", val quantity: String = "1", val unit: String = "عدد", val note: String = "", val checked: Boolean = false)
+fun encodeChecklist(lines: List<ShoppingLine>): String = JSONObject().put("version", 1).put("lines", JSONArray().apply {
+    lines.forEach { put(JSONObject().put("name", it.name).put("quantity", it.quantity).put("unit", it.unit).put("note", it.note).put("checked", it.checked)) }
+}).toString()
+fun decodeChecklist(text: String): List<ShoppingLine> = runCatching {
+    val array = JSONObject(text).getJSONArray("lines")
+    (0 until array.length()).map { array.getJSONObject(it).let { o ->
+        ShoppingLine(o.getString("name"), o.optString("quantity", "1"), o.optString("unit", "عدد"), o.optString("note"), o.optBoolean("checked"))
+    } }
+}.getOrElse { text.lines().filter(String::isNotBlank).map { ShoppingLine(name = it) } }
+fun reminderChecklistText(text: String): String = decodeChecklist(text).joinToString("\n") {
+    "${if (it.checked) "✓" else "☐"} ${it.name} — ${it.quantity} ${it.unit}${if (it.note.isBlank()) "" else " • ${it.note}"}"
+}
+fun checklistToPurchase(text: String): List<PurchaseLine> = decodeChecklist(text).map {
+    PurchaseLine(name = it.name, quantity = it.quantity, unit = it.unit)
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE BusinessPurchase ADD COLUMN receiptImage TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE BusinessPurchase ADD COLUMN cashEntryId INTEGER NOT NULL DEFAULT 0")
+    }
+}

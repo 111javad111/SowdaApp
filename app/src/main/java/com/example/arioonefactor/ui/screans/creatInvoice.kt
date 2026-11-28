@@ -248,7 +248,7 @@ fun InvoiceScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
-            animationSpec = tween(400),
+            animationSpec = tween(0),
             label = "step_transition"
         ) { currentStep ->
             when (currentStep) {

@@ -13,6 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
+      SOWDA_RELEASE_KEYSTORE: ${{ github.workspace }}/.ci-signing/stitch-release.p12
       SOWDA_DEBUG_KEYSTORE: ${{ github.workspace }}/.ci-signing/debug.keystore
     timeout-minutes: 40
     steps:
@@ -38,6 +39,21 @@ jobs:
           if ! test -f "$SOWDA_DEBUG_KEYSTORE"; then
             keytool -genkeypair -storetype JKS -keystore "$SOWDA_DEBUG_KEYSTORE" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
           fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .ci-signing/stitch-release.p12
+            .ci-signing/stitch-release-password
+          key: sowda-standalone-stitch-release-key-v1
+      - name: Prepare independent non-debug release signing
+        run: |
+          if ! test -f "$SOWDA_RELEASE_KEYSTORE"; then
+            openssl rand -hex 24 > .ci-signing/stitch-release-password
+            keytool -genkeypair -storetype PKCS12 -keystore "$SOWDA_RELEASE_KEYSTORE" -storepass "$(cat .ci-signing/stitch-release-password)" -alias sowda-stitch-release -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Sowda Stitch Standalone Release,O=Sowda,C=DE'
+          fi
+          PASSWORD="$(cat .ci-signing/stitch-release-password)"
+          echo "::add-mask::$PASSWORD"
+          echo "SOWDA_RELEASE_STORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
@@ -47,10 +63,10 @@ jobs:
           python3 tools/test_stitch_workflows.py
           python3 tools/test_design_system.py
       - name: Unit tests and debug APK
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
           set -o pipefail
-          bash gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace 2>&1 | tee build-log.txt
+          bash gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace 2>&1 | tee build-log.txt
       - name: Surface actionable build errors
         if: failure() || cancelled()
         run: |
@@ -70,6 +86,28 @@ jobs:
           name: Sowda-1.4.0-preview
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Verify real release configuration and signing
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee release-verification.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee release-manifest.txt
+          grep "name='com.example.arioonefactor.stitch'" release-manifest.txt
+          ! grep -q 'application-debuggable' release-manifest.txt
+          test -s app/build/outputs/mapping/release/mapping.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sowda-1.5.0-Release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            release-verification.txt
+            release-manifest.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-mapping-and-schema
+          path: |
+            app/build/outputs/mapping/release/
+            app/schemas/
       - name: Upload device test package
         uses: actions/upload-artifact@v4
         with:
@@ -148,11 +186,54 @@ jobs:
             design-review/
           if-no-files-found: ignore
 
+  alarm-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-1.4.0-preview
+          path: device-apks
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-device-test-package
+          path: device-apks
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-1.5.0-Release
+          path: release-apks
+      - name: Enable hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Closed-process system alarm and release smoke on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/test_closed_app_alarm.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closed-app-alarm-test
+          path: alarm-review/
+
   deliver-preview:
     # The sandbox cannot reach GitHub's external artifact storage. For an explicitly
     # requested delivery only, replace the already-tracked debug APK on this branch.
     if: github.event_name == 'push' && github.ref == 'refs/heads/arena/28c86c8e-sowdaapp' && contains(github.event.head_commit.message, '[deliver-apk]')
-    needs: [build, ui-tests]
+    needs: [build, ui-tests, alarm-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -167,18 +248,33 @@ jobs:
         with:
           name: android-device-test-results
           path: visual-validation
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-1.5.0-Release
+          path: release-delivery
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-mapping-and-schema
+          path: release-build-info
       - name: Publish requested APK on this working branch only
         run: |
+          cp release-delivery/app-release.apk app/release/app-release.apk
+          sha256sum app/release/app-release.apk > app/release/app-release.apk.sha256
+          cp release-delivery/release-verification.txt app/release/
+          cp release-delivery/release-manifest.txt app/release/
+          find release-build-info -name '5.json' -exec cp {} app/schemas/com.example.arioonefactor.data.local.db.DataBase/5.json \;
+          git add -f app/release/app-release.apk
+          git add app/release/*.txt app/release/*.sha256 app/schemas
           cp delivery/app-debug.apk app/debug/app-debug.apk
           sha256sum app/debug/app-debug.apk > app/debug/app-debug.apk.sha256
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f app/debug/app-debug.apk
           git add app/debug/app-debug.apk.sha256
-          mkdir -p docs/design-1.4
+          mkdir -p docs/design-1.5
           for image in BLUE-adminDashboard DARK-adminDashboard GRAY-adminDashboard BLUE-productList BLUE-setting DARK-customerList BLUE-addProduct BLUE-createInvoice BLUE-businessPurchases BLUE-purchaseReminders; do
-            cp "visual-validation/design-review/$image.png" "docs/design-1.4/$image.png"
+            cp "visual-validation/design-review/$image.png" "docs/design-1.5/$image.png"
           done
-          git add docs/design-1.4
-          git commit -m 'Deliver verified Sowda preview APK [skip ci]'
+          git add docs/design-1.5
+          git commit -m 'Deliver verified signed Sowda 1.5 Release and UI evidence [skip ci]'
           git push origin HEAD:arena/28c86c8e-sowdaapp

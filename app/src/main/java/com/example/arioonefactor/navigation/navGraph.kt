@@ -130,8 +130,8 @@ fun SetupNavigation(
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            enterTransition = { fadeIn(animationSpec = tween(800)) },
-            exitTransition = { fadeOut(animationSpec = tween(800)) }
+            enterTransition = { androidx.compose.animation.EnterTransition.None },
+            exitTransition = { androidx.compose.animation.ExitTransition.None }
 
         ) {
 

@@ -66,7 +66,7 @@ class SharedOverlaysDesignTest {
         compose.onNodeWithText("انتخاب شده").performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun recessedSurfaceRemainsVisibleAboveOpaqueBackground() {
+    @Test fun raisedSurfaceHasNoInsetShadingOrWhiteBloom() {
         compose.setContent {
             AriooneFactorTheme(themeType = AppThemeType.BLUE) {
                 val shape = RoundedCornerShape(12.dp)
@@ -78,8 +78,8 @@ class SharedOverlaysDesignTest {
         val center = android.graphics.Color.luminance(image.getPixel(image.width / 2, image.height / 2))
         val top = android.graphics.Color.luminance(image.getPixel(image.width / 2, (image.height * .04f).toInt()))
         val bottom = android.graphics.Color.luminance(image.getPixel(image.width / 2, (image.height * .96f).toInt()))
-        assertTrue("Inset shadow must not be hidden behind an opaque field fill", top < center - .01f)
-        assertTrue("The opposite inset edge must retain its highlight", bottom > center + .005f)
+        assertTrue("Opaque interior must remain flat, not recessed", kotlin.math.abs(top - center) < .005f)
+        assertTrue("No bright inset highlight may wash out the bottom edge", kotlin.math.abs(bottom - center) < .005f)
     }
 
 }

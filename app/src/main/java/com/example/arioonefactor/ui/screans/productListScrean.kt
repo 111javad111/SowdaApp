@@ -37,7 +37,14 @@ fun ProductList(navController: NavHostController, viewModel: ProductViewModel = 
     onBake: () -> Unit = { navController.popBackStack() }) {
     val products by viewModel.products.collectAsState()
     var search by remember { mutableStateOf("") }
-    val displayed = remember(products, search) { products.filter { search.isBlank() || it.name.contains(search, true) } }
+    var selectedUnit by remember { mutableStateOf("همه") }
+    var order by remember { mutableStateOf("نام") }
+    var filters by remember { mutableStateOf(false) }
+    val displayed = remember(products, search, selectedUnit, order) {
+        val matching = products.filter { (search.isBlank() || it.name.contains(search, true) || it.details.contains(search, true)) &&
+            (selectedUnit == "همه" || it.type == selectedUnit) }
+        when (order) { "قیمت کمتر" -> matching.sortedBy { it.price ?: 0 }; "قیمت بیشتر" -> matching.sortedByDescending { it.price ?: 0 }; else -> matching.sortedBy { it.name } }
+    }
     Scaffold(
         topBar = { SowdaTopAppBar(title = { Column {
             Text("محصولات", fontWeight = FontWeight.Bold)
@@ -54,6 +61,16 @@ fun ProductList(navController: NavHostController, viewModel: ProductViewModel = 
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { SowdaOutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(),
                 placeholder = { Text("جستجوی نام کالا یا خدمات…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true) }
+            item { StitchBarcodeButton { search = it } }
+            item { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                (listOf("همه") + products.map { it.type }.filter { it.isNotBlank() }.distinct()).forEach { unit ->
+                    StitchPill("$unit (${products.count { unit == "همه" || it.type == unit }})", selectedUnit == unit, { selectedUnit = unit })
+                }
+            } }
+            item { SowdaOutlinedButton({ filters = !filters }, Modifier.fillMaxWidth()) { Text("مرتب‌سازی: $order") } }
+            if (filters) item { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf("نام", "قیمت کمتر", "قیمت بیشتر").forEach { value -> StitchPill(value, order == value, { order = value; filters = false }, Modifier.fillMaxWidth()) }
+            } }
             item { StitchSectionTitle("فهرست اقلام فعال", "${displayed.size} قلم کالا و خدمات") }
             if (displayed.isEmpty()) item { StitchWell(Modifier.fillMaxWidth()) {
                 Text(if (search.isBlank()) "هنوز محصولی ثبت نشده" else "محصولی پیدا نشد")

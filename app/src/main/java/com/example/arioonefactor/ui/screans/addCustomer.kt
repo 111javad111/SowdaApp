@@ -14,6 +14,7 @@ import com.example.arioonefactor.ui.components.SowdaOutlinedTextField
 import com.example.arioonefactor.ui.components.SowdaSurface
 import com.example.arioonefactor.ui.components.SowdaTopAppBar
 
+import com.example.arioonefactor.ui.components.StitchContactPicker
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -258,6 +259,8 @@ fun AddCustomer(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            StitchContactPicker { selectedName, selectedPhone -> name = selectedName; phon = selectedPhone }
+
 
             // ─── نوار راهنما (هم‌وزن با هشدار فاکتور) ───
             SowdaSurface(

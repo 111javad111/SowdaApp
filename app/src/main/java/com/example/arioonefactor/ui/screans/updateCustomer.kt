@@ -1,5 +1,7 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.StitchContactPicker
+
 import com.example.arioonefactor.ui.components.SowdaCheckbox
 
 import com.example.arioonefactor.ui.components.SowdaSwitch
@@ -264,6 +266,8 @@ fun UpdateCustomer(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            StitchContactPicker { selectedName, selectedPhone -> name = selectedName; phon = selectedPhone }
+
 
             // ─── نوار راهنما ───
             SowdaSurface(
