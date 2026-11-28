@@ -80,7 +80,8 @@ fun StitchSalesReport(items: List<ReceiptItem>, receipts: List<Receipt>) {
         if (uri != null) scope.launch {
             busy = true
             runCatching { withContext(Dispatchers.IO) {
-                PdfDocument().use { document ->
+                val document = PdfDocument()
+                try {
                     val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
                     page.canvas.drawColor(android.graphics.Color.WHITE)
                     val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 15f; color = android.graphics.Color.BLACK }
@@ -89,8 +90,8 @@ fun StitchSalesReport(items: List<ReceiptItem>, receipts: List<Receipt>) {
                         .setLineSpacing(9f, 1f).build()
                     page.canvas.save(); page.canvas.translate(40f, 40f); layout.draw(page.canvas); page.canvas.restore()
                     document.finishPage(page)
-                    context.contentResolver.openOutputStream(uri)?.use(document::writeTo) ?: error("Cannot open output")
-                }
+                    context.contentResolver.openOutputStream(uri)?.use { stream -> document.writeTo(stream) } ?: error("Cannot open output")
+                } finally { document.close() }
             } }.onSuccess { message = "PDF خلاصه ذخیره شد." }.onFailure { message = "ساخت PDF انجام نشد." }
             busy = false
         }
