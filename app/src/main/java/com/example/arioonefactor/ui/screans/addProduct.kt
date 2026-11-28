@@ -281,13 +281,13 @@ fun AddProduct(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             // ─── نوار راهنما ───
             SowdaSurface(
-                color = MaterialTheme.colorScheme.errorContainer,
+                color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -302,7 +302,7 @@ fun AddProduct(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "اطلاعات محصول را با دقت وارد کنید. قیمت خرید برای محاسبهٔ سود استفاده می‌شود.",
+                        "قیمت فروش، مبلغ فاکتور مشتری است؛ قیمت خرید فقط برای محاسبهٔ سود شماست.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -319,7 +319,7 @@ fun AddProduct(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(220.dp)
+                        .height(160.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f))
                         .border(
@@ -378,7 +378,7 @@ fun AddProduct(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(72.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
                                     .background(
                                         MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)

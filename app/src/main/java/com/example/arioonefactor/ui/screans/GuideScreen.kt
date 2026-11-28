@@ -112,7 +112,7 @@ fun GuideScreen(
             contentPadding = PaddingValues(
                 start = 12.dp, end = 12.dp, top = 8.dp, bottom = 32.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Text(

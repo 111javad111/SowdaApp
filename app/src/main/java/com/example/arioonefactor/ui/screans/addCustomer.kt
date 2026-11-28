@@ -1,5 +1,9 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaCheckbox
+
+import com.example.arioonefactor.ui.components.SowdaSwitch
+
 import androidx.compose.foundation.layout.heightIn
 
 import com.example.arioonefactor.ui.components.SowdaButton
@@ -251,8 +255,8 @@ fun AddCustomer(
                 .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             // ─── نوار راهنما (هم‌وزن با هشدار فاکتور) ───
@@ -375,7 +379,7 @@ fun AddCustomer(
                             else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                         Spacer(Modifier.width(12.dp))
-                        Switch(
+                        SowdaSwitch(
                             checked = type,
                             onCheckedChange = { type = it },
                             colors = SwitchDefaults.colors(
@@ -420,7 +424,7 @@ fun AddCustomer(
                             color = if (debtType) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         )
-                        Checkbox(
+                        SowdaCheckbox(
                             checked = debtType,
                             onCheckedChange = { debtType = it }
                         )

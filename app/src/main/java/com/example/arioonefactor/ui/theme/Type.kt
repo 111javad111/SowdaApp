@@ -97,7 +97,7 @@ fun createTypography(fontScale: Float = 1f): Typography {
         titleMedium = defaultTypography.titleMedium.copy(
             fontFamily = Vazirmatn,
             fontWeight = FontWeight.Medium,
-            fontSize = 18.sp * fontScale,
+            fontSize = 15.sp * fontScale,
             lineHeight = defaultTypography.titleMedium.lineHeight * fontScale
         ),
 
@@ -109,13 +109,13 @@ fun createTypography(fontScale: Float = 1f): Typography {
 
         bodyLarge = defaultTypography.bodyLarge.copy(
             fontFamily = Vazirmatn,
-            fontSize = 16.sp * fontScale,
+            fontSize = 15.sp * fontScale,
             lineHeight = defaultTypography.bodyLarge.lineHeight * fontScale
         ),
 
         bodyMedium = defaultTypography.bodyMedium.copy(
             fontFamily = Vazirmatn,
-            fontSize = 14.sp * fontScale,
+            fontSize = 13.sp * fontScale,
             lineHeight = defaultTypography.bodyMedium.lineHeight * fontScale
         ),
 

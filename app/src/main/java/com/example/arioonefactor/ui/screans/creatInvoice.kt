@@ -167,6 +167,8 @@ fun InvoiceScreen(
     val selectProducts = invoiceViewModel.selectedProducts
     val ids = invoiceViewModel.selectedIds
     val quantities = invoiceViewModel.quantities
+    val salePrices = remember { androidx.compose.runtime.mutableStateMapOf<Int, Long>() }
+    val returnPrices = remember { androidx.compose.runtime.mutableStateMapOf<Int, Long>() }
 
     // مرجوعی
     val returnedProducts = invoiceViewModel.selectedReturnedProducts
@@ -262,14 +264,15 @@ fun InvoiceScreen(
                     SelectProduct(
                         products = products,
                         selectedIds = ids,
-                        isReturnMode = false
+                        isReturnMode = false,
+                        priceOverrides = salePrices
                     ) { nextStep, chosenIds ->
                         step = nextStep
                         chosenIds.forEach { productId ->
                             productViewModel.getProduct(productId) { product ->
-                                if (selectProducts.none { it.id == product.id }) {
-                                    selectProducts.add(product)
-                                }
+                                val effective = product.copy(price = salePrices[product.id] ?: product.price)
+                                val index = selectProducts.indexOfFirst { it.id == product.id }
+                                if (index < 0) selectProducts.add(effective) else selectProducts[index] = effective
                                 quantities.putIfAbsent(product.id, "0")
                             }
                         }
@@ -285,14 +288,15 @@ fun InvoiceScreen(
                     SelectProduct(
                         products = products,
                         selectedIds = returnedIds,
-                        isReturnMode = true
+                        isReturnMode = true,
+                        priceOverrides = returnPrices
                     ) { nextStep, chosenIds ->
                         step = nextStep
                         chosenIds.forEach { productId ->
                             productViewModel.getProduct(productId) { product ->
-                                if (returnedProducts.none { it.id == product.id }) {
-                                    returnedProducts.add(product)
-                                }
+                                val effective = product.copy(price = returnPrices[product.id] ?: product.price)
+                                val index = returnedProducts.indexOfFirst { it.id == product.id }
+                                if (index < 0) returnedProducts.add(effective) else returnedProducts[index] = effective
                                 returnedQuantities.putIfAbsent(product.id, "0")
                             }
                         }
@@ -309,8 +313,8 @@ fun InvoiceScreen(
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .imePadding()
-                            .padding(horizontal = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         SowdaSurface(
                             color = MaterialTheme.colorScheme.errorContainer,
@@ -468,7 +472,7 @@ fun SelectBuyer(buyers: List<Buyer>, content: (String, Int) -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(items = filteredBuyers, key = { it.id }) { buyer ->
@@ -488,9 +492,11 @@ fun SelectProduct(
     products: List<Product>,
     selectedIds: SnapshotStateList<Int>,
     isReturnMode: Boolean = false,
+    priceOverrides: MutableMap<Int, Long> = androidx.compose.runtime.mutableStateMapOf(),
     content: (String, List<Int>) -> Unit
 ) {
     var search by remember { mutableStateOf("") }
+    var editingId by remember { mutableStateOf<Int?>(null) }
 
     val filteredProducts = remember(products, search) {
         if (search.isBlank()) products
@@ -499,7 +505,7 @@ fun SelectProduct(
 
     val accent = if (isReturnMode) ReturnAccent else MaterialTheme.colorScheme.primary
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().imePadding()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -574,14 +580,14 @@ fun SelectProduct(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(bottom = 112.dp)
             ) {
                 items(items = filteredProducts, key = { it.id }) { product ->
                     val isSelected = selectedIds.contains(product.id)
                     ProductCard(
                         name = product.name,
-                        price = product.price,
+                        price = priceOverrides[product.id] ?: product.price,
                         img = product.img,
                         id = product.id,
                         isSelect = isSelected,
@@ -590,6 +596,16 @@ fun SelectProduct(
                         if (selectedIds.contains(id)) selectedIds.remove(id)
                         else selectedIds.add(id)
                     }
+                    InvoicePriceEditor(
+                        originalPrice = product.price ?: 0L,
+                        overridePrice = priceOverrides[product.id],
+                        isReturn = isReturnMode,
+                        expanded = editingId == product.id,
+                        onExpand = { editingId = product.id },
+                        onCancel = { editingId = null },
+                        onApply = { price -> priceOverrides[product.id] = price; editingId = null },
+                        onReset = { priceOverrides.remove(product.id); editingId = null }
+                    )
                 }
             }
         }
@@ -912,7 +928,7 @@ internal fun ProductItem(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (!img.isNullOrBlank()) AsyncImage(model = File(img), contentDescription = null,
                     modifier = Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                     Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     Text(if (isReturnMode) "مرجوعی • $type" else type, style = MaterialTheme.typography.bodySmall, color = accent)
                 }
@@ -920,7 +936,7 @@ internal fun ProductItem(
                     Icon(Icons.Default.Delete, "حذف $title", tint = MaterialTheme.colorScheme.error)
                 }
             }
-            Text("قیمت فروش به مشتری: ${(unitPrice ?: 0L).toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
+            Text("${if (isReturnMode) "قیمت واحد مرجوعی" else "قیمت فروش به مشتری"}: ${(unitPrice ?: 0L).toString().toPriceFormat()} تومان", style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SowdaOutlinedButton(onClick = { onQuantityChange(formatQty((quantity - 1).coerceAtLeast(0f))) }, contentPadding = PaddingValues(8.dp)) { Text("−") }
                 SowdaOutlinedTextField(quantityText, { raw ->
@@ -1602,7 +1618,7 @@ fun ProductCard(
         colors = CardDefaults.cardColors(containerColor = background),
         border = if (isSelect) BorderStroke(2.dp, accentColor) else null
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (!img.isNullOrBlank()) AsyncImage(
                     model = File(img), contentDescription = null,
@@ -1615,6 +1631,38 @@ fun ProductCard(
             Text("قیمت واحد: ${(price ?: 0L).toString().toPriceFormat()} تومان",
                 modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = accentColor)
             if (isSelect) Text("انتخاب شده", style = MaterialTheme.typography.labelSmall, color = accentColor)
+        }
+    }
+}
+
+/** Changes only the invoice line's price snapshot; never writes to ProductRepo. */
+@Composable
+internal fun InvoicePriceEditor(originalPrice: Long, overridePrice: Long?, isReturn: Boolean,
+    expanded: Boolean, onExpand: () -> Unit, onCancel: () -> Unit,
+    onApply: (Long) -> Unit, onReset: () -> Unit) {
+    var raw by remember(expanded, overridePrice, originalPrice) { mutableStateOf((overridePrice ?: originalPrice).toString()) }
+    val value = com.example.arioonefactor.accounting.AccountingRules.latinDigits(raw).toLongOrNull()
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (overridePrice != null) Text("قیمت مخصوص این فاکتور", style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary)
+        if (!expanded) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SowdaTextButton(onExpand) { Text("تغییر قیمت") }
+                if (overridePrice != null) SowdaTextButton(onReset) { Text("بازگشت به قیمت اصلی") }
+            }
+        } else StitchWell(Modifier.fillMaxWidth()) {
+            SowdaOutlinedTextField(raw, { next ->
+                val normalized = com.example.arioonefactor.accounting.AccountingRules.latinDigits(next)
+                if (normalized.length <= 15 && normalized.all { it in '0'..'9' }) raw = normalized
+            }, Modifier.fillMaxWidth(), label = { Text(if (isReturn) "قیمت واحد مرجوعی در این فاکتور" else "قیمت واحد در این فاکتور") },
+                suffix = { Text("تومان") }, singleLine = true, isError = value == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            Text("این تغییر فقط برای همین فاکتور است و قیمت اصلی محصول تغییر نمی‌کند.", style = MaterialTheme.typography.bodySmall)
+            if (value == null) Text("قیمت معتبر وارد کنید", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SowdaButton({ value?.let(onApply) }, enabled = value != null) { Text("اعمال") }
+                SowdaTextButton(onCancel) { Text("انصراف") }
+            }
         }
     }
 }

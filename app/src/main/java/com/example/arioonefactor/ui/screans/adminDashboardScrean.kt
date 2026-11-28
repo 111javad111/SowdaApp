@@ -2,6 +2,10 @@ package com.example.arioonefactor.ui.screans
 
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.*
+import com.example.arioonefactor.ui.components.*
+import com.example.arioonefactor.utils.toPriceFormat
+import com.example.arioonefactor.viewModel.ReceiptViewModel
 import androidx.compose.foundation.layout.widthIn
 import com.example.arioonefactor.ui.components.sowdaRelief
 
@@ -121,384 +125,116 @@ fun AdminDashboard(
     receiptItemVM: ReceiptItemViewModel = hiltViewModel(),
     buyerVM: BuyerViewModel = hiltViewModel(),
 ) {
-    var isScreenReady by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        delay(100)
-        isScreenReady = true
-    }
-
-    val receiptItems by receiptItemVM.allReceiptItems.collectAsState()
-
+    val seller by viewModel.seller.collectAsState()
+    val items by receiptItemVM.allReceiptItems.collectAsState()
     val buyers by buyerVM.buyers.collectAsState(initial = emptyList())
-
-    var search by remember { mutableStateOf("") }
-
-
-    val displayedBuyers = remember(buyers, search) {
-        buyers.filter { it.buyerName.contains(search, ignoreCase = true) }
-    }
-
-    val isProfileCompleted by viewModel.isProfileCompleted.collectAsState(initial = false)
+    val receiptsVM: ReceiptViewModel = hiltViewModel()
+    val receipts by receiptsVM.receipts.collectAsState()
     val context = LocalContext.current
-
-    val activity = context as? MainActivity // دسترسی به اکتیویتی اصلی
-    val isLoading = activity?.isBillingLoading ?: false // خواندن وضعیت لودینگ از MainActivity
-
-    var showDialog by remember { mutableStateOf(false) }
-
-    val receiptPackages = listOf(
-        PurchasePackage("بسته ۵۰ عددی", "Receipt50", "مناسب برای شروع"),
-        PurchasePackage("بسته ۱۵۰ عددی", "Receipt150", "اقتصادی و پرطرفدار"),
-        PurchasePackage("بسته ۵۰۰ عددی", "Receipt500", "مناسب فروش های‌ بالا"),
-        PurchasePackage("بسته ۱۰۰۰ عددی", "Receipt1000", "حرفه‌ای و نامحدود")
-    )
-
-    val cards = listOf(
-        HomeCart(Icons.Default.Add, "مشتری", rout = Screens.AddCustomer.rout),
-        HomeCart(Icons.Default.Add, "محصول", rout = Screens.AddProduct.rout),
-        HomeCart(Icons.Default.Add, "فاکتور", rout = Screens.CreateInvoice.rout),
-        HomeCart(Icons.Default.Group, "مشتریان", rout = Screens.CustomerList.rout),
-        HomeCart(Icons.Default.Inventory, "محصولات", rout = Screens.ProductList.rout),
-        HomeCart(Icons.AutoMirrored.Default.ReceiptLong, "فاکتورها", rout = Screens.Receipts.rout),
-        HomeCart(Icons.Default.BarChart, "آمار فروش", rout = Screens.SellChart.rout),
-        HomeCart(Icons.Default.Settings, "تنظیمات", rout = Screens.Setting.rout),
-        HomeCart(Icons.Default.Assessment, "ریزحساب", rout = Screens.AccountDetails.rout),
-        HomeCart(Icons.Default.AccountBalanceWallet, "درآمد و هزینه", rout = Screens.CashBook.rout)
-    )
-
-    val prefManager = remember { PreferenceManager(context) }
-
-    val credits by prefManager.creditsFlow.collectAsState(initial = prefManager.getInvoiceCredits())
-
-    // ۱. ساخت نمونه از کلاس دیتواستور و کوروتین اسکوپ برای ذخیره‌سازی
-    val guideDataStore = remember { GuideDataStore(context) }
-    val coroutineScope = rememberCoroutineScope()
-
-    // ۲. خوندن متغیر به صورت زنده از DataStore
-    // مقدار اولیه رو true میذاریم تا زمانی که از حافظه لود بشه
-    val showAppGuide by guideDataStore.getGuideState(GuideDataStore.GUIDE_DASHBOARD)
-        .collectAsState(initial = true)
-
-    var bottomSheet by remember { mutableStateOf(false) }
-
-    var showGuide by remember { mutableStateOf(false) }
-
-    // 🌟 تمام صفحه رو داخل IntroShowcase می‌پیچیم
-    IntroShowcase(
-        showIntroShowCase = showAppGuide,
-        onShowCaseCompleted = {
-            // وقتی تور راهنما تموم شد
-            coroutineScope.launch {
-                guideDataStore.setGuideShown(GuideDataStore.GUIDE_DASHBOARD)
+    val prefs = remember { PreferenceManager(context) }
+    val credits by prefs.creditsFlow.collectAsState(initial = prefs.getInvoiceCredits())
+    var showPurchase by remember { mutableStateOf(false) }
+    var ledger by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf("") }
+    val today = shamsiToday()
+    val todayItems = remember(items, today) { items.filter { normalizeShamsi(it.date).take(10) == today } }
+    val sales = remember(todayItems) { todayItems.sumOf { if (it.returned) -it.totalPrice else it.totalPrice } }
+    val profit = remember(todayItems) { todayItems.sumOf { it.profit } }
+    val packages = listOf(50, 150, 500, 1000).map { PurchasePackage("بسته $it عددی", "Receipt$it", "$it فاکتور جدید") }
+    fun open(route: String) {
+        if (seller == null && route != Screens.Setting.rout && route != Screens.Guide.rout) {
+            Toast.makeText(context, "ابتدا اطلاعات کسب‌وکار را تکمیل کنید", Toast.LENGTH_SHORT).show()
+            navController.navigate(Screens.Setting.rout)
+        } else navController.navigate(route)
+    }
+    Scaffold(bottomBar = { Box(Modifier.padding(horizontal = 16.dp)) { ModernBottomAppBar(navController, seller != null) } }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StitchIcon(Icons.Default.Inventory)
+                Column(Modifier.weight(1f)) {
+                    Text(seller?.businessName ?: "به سودا خوش آمدید", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(seller?.sellerName ?: "کسب‌وکار خود را معرفی کنید", style = MaterialTheme.typography.bodySmall)
+                }
+                SowdaIconButton({ open(Screens.Guide.rout) }) { Icon(Icons.AutoMirrored.Filled.HelpOutline, "راهنمای سودا") }
+            } }
+            item { SowdaCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("اعتبار صدور: $credits فاکتور", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("بدون انقضای زمانی • پایگاه داده محلی", style = MaterialTheme.typography.bodySmall)
+                    }
+                    SowdaOutlinedButton({ showPurchase = true }) { Text("شارژ") }
+                }
+            } }
+            item { SowdaButton({ open(Screens.CreateInvoice.rout) }, Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Add, null); Spacer(Modifier.width(10.dp))
+                Column { Text("صدور فاکتور جدید", fontWeight = FontWeight.Bold); Text("ثبت فروش، نسیه و مرجوعی", style = MaterialTheme.typography.bodySmall) }
+            } }
+            item { SowdaOutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(),
+                placeholder = { Text("جستجوی سریع مشتری یا شماره تماس…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true) }
+            if (search.isNotBlank()) {
+                items(buyers.filter { it.buyerName.contains(search, true) || it.buyerPhone.contains(search) }.take(8), key = { "buyer-${it.id}" }) { b ->
+                    CustomerCard(navController, b.buyerName, b.type, b.buyerAddress, b.buyerDebt, b.id, phone = b.buyerPhone)
+                }
+            }
+            item { StitchSection("عملکرد امروز", today) {
+                StitchMetric("فروش خالص کالا پس از مرجوعی", "${sales.toString().toPriceFormat()} تومان", Modifier.fillMaxWidth())
+                StitchMetric("سود اقلام", "${profit.toString().toPriceFormat()} تومان", Modifier.fillMaxWidth())
+            } }
+            item { DaySalesProfitChart(items) }
+            item { StitchSectionTitle("دسترسی سریع", "دفتر کار روزانه شما") }
+            item {
+                val shortcuts = listOf(
+                    Triple(Icons.Default.Group, "مشتریان", Screens.CustomerList.rout),
+                    Triple(Icons.Default.Inventory, "کالا و خدمات", Screens.ProductList.rout),
+                    Triple(Icons.AutoMirrored.Filled.ReceiptLong, "سوابق فاکتورها", Screens.Receipts.rout),
+                    Triple(Icons.Default.BarChart, "تحلیل فروش و سود", Screens.SellChart.rout),
+                    Triple(Icons.Default.AccountBalanceWallet, "دخل و خرج", Screens.CashBook.rout),
+                    Triple(Icons.Default.Assessment, "صورت‌حساب مشتری", Screens.AccountDetails.rout)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    shortcuts.chunked(2).forEach { pair ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            pair.forEach { (icon, title, route) ->
+                                SowdaCard(Modifier.weight(1f), onClick = { if (route == Screens.AccountDetails.rout) ledger = true else open(route) }) {
+                                    Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        StitchIcon(icon); Text(title, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (receipts.isNotEmpty()) item {
+                val last = receipts.maxBy { it.createdAt }
+                StitchSection("آخرین فاکتور ثبت‌شده") {
+                    Text(last.buyerName, fontWeight = FontWeight.Bold)
+                    Text(last.date, style = MaterialTheme.typography.bodySmall)
+                    SowdaTextButton({ navController.navigate("${Screens.ReceiptPreview.rout}/${last.id}") }) { Text("مشاهده فاکتور") }
+                }
+            }
+            item { StitchWell(Modifier.fillMaxWidth()) {
+                Text("داده‌های شما، روی دستگاه شما", fontWeight = FontWeight.Bold)
+                Text("برای نگهداری امن اطلاعات، نسخهٔ پشتیبان تهیه کنید.", style = MaterialTheme.typography.bodySmall)
+                SowdaTextButton({ open(Screens.Setting.rout) }) { Text("پشتیبان‌گیری و تنظیمات") }
+            } }
+        }
+        if (showPurchase) PurchaseDialog(packages) { showPurchase = false }
+        if (ledger) ModalBottomSheet(onDismissRequest = { ledger = false }, containerColor = MaterialTheme.colorScheme.background) {
+            LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                item { StitchSectionTitle("انتخاب مشتری", "مشاهده گزارش معین و مانده حساب") }
+                items(buyers, key = { it.id }) { b ->
+                    CustomerCard(navController, b.buyerName, b.type, b.buyerAddress, b.buyerDebt, b.id,
+                        route = Screens.AccountDetails.rout, phone = b.buyerPhone)
+                }
             }
         }
-    ) {
-        if (showGuide) {
-            AppGuide.topicOf(AppGuide.DASHBOARD)?.let {
-                GuideDialog(topic = it, onDismiss = { showGuide = false })
-            }
-        }
-        Scaffold { padding ->
-
-            if (bottomSheet) {
-                ModalBottomSheet(
-                    onDismissRequest = { bottomSheet = false },
-                    dragHandle = {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = 15.dp),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                "انتخاب مشتری",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxHeight(),
-                    containerColor = MaterialTheme.colorScheme.background
-                ) {
-                    Column(
-                        Modifier.fillMaxSize(),
-                    ) {
-                        SowdaOutlinedTextField(
-                            value = search,
-                            onValueChange = { search = it },
-                            placeholder = {
-                                Text(
-                                    "جستجوی مشتری...",
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.Search,
-                                    "Search",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            },
-                            trailingIcon = {
-                                if (search.isNotEmpty()) { // فقط وقتی متنی هست دکمه ضربدر رو نشون بده
-                                    SowdaIconButton(onClick = { search = "" }) {
-                                        Icon(
-                                            Icons.Default.Clear,
-                                            "Clear",
-                                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                            ),
-                            singleLine = true
-                        )
-
-                        Spacer(Modifier.height(15.dp))
-                        if (!isScreenReady) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                            }
-                        } else if (displayedBuyers.isEmpty()) {
-                            EmptyCustomersState(
-                                isFiltered = search.isNotBlank()
-                            )
-                        } else {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 8.dp),
-                                // 🔥 پدینگ پایین برای اینکه آیتم‌های آخر زیر باتم‌بار و دکمه افزودن نروند!
-                                contentPadding = PaddingValues(bottom = 112.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(items = displayedBuyers, key = { it.id }) { buyer ->
-                                    CustomerCard(
-                                        navController = navController,
-                                        route = Screens.AccountDetails.rout,
-                                        name = buyer.buyerName,
-                                        type = buyer.type,
-                                        address = buyer.buyerAddress,
-                                        debit = buyer.buyerDebt,
-                                        id = buyer.id
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
-                // ================= 1. محتوای اسکرول دار داشبورد =================
-                if (!isScreenReady) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopCenter
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.padding(top = 50.dp))
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        if (showDialog) {
-                            PurchaseDialog(receiptPackages, onDismiss = { showDialog = false })
-                        }
-
-                        Spacer(Modifier.height(2.dp))
-
-                        ProfileHeaderCard(
-                            viewModel = viewModel,
-                            credits = credits,
-                            modifier = Modifier.introShowCaseTarget(
-                                index = 0,
-                                style = ShowcaseStyle.Default.copy(
-                                    backgroundColor = Color.Black.copy(alpha = 0.85f),
-                                    targetCircleColor = Color.White
-                                ),
-                                content = {
-                                    Column {
-                                        Text(
-                                            "موجودی شما اینجاست!",
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            "با کلیک روی آیکون کیف پول می‌تونی حسابت رو شارژ کنی.",
-                                            color = Color.LightGray
-                                        )
-                                    }
-                                }
-                            )
-                        ) {
-                            showDialog = !showDialog
-                        }
-
-                        DaySalesProfitChart(receiptItems)
-
-                        SectionLabelDash(
-                            modifier = Modifier.clickable { showGuide = true }.introShowCaseTarget(
-                                index = 1,
-                                style = ShowcaseStyle.Default.copy(
-                                    backgroundColor = Color.Black.copy(alpha = 0.85f),
-                                    targetCircleColor = Color.White
-                                ),
-                                content = {
-                                    Column {
-                                        Text(
-                                            "راهنما!",
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            "با کلیک روی این آیکون در هر صفحه از اپ میتونی راهنمایی از اون صفحه داشته باشی.",
-                                            color = Color.LightGray
-                                        )
-                                    }
-                                }
-                            )
-                        )
-
-                        BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val columns = if (maxWidth < 380.dp || LocalDensity.current.fontScale > 1.1f) 2 else 3
-                        FlowRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 112.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            maxItemsInEachRow = columns
-                        ) {
-                            cards.forEachIndexed { index, card ->
-                                val guide = dashboardMenoGuide.getOrNull(index)
-
-                                Box(
-                                    modifier = Modifier.fillMaxWidth(if (columns == 2) .48f else .31f)
-                                ) {
-                                    ShopInfo(
-                                        Modifier.introShowCaseTarget(
-                                            index = (guide?.id?.plus(1)) ?: 2,
-                                            style = ShowcaseStyle.Default.copy(
-                                                backgroundColor = Color.Black.copy(alpha = 0.85f),
-                                                targetCircleColor = Color.White
-                                            ),
-                                            content = {
-                                                Column {
-                                                    Text(
-                                                        guide?.title ?: "",
-                                                        color = Color.White,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                    Spacer(modifier = Modifier.height(8.dp))
-                                                    Text(
-                                                        guide?.description ?: "",
-                                                        color = Color.LightGray
-                                                    )
-                                                }
-                                            }
-                                        ),
-                                        isProfileCompleted,
-                                        context,
-                                        card.icon,
-                                        card.description,
-                                        card.rout,
-                                        navController
-                                    ) {
-                                        bottomSheet = true
-                                    }
-                                }
-                            }
-                        }
-                        }
-                    }
-                }
-
-                // ================= 2. نوار پایین (ثابت) =================
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(horizontal = 15.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.introShowCaseTarget(
-                            index = 12,
-                            content = {
-                                Text(
-                                    text = "از اینجا می‌تونی بین صفحات مهم جابه‌جا بشی.",
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        )
-                    ) {
-                        ModernBottomAppBar(
-                            navController = navController,
-                            isProfileCompleted = isProfileCompleted
-                        )
-                    }
-                }
-
-                if (isLoading) {
-                    // این باکس کل صفحه را می‌پوشاند و جلوی کلیک کاربر را می‌گیرد
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f)) // پس‌زمینه نیمه‌شفاف
-                            .clickable(
-                                enabled = true,
-                                onClick = {}
-                            ), // برای جلوگیری از کلیک روی آیتم‌های زیرین
-                        contentAlignment = Alignment.Center
-                    ) {
-                        SowdaCard(
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ),
-                            elevation = CardDefaults.cardElevation(8.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                GoogleWavyLoading()
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    text = "در حال تایید خرید...",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+        if ((context as? MainActivity)?.isBillingLoading == true) {
+            Dialog(onDismissRequest = {}) { StitchSection("در حال اتصال به فروشگاه…") { CircularProgressIndicator() } }
         }
     }
 }

@@ -42,9 +42,16 @@ fun AriooneFactorTheme(
         AppThemeType.DARK -> ThemePalette.darkTheme()
     }
 
+    // The approved Stitch substrate is shared by canvas and raised controls.
+    val substrate = when (themeType) {
+        AppThemeType.BLUE -> androidx.compose.ui.graphics.Color(0xFFE6ECF5)
+        AppThemeType.GRAY -> androidx.compose.ui.graphics.Color(0xFFE7EBEE)
+        AppThemeType.DARK -> appTheme.background
+    }
+    val slab = if (themeType == AppThemeType.DARK) appTheme.surface else substrate
     val colorScheme = (if (themeType == AppThemeType.DARK) darkColorScheme() else lightColorScheme()).copy(
         primary = appTheme.primary,
-        onPrimary = if (themeType == AppThemeType.DARK) appTheme.background else appTheme.surface,
+        onPrimary = if (themeType == AppThemeType.DARK) appTheme.background else androidx.compose.ui.graphics.Color.White,
         secondary = appTheme.secondary,
         onSecondary = if (themeType == AppThemeType.DARK) appTheme.background else appTheme.textPrimary,
         secondaryContainer = appTheme.secondary.copy(alpha = .08f),
@@ -53,24 +60,24 @@ fun AriooneFactorTheme(
         onTertiary = if (themeType == AppThemeType.DARK) appTheme.background else appTheme.surface,
         tertiaryContainer = appTheme.primary.copy(alpha = .08f),
         onTertiaryContainer = appTheme.textPrimary,
-        background = appTheme.background,
+        background = substrate,
         onBackground = appTheme.textPrimary,
-        surface = appTheme.surface,
+        surface = slab,
         onSurface = appTheme.textPrimary,
         error = appTheme.error,
         onError = appTheme.onError,
         primaryContainer = appTheme.primary.copy(alpha = .08f),
         onPrimaryContainer = appTheme.textPrimary,
-        surfaceVariant = appTheme.surface,
+        surfaceVariant = slab,
         onSurfaceVariant = appTheme.textPrimary.copy(alpha = .65f),
         outline = appTheme.textPrimary.copy(alpha = .18f),
         outlineVariant = appTheme.textPrimary.copy(alpha = .08f),
         surfaceTint = appTheme.primary,
-        surfaceContainer = appTheme.surface,
-        surfaceContainerHigh = appTheme.surface,
-        surfaceContainerHighest = appTheme.surface,
-        surfaceContainerLow = appTheme.background,
-        surfaceContainerLowest = appTheme.background
+        surfaceContainer = slab,
+        surfaceContainerHigh = slab,
+        surfaceContainerHighest = slab,
+        surfaceContainerLow = substrate,
+        surfaceContainerLowest = substrate
     )
 
     val view = LocalView.current
@@ -98,8 +105,8 @@ fun AriooneFactorTheme(
         typography = typography,
         shapes = Shapes(
             extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
-            extraLarge = RoundedCornerShape(28.dp)
+            medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(16.dp),
+            extraLarge = RoundedCornerShape(24.dp)
         )
     ) {
         CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface, content = content)

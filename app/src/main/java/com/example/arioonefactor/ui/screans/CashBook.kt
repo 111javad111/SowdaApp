@@ -117,7 +117,7 @@ fun CashBook(navController: NavHostController, vm: CashBookViewModel = hiltViewM
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "notice") {
                 Text("درآمد و هزینه‌های مستقل از فاکتورها؛ پرداخت مشتری را دوباره اینجا ثبت نکنید. همهٔ مبالغ به تومان است.", style = MaterialTheme.typography.bodySmall)

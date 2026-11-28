@@ -1,5 +1,7 @@
 package com.example.arioonefactor.ui.screans
 
+import com.example.arioonefactor.ui.components.SowdaSwitch
+
 import androidx.compose.foundation.layout.heightIn
 
 import com.example.arioonefactor.ui.components.SowdaButton
@@ -390,8 +392,8 @@ fun Setting(
                 Column(
                     modifier = Modifier
                         .verticalScroll(scrollState)
-                        .padding(horizontal = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Spacer(Modifier.height(2.dp))
 
@@ -961,7 +963,7 @@ private fun SwitchRow(
                 )
             }
         }
-        Switch(
+        SowdaSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(

@@ -49,7 +49,7 @@ fun ProductSalesCalculator(items: List<ReceiptItem>) {
             Spacer(Modifier.width(8.dp))
             Text("محاسبهٔ فروش هر محصول", style = MaterialTheme.typography.titleSmall)
         }
-        if (expanded) Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (expanded) Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("امروز", "۷ روز", "ماه", "سال", "همه").forEach { label ->
                     SowdaTextButton(onClick = {

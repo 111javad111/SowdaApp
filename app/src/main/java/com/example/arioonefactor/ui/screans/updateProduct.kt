@@ -296,13 +296,13 @@ fun UpdateProduct(
                 .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             // ─── نوار راهنما ───
             SowdaSurface(
-                color = MaterialTheme.colorScheme.errorContainer,
+                color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -334,7 +334,7 @@ fun UpdateProduct(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(220.dp)
+                        .height(160.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f))
                         .border(
@@ -376,7 +376,7 @@ fun UpdateProduct(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(
                                     modifier = Modifier
-                                        .size(72.dp)
+                                        .size(48.dp)
                                         .clip(CircleShape)
                                         .background(
                                             MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)

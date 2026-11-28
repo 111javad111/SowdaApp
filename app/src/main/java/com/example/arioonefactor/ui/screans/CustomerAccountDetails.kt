@@ -280,7 +280,7 @@ fun AccountDetails(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -397,7 +397,7 @@ fun AccountDetails(
                 Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 16.dp)
                     .background(color.background)
                     .padding(top = 10.dp)
                     .verticalScroll(rememberScrollState())
@@ -555,7 +555,7 @@ fun BuyerCard(
     color: ColorScheme
 ) {
     SoftCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("حساب معین مشتری", style = MaterialTheme.typography.bodySmall, color = color.primary)
             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (phone.isNotBlank()) Text(phone, style = MaterialTheme.typography.bodySmall)
@@ -862,7 +862,7 @@ fun MicroAccount(
     transactions: List<TransactionItem>
 ) {
     val finalBalance = transactions.lastOrNull()?.balance ?: 0L
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("گردش حساب • ${transactions.size} ردیف", style = typo.titleSmall, fontWeight = FontWeight.Bold)
         Text("مبالغ به تومان • ماندهٔ مثبت بدهکاری و ماندهٔ منفی بستانکاری است.", style = typo.bodySmall, color = color.onSurface.copy(alpha = .65f))
         if (transactions.isEmpty()) SoftCard(Modifier.fillMaxWidth()) {
@@ -880,7 +880,7 @@ fun MicroAccount(
             }
         }
         SoftCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 ValueLine("گردش بدهکار این بازه", "${transactions.sumOf { it.debit }.toString().toPriceFormat()} تومان")
                 ValueLine("گردش بستانکار این بازه", "${transactions.sumOf { it.credit }.toString().toPriceFormat()} تومان")
                 ValueLine("ماندهٔ پایان بازه", "${finalBalance.toString().toPriceFormat()} تومان", accent = true)

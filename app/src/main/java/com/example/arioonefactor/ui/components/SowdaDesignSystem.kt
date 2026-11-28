@@ -13,6 +13,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.innerShadow
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -23,41 +27,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
-/** Shared by EVERY screen, including the utility dialogs. No bitmaps, blur passes or new hues.
- * Light comes from the upper left; pressed/inset controls reverse the edge lighting.
- * Material components retain their ripple, focus, disabled states and accessibility semantics.
+/** Sculpted Ledger tokens from the user-provided Stitch export.
+ * Real cached blur shadows, not a stroke masquerading as relief. Insets render on
+ * the inside of the shape; raised surfaces cast paired highlights and shadows.
  */
-fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(20.dp), inset: Boolean = false): Modifier = composed {
-    val c = MaterialTheme.colorScheme
-    val dark = c.surface.luminance() < .5f
-    val light = if (dark) lerp(c.surface, c.onSurface, .12f) else c.surface
-    // On dark themes onSurface is LIGHT ink, never a valid drop-shadow color.
-    // Derive a darker shade of the existing background instead of adding a hue.
-    val shadow = if (dark) Color(c.background.red * .35f, c.background.green * .35f, c.background.blue * .35f) else c.onSurface
-    val shade = shadow.copy(alpha = if (dark) .45f else .10f)
-    drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val edge = Brush.linearGradient(
-            if (inset) listOf(shade, light) else listOf(light, shade),
-            Offset.Zero, Offset(size.width, size.height)
-        )
-        val stroke = Stroke(1.dp.toPx())
-        val step = 1.dp.toPx()
-        onDrawWithContent {
-            if (!inset) {
-                // Three translucent offsets give soft relief without an offscreen blur layer.
-                for (i in 3 downTo 1) {
-                    withTransform({ translate(step * i, step * i) }) {
-                        drawOutline(outline, shadow.copy(alpha = if (dark) .14f else .025f))
-                    }
-                    withTransform({ translate(-step * i, -step * i) }) {
-                        drawOutline(outline, light.copy(alpha = .16f))
-                    }
-                }
-            }
-            drawContent()
-            drawOutline(outline, brush = edge, style = stroke)
-        }
+fun Modifier.sowdaRelief(shape: Shape = RoundedCornerShape(16.dp), inset: Boolean = false): Modifier = composed {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
+    val highlight = if (dark) Color(0xFF435065).copy(alpha = .26f) else Color.White.copy(alpha = .9f)
+    val shade = if (dark) Color.Black.copy(alpha = .65f) else Color(0xFFB8C4D9).copy(alpha = .7f)
+    if (inset) {
+        this.innerShadow(shape, Shadow(radius = 7.dp, color = shade, offset = DpOffset(3.dp, 3.dp)))
+            .innerShadow(shape, Shadow(radius = 7.dp, color = highlight, offset = DpOffset((-3).dp, (-3).dp)))
+    } else {
+        this.dropShadow(shape, Shadow(radius = 10.dp, color = shade, offset = DpOffset(5.dp, 5.dp)))
+            .dropShadow(shape, Shadow(radius = 10.dp, color = highlight, offset = DpOffset((-5).dp, (-5).dp)))
     }
 }
 
@@ -75,11 +58,11 @@ fun SowdaCard(
     val pressed by source.collectIsPressedAsState()
     val m = modifier.sowdaRelief(shape, inset = pressed)
     if (onClick == null) {
-        Card(m, shape, colors, CardDefaults.cardElevation(0.dp), border, content)
+        Card(m, shape, colors, CardDefaults.cardElevation(0.dp), null, content)
     } else {
         Card(onClick = onClick, modifier = m, shape = shape, colors = colors,
             elevation = CardDefaults.cardElevation(0.dp, pressedElevation = 0.dp),
-            border = border, interactionSource = source, content = content)
+            border = null, interactionSource = source, content = content)
     }
 }
 
@@ -97,11 +80,11 @@ fun SowdaSurface(
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val m = if (shape == RectangleShape || color.alpha == 0f) modifier else modifier.sowdaRelief(shape, pressed)
-    if (onClick == null) Surface(m, shape, color, contentColor, 0.dp, 0.dp, border, content)
-    else Surface(onClick = onClick, modifier = m, shape = shape, color = color,
+    val m = if (shape == RectangleShape) modifier else modifier.sowdaRelief(shape, pressed)
+    if (onClick == null) Surface(m, shape, if (color.alpha == 0f) MaterialTheme.colorScheme.surface else color, contentColor, 0.dp, 0.dp, null, content)
+    else Surface(onClick = onClick, modifier = m, shape = shape, color = if (color.alpha == 0f) MaterialTheme.colorScheme.surface else color,
         contentColor = contentColor, tonalElevation = 0.dp, shadowElevation = 0.dp,
-        border = border, interactionSource = source, content = content)
+        border = null, interactionSource = source, content = content)
 }
 
 @Composable
@@ -134,7 +117,7 @@ fun SowdaOutlinedButton(
     val pressed by source.collectIsPressedAsState()
     OutlinedButton(onClick, modifier.heightIn(min = 48.dp).sowdaRelief(shape, pressed || !enabled), enabled,
         shape = shape, colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .28f)),
+        border = null,
         contentPadding = contentPadding, interactionSource = source, content = content)
 }
 
@@ -178,12 +161,17 @@ fun SowdaOutlinedTextField(
     shape: Shape = MaterialTheme.shapes.medium,
     colors: TextFieldColors = sowdaFieldColors()
 ) {
-    OutlinedTextField(value, onValueChange, modifier.sowdaRelief(shape, inset = true),
-        enabled, readOnly, textStyle, label, placeholder, leadingIcon, trailingIcon,
-        suffix = suffix, supportingText = supportingText, isError = isError,
-        visualTransformation = visualTransformation, keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions, singleLine = singleLine, maxLines = maxLines,
-        minLines = minLines, shape = shape, colors = colors)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (label != null) ProvideTextStyle(MaterialTheme.typography.labelLarge) { label() }
+        OutlinedTextField(value, onValueChange, Modifier.fillMaxWidth().sowdaRelief(shape, inset = true),
+            enabled, readOnly, textStyle, label = null, placeholder = placeholder,
+            leadingIcon = leadingIcon, trailingIcon = trailingIcon,
+            suffix = suffix, supportingText = null, isError = isError,
+            visualTransformation = visualTransformation, keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions, singleLine = singleLine, maxLines = maxLines,
+            minLines = minLines, shape = shape, colors = sowdaFieldColors())
+        if (supportingText != null) ProvideTextStyle(MaterialTheme.typography.bodySmall) { supportingText() }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -274,5 +262,5 @@ fun SowdaFilterChip(
     colors: SelectableChipColors = sowdaChipColors()
 ) {
     FilterChip(selected, onClick, label, modifier.heightIn(min = 48.dp).sowdaRelief(MaterialTheme.shapes.small, selected),
-        enabled, shape = MaterialTheme.shapes.small, colors = colors)
+        enabled, shape = MaterialTheme.shapes.small, colors = colors, border = null)
 }

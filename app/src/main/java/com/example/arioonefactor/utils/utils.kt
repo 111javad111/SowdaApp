@@ -185,8 +185,8 @@ fun ModernBottomAppBar(
     SowdaSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 88.dp)
-            .padding(vertical = 8.dp),
+            .heightIn(min = 80.dp)
+            .padding(vertical = 12.dp),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(22.dp),
         shadowElevation = 3.dp
@@ -269,9 +269,9 @@ fun IslandNavItem(
         modifier = modifier
             .padding(3.dp)
             .heightIn(min = 64.dp)
-            .sowdaRelief(RoundedCornerShape(16.dp), inset = isSelected)
+            .then(if (isSelected) Modifier.sowdaRelief(RoundedCornerShape(14.dp), inset = true) else Modifier)
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) c.primary.copy(alpha = .10f) else c.surface)
+            .background(c.surface)
             .selectable(selected = isSelected, enabled = true, role = androidx.compose.ui.semantics.Role.Tab,
                 interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 8.dp),

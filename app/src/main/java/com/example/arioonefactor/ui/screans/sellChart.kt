@@ -456,7 +456,7 @@ fun ManagedShape(
                                     )
                                     else Modifier
                                 )
-                                .padding(horizontal = 8.dp),
+                                .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Row(
@@ -523,7 +523,7 @@ fun ManagedShape(
                                             colorScheme.surface.copy(alpha = 0.4f)
                                         )
                                     )
-                                    .padding(horizontal = 8.dp),
+                                    .padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(

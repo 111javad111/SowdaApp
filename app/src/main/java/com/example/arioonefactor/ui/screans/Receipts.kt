@@ -132,8 +132,8 @@ fun Receipts(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 ReceiptScreenContent(viewModel = viewModel, navController = navController)
             }
@@ -329,7 +329,7 @@ fun ReceiptScreenContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // حلقه روی گروه‌های تاریخی
             groupedReceipts.forEach { (date, receiptsForDate) ->
