@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: ${{ !contains(github.event.head_commit.message, '[redeliver-verified]') }}
     runs-on: ubuntu-latest
     env:
       SOWDA_RELEASE_KEYSTORE: ${{ github.workspace }}/.ci-signing/stitch-release.p12
@@ -271,24 +272,70 @@ jobs:
           name: release-mapping-and-schema
           path: release-build-info
       - name: Publish requested APK on this working branch only
+        run: bash tools/publish_verified_release.sh
+
+  redeliver-verified:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/28c86c8e-sowdaapp' && contains(github.event.head_commit.message, '[redeliver-verified]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    env:
+      SOURCE_RUN: '46125861293'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require all original tests green and byte-identical application sources
         run: |
-          cp release-delivery/app-release.apk app/release/app-release.apk
-          sha256sum app/release/app-release.apk > app/release/app-release.apk.sha256
-          cp release-delivery/release-verification.txt app/release/
-          cp release-delivery/release-manifest.txt app/release/
-          find release-build-info -name '5.json' -exec cp {} app/schemas/com.example.arioonefactor.data.local.db.DataBase/5.json \;
-          git add -f app/release/app-release.apk
-          git add app/release/*.txt app/release/*.sha256 app/schemas
-          cp delivery/app-debug.apk app/debug/app-debug.apk
-          sha256sum app/debug/app-debug.apk > app/debug/app-debug.apk.sha256
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f app/debug/app-debug.apk
-          git add app/debug/app-debug.apk.sha256
-          mkdir -p docs/design-1.5
-          for image in BLUE-adminDashboard DARK-adminDashboard GRAY-adminDashboard BLUE-productList BLUE-setting DARK-customerList BLUE-addProduct BLUE-createInvoice BLUE-businessPurchases BLUE-purchaseReminders; do
-            cp "visual-validation/design-review/$image.png" "docs/design-1.5/$image.png"
-          done
-          git add docs/design-1.5
-          git commit -m 'Deliver verified signed Sowda 1.5 Release and UI evidence [skip ci]'
-          git push origin HEAD:arena/28c86c8e-sowdaapp
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > original-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs" > original-jobs.json
+          python3 - <<'PYVERIFY'
+          import json
+          run = json.load(open('original-run.json'))
+          assert run['head_branch'] == 'arena/28c86c8e-sowdaapp'
+          assert run['head_sha'] == '12fd6e184e3b2f665d623d2faed527bd9b07681f'
+          jobs = {job['name']: job['conclusion'] for job in json.load(open('original-jobs.json'))['jobs']}
+          assert all(jobs.get(name) == 'success' for name in ('build', 'ui-tests', 'alarm-tests')), jobs
+          PYVERIFY
+          git diff --exit-code 12fd6e184e3b2f665d623d2faed527bd9b07681f -- app/src app/build.gradle.kts app/proguard-rules.pro gradle.properties gradle build.gradle.kts settings.gradle.kts
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-1.4.0-preview
+          path: delivery
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-device-test-results
+          path: visual-validation
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sowda-1.5.0-Release
+          path: release-delivery
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-mapping-and-schema
+          path: release-build-info
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: closed-app-alarm-test
+          path: alarm-validation
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - name: Publish the unchanged tested release on this working branch
+        run: bash tools/publish_verified_release.sh
+      - name: Surface delivery diagnostics
+        if: failure()
+        run: |
+          find release-delivery release-build-info visual-validation alarm-validation -maxdepth 4 -type f || true
+          git status --short
