@@ -96,6 +96,10 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
           "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-1.0.0-release.apk 2>&1 | tee export-release.log
+          # Same release payload plus x86_64 engine for the CI emulator; the phone APK stays compact.
+          sed -i 's/architectures\/x86_64=false/architectures\/x86_64=true/' airport-game/export_presets.cfg
+          "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-1.0.0-test-release.apk 2>&1 | tee -a export-release.log
+          python3 airport-game/tools/verify_payload.py airport-game/delivery/skyport-1.0.0-release.apk airport-game/delivery/skyport-1.0.0-test-release.apk | tee game-payload.txt
           if grep -Eq 'SCRIPT ERROR|Export failed' export-release.log; then exit 1; fi
           test -s airport-game/delivery/skyport-1.0.0-release.apk
       - name: Enforce genuine Release signing and offline permissions
@@ -115,6 +119,10 @@ jobs:
           path: airport-game/delivery/skyport-1.0.0-release.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        with:
+          name: Skyport-emulator-Release
+          path: airport-game/delivery/skyport-1.0.0-test-release.apk
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Skyport-build-evidence
@@ -125,6 +133,7 @@ jobs:
             ui-tests.log
             export-release.log
             capture.log
+            game-payload.txt
       - name: Surface actionable errors
         if: failure()
         run: |
@@ -147,7 +156,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Skyport-1.0.0-Release
+          name: Skyport-emulator-Release
           path: game-apk
       - name: Enable hardware virtualization
         run: |
@@ -161,13 +170,18 @@ jobs:
           target: google_apis
           profile: pixel_2
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash airport-game/tools/test_android.sh
       - name: Surface Android failures
         if: failure()
         run: |
           if test -f android-review/logcat.txt; then
-            grep -E 'SCRIPT ERROR|FATAL EXCEPTION|ERROR:|Godot|godot' android-review/logcat.txt | tail -70 | while IFS= read -r line; do echo "::error::$line"; done
+            python3 - <<'PYANDROID'
+          from pathlib import Path
+          lines=Path('android-review/logcat.txt').read_text(errors='replace').splitlines()
+          hits=[line for line in lines if any(word in line for word in ('SKYPORT_', 'SCRIPT ERROR','FATAL EXCEPTION','ERROR:', 'OpenGL'))]
+          print('::error::'+ '\n'.join(hits)[-22000:].replace('\n','%0A'))
+          PYANDROID
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -213,3 +227,27 @@ jobs:
           git add airport-game/delivery airport-game/docs/screenshots
           git commit -m 'Deliver tested Skyport Android Release and actual gameplay captures [skip ci]'
           git push origin HEAD:arena/28c86c8e-sowdaapp
+
+  visual-review:
+    if: failure()
+    needs: [build, android-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Skyport-*-evidence
+          path: review-evidence
+      - name: Preserve actual game captures for visual troubleshooting, never an untested APK
+        run: |
+          mkdir -p airport-game/docs/screenshots
+          find review-evidence -name '*.png' -exec cp {} airport-game/docs/screenshots/ \;
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add airport-game/docs/screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record actual Skyport render for visual review, not an APK delivery [skip ci]'
+            git push origin HEAD:arena/28c86c8e-sowdaapp
+          fi

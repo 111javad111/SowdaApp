@@ -2,7 +2,7 @@
 set -euo pipefail
 mkdir -p android-review
 trap 'adb logcat -d > android-review/logcat.txt; echo "::error::Android smoke test failed at line $LINENO"' ERR
-APK=game-apk/skyport-1.0.0-release.apk
+APK=game-apk/skyport-1.0.0-test-release.apk
 adb install -r "$APK"
 adb shell wm size 810x1440
 adb shell settings put system accelerometer_rotation 0
@@ -38,7 +38,7 @@ adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp
 sleep 6
 adb shell pidof com.sowda.skyport | grep -q '[0-9]'
 adb logcat -d > android-review/logcat.txt
-if grep -Eq 'SCRIPT ERROR|FATAL EXCEPTION|Parse Error|Failed to load script' android-review/logcat.txt; then
+if grep -Eq 'SCRIPT ERROR|FATAL EXCEPTION|Parse Error|Failed to load script|Program linking failed' android-review/logcat.txt; then
   echo 'Runtime errors found'; exit 1
 fi
 grep -q 'SKYPORT_GAME_STARTED' android-review/logcat.txt

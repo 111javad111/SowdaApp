@@ -129,7 +129,7 @@ func button(value: String, callback: Callable, primary: bool = false) -> Button:
 		b.add_theme_color_override("font_pressed_color",BG)
 	b.pressed.connect(func():
 		_click_sound()
-		callback.call())
+		callback.call_deferred())
 	return b
 
 func panel(color: Color = PANEL) -> PanelContainer:

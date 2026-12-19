@@ -21,15 +21,18 @@ func run_test() -> void:
 	game.select_flight(id)
 	check(not game.dispatch_button.disabled,"Landing action available")
 	game.dispatch_button.pressed.emit()
+	await process_frame
 	check(game.sim.flight(id).state=="landing","Actual landing UI dispatches simulation action")
 	for i in range(240): game.sim.tick(.1)
 	game._update_ui(true)
 	check(game.service_buttons.size()==3,"All service actions rendered")
 	game.dispatch_button.pressed.emit()
+	await process_frame
 	for i in range(220): game.sim.tick(.1)
 	game._update_ui(true)
 	check(game.sim.flight(id).state=="ready","UI service command makes aircraft ready")
 	game.dispatch_button.pressed.emit()
+	await process_frame
 	for i in range(240): game.sim.tick(.1)
 	check(game.sim.flight(id).state=="departed","Full gameplay loop through real UI")
 	for callback in ["show_help","show_upgrades","show_contracts","show_accounts","show_settings","show_pause"]:
