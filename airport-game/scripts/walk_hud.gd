@@ -12,10 +12,13 @@ func _ready() -> void:
 	layout_direction=Control.LAYOUT_DIRECTION_RTL
 	var bar=HBoxContainer.new(); bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	bar.offset_left=16; bar.offset_right=-16; bar.offset_top=12; add_child(bar)
-	heading=Label.new(); heading.text="قدم‌زدن در فرودگاه"; heading.add_theme_font_override("font",FONT)
+	heading=Label.new(); heading.text="سالن ورود | اول‌شخص"; heading.add_theme_font_override("font",FONT)
 	heading.add_theme_font_size_override("font_size",22); heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL; bar.add_child(heading)
 	next_button=make_button("محل بعدی",func(): world.next_walk_zone()); bar.add_child(next_button)
 	exit_button=make_button("نمای مدیریتی",func(): world.exit_walk()); bar.add_child(exit_button)
+	var backing=ColorRect.new(); backing.color=Color(.035,.10,.15,.88); backing.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	backing.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	backing.offset_left=-880; backing.offset_right=-10; backing.offset_top=-56; backing.offset_bottom=-8; add_child(backing)
 	info=Label.new(); info.text="حرکت: دایرهٔ چپ یا WASD  |  نگاه: کشیدن سمت راست  |  خروج: بازگشت"
 	info.add_theme_font_override("font",FONT); info.add_theme_font_size_override("font_size",16)
 	info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)

@@ -25,6 +25,7 @@ var transit: Array = []
 var boarding_taxi: Node3D
 var boarding_bus: Node3D
 var gate_markers: Array = []
+var world_signs: Array = []
 var second_strip: Node3D
 var metro_station: Node3D
 var terminal_tower: Node3D
@@ -59,7 +60,7 @@ var pedestrian_updates: int = 0
 var top_static: Array = []
 var walk_static: Array = []
 var detail_nodes: Array = []
-const WALK_ZONES=[Vector2(0,-42),Vector2(0,-23),Vector2(0,-53),Vector2(0,8),Vector2(0,-70),Vector2(57,-94)]
+const WALK_ZONES=[Vector2(-5,-42),Vector2(0,-23),Vector2(0,-53),Vector2(0,8),Vector2(0,-70),Vector2(57,-94)]
 const WALK_NAMES=["سالن ورود","گذرنامه","تحویل چمدان","محوطهٔ جایگاه‌ها","ایستگاه شهر","سکوی مترو"]
 const BODY_COLORS=[Color("e9b364"),Color("64b9bb"),Color("b087ae"),Color("e0d9c4")]
 var drag_start: Vector2
@@ -97,10 +98,11 @@ func sphere(parent: Node3D, at: Vector3, extent: Vector3, color: Color) -> MeshI
 
 func sign3d(parent: Node3D, at: Vector3, text: String, pixels: int = 44) -> Label3D:
 	var l = Label3D.new(); l.text = text; l.font = label_font; l.font_size = pixels
-	l.pixel_size = .055; l.outline_size = 8; l.modulate = Color("e1f5f0")
+	l.pixel_size = .009 if first_person else .055; l.outline_size = 8; l.modulate = Color("e1f5f0")
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.visibility_range_end=95
 	l.no_depth_test = false; parent.add_child(l); l.position = at
+	world_signs.append(l)
 	return l
 
 func make_static_batch(transforms: Array, color: Color) -> MultiMeshInstance3D:
@@ -532,10 +534,12 @@ func _pick(point: Vector2) -> void:
 
 func enter_walk() -> void:
 	if first_person: return
-	first_person=true; walk_zone=0; walk_position=WALK_ZONES[0]; look_yaw=0; look_pitch=-.08
+	first_person=true; walk_zone=0; walk_position=WALK_ZONES[0]; look_yaw=PI; look_pitch=-.08
 	walk_distance=0; _walk_log_distance=0; reset_walk_input()
 	for node in top_static: node.hide()
 	for node in walk_static: node.show()
+	for sign_node in world_signs:
+		if is_instance_valid(sign_node): sign_node.pixel_size=.009
 	walk_hud=WalkHUD.new(); walk_hud.world=self
 	add_child(walk_hud); walk_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	walk_changed.emit(true); _update_camera(); _people_clock=1
@@ -548,13 +552,15 @@ func exit_walk() -> void:
 	if is_instance_valid(walk_hud): walk_hud.queue_free()
 	for node in top_static: node.show()
 	for node in walk_static: node.hide()
+	for sign_node in world_signs:
+		if is_instance_valid(sign_node): sign_node.pixel_size=.055
 	_update_camera(); _people_clock=1; walk_changed.emit(false)
 	print("SKYPORT_WALK exited")
 
 func next_walk_zone() -> void:
 	walk_zone=(walk_zone+1)%WALK_ZONES.size()
 	if walk_zone==5 and sim.transport_level<2: walk_zone=0
-	walk_position=WALK_ZONES[walk_zone]; look_yaw=0; look_pitch=-.08
+	walk_position=WALK_ZONES[walk_zone]; look_yaw=[PI,0,PI,0,0,PI*.5][walk_zone]; look_pitch=-.08
 	reset_walk_input(); _update_camera()
 	walk_hud.heading.text=WALK_NAMES[walk_zone]+" | اول‌شخص"
 	print("SKYPORT_WALK zone ",walk_zone)
