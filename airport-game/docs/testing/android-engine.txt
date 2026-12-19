@@ -1,92 +1,94 @@
-12-19 19:24:12.903  2842  2930 I godot   : Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
-12-19 19:24:14.134  2842  2930 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-19 19:24:14.217  2842  2930 I godot   : 
-12-19 19:24:15.005  2842  2930 I godot   : SKYPORT_SAVE_LOADED=false
-12-19 19:24:15.771  2842  2930 I godot   : SKYPORT_CONTROL start 1250 688
-12-19 19:24:34.865  2842  2930 I godot   : SKYPORT_GAME_STARTED
-12-19 19:24:35.125  2842  2930 I godot   : SKYPORT_3D_READY
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL upgrades 395 49
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL auto 200 49
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL speed 108 49
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL pause 45 49
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL world 1061 122
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL arrivals 946 122
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL transport 841 122
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL runways 750 122
-12-19 19:24:35.387  2842  2930 I godot   : SKYPORT_CONTROL dispatch 131 722
-12-19 19:24:35.388  2842  2930 I godot   : SKYPORT_CONTROL close 395 126
-12-19 19:24:35.388  2842  2930 I godot   : SKYPORT_CONTROL help_done 724 767
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL close 395 126
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL tab_airport 1031 226
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL tab_building 912 226
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL tab_aircraft 802 226
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL tab_transit 699 226
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL buy_gate 724 368
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL buy_runway 724 510
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL buy_second_runway 724 652
-12-19 19:24:39.517  2842  2930 I godot   : SKYPORT_CONTROL buy_fleet 724 794
-12-19 19:24:41.680  2842  2930 I godot   : SKYPORT_CONTROL close 387 126
-12-19 19:24:41.680  2842  2930 I godot   : SKYPORT_CONTROL tab_airport 1031 226
-12-19 19:24:41.680  2842  2930 I godot   : SKYPORT_CONTROL tab_building 912 226
-12-19 19:24:41.680  2842  2930 I godot   : SKYPORT_CONTROL tab_aircraft 802 226
-12-19 19:24:41.680  2842  2930 I godot   : SKYPORT_CONTROL tab_transit 699 226
-12-19 19:24:41.680  2842  2930 I godot   : SKYPORT_CONTROL buy_transport 720 368
-12-19 19:24:43.964  2842  2930 I godot   : SKYPORT_EVENT ایستگاه مترو ارتقا یافت.
-12-19 19:24:43.997  2842  2930 I godot   : SKYPORT_CONTROL close 387 126
-12-19 19:24:43.997  2842  2930 I godot   : SKYPORT_CONTROL tab_airport 1031 226
-12-19 19:24:43.997  2842  2930 I godot   : SKYPORT_CONTROL tab_building 912 226
-12-19 19:24:43.997  2842  2930 I godot   : SKYPORT_CONTROL tab_aircraft 802 226
-12-19 19:24:43.997  2842  2930 I godot   : SKYPORT_CONTROL tab_transit 699 226
-12-19 19:24:43.997  2842  2930 I godot   : SKYPORT_CONTROL buy_transport 720 368
-12-19 19:24:52.617  2842  2930 I godot   : SKYPORT_EVENT NX211 ورودی از تهران
-12-19 19:24:52.618  2842  2930 I godot   : SKYPORT_EVENT NX211 مجوز فرود گرفت؛ جایگاه 1 رزرو شد.
-12-19 19:24:52.619  2842  2930 I godot   : SKYPORT_AUTO landing
-12-19 19:25:07.391  2842  2930 I godot   : SKYPORT_EVENT NX211 در جایگاه است؛ خدمات زمینی لازم است.
-12-19 19:25:13.308  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:13.612  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:15.170  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:15.607  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:16.956  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:17.233  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:18.672  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:18.965  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:19.645  2842  2930 I godot   : SKYPORT_EVENT NX211 آمادهٔ پرواز است.
-12-19 19:25:19.646  2842  2930 I godot   : SKYPORT_EVENT NX211 به‌سوی باند حرکت می‌کند.
-12-19 19:25:19.646  2842  2930 I godot   : SKYPORT_AUTO taxi_out
-12-19 19:25:20.195  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:20.195  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:20.195  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:20.195  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:20.195  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:20.195  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:20.315  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:20.596  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:21.315  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:21.719  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:22.004  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:22.324  2842  2930 I godot   : SKYPORT_PASSENGER passport
-12-19 19:25:23.017  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:23.289  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:24.639  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:24.904  2842  2930 I godot   : SKYPORT_PASSENGER baggage
-12-19 19:25:27.168  2842  2930 I godot   : SKYPORT_PASSENGER exited taxi
-12-19 19:25:27.168  2842  2930 I godot   : SKYPORT_PASSENGER exited minibus
-12-19 19:25:27.168  2842  2930 I godot   : SKYPORT_PASSENGER exited metro
-12-19 19:25:27.168  2842  2930 I godot   : SKYPORT_PASSENGER exited taxi
-12-19 19:25:27.168  2842  2930 I godot   : SKYPORT_PASSENGER exited minibus
-12-19 19:25:27.168  2842  2930 I godot   : SKYPORT_PASSENGER exited metro
-12-19 19:25:27.411  2842  2930 I godot   : SKYPORT_EVENT AV212 ورودی از استانبول
-12-19 19:25:28.284  2842  2930 I godot   : SKYPORT_PASSENGER exited taxi
-12-19 19:25:28.612  2842  2930 I godot   : SKYPORT_PASSENGER exited minibus
-12-19 19:25:29.767  2842  2930 I godot   : SKYPORT_EVENT NX211 پرواز کرد؛ درآمد: 529
-12-19 19:25:29.825  2842  2930 I godot   : SKYPORT_EVENT AV212 مجوز فرود گرفت؛ جایگاه 1 رزرو شد.
-12-19 19:25:29.825  2842  2930 I godot   : SKYPORT_AUTO landing
-12-19 19:25:29.932  2842  2930 I godot   : SKYPORT_PASSENGER exited metro
-12-19 19:25:30.231  2842  2930 I godot   : SKYPORT_PASSENGER exited taxi
-12-19 19:25:35.119  4426  4447 I godot   : Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
-12-19 19:25:35.485  4426  4447 E godot   : WARNING: Failed to load cached shader, recompiling.
-12-19 19:25:35.485  4426  4447 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:612)
-12-19 19:25:35.841  4426  4447 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-19 19:25:35.853  4426  4447 I godot   : 
-12-19 19:25:36.172  4426  4447 I godot   : SKYPORT_SAVE_LOADED=true
-12-19 19:25:36.273  4426  4447 I godot   : SKYPORT_CONTROL start 1250 688
+12-19 19:31:06.779  2407  2465 I godot   : Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+12-19 19:31:09.936  2407  2465 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-19 19:31:10.040  2407  2465 I godot   : 
+12-19 19:31:12.045  2407  2465 I godot   : SKYPORT_SAVE_LOADED=false
+12-19 19:31:16.477  2407  2465 I godot   : SKYPORT_CONTROL start 1250 688
+12-19 19:31:28.731  2407  2465 I godot   : SKYPORT_GAME_STARTED
+12-19 19:31:29.030  2407  2465 I godot   : SKYPORT_3D_READY
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL upgrades 395 49
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL auto 200 49
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL speed 108 49
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL pause 45 49
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL world 1061 122
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL arrivals 946 122
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL transport 841 122
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL runways 750 122
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL dispatch 131 722
+12-19 19:31:29.598  2407  2465 I godot   : SKYPORT_CONTROL close 395 126
+12-19 19:31:29.599  2407  2465 I godot   : SKYPORT_CONTROL help_done 724 767
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL close 395 126
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL tab_airport 1031 226
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL tab_building 912 226
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL tab_aircraft 802 226
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL tab_transit 699 226
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL buy_gate 724 368
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL buy_runway 724 510
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL buy_second_runway 724 652
+12-19 19:31:34.378  2407  2465 I godot   : SKYPORT_CONTROL buy_fleet 724 794
+12-19 19:31:36.844  2407  2465 I godot   : SKYPORT_CONTROL close 387 126
+12-19 19:31:36.844  2407  2465 I godot   : SKYPORT_CONTROL tab_airport 1031 226
+12-19 19:31:36.844  2407  2465 I godot   : SKYPORT_CONTROL tab_building 912 226
+12-19 19:31:36.844  2407  2465 I godot   : SKYPORT_CONTROL tab_aircraft 802 226
+12-19 19:31:36.844  2407  2465 I godot   : SKYPORT_CONTROL tab_transit 699 226
+12-19 19:31:36.844  2407  2465 I godot   : SKYPORT_CONTROL buy_transport 720 368
+12-19 19:31:38.905  2407  2465 I godot   : SKYPORT_EVENT ایستگاه مترو ارتقا یافت.
+12-19 19:31:39.160  2407  2465 I godot   : SKYPORT_CONTROL close 387 126
+12-19 19:31:39.160  2407  2465 I godot   : SKYPORT_CONTROL tab_airport 1031 226
+12-19 19:31:39.160  2407  2465 I godot   : SKYPORT_CONTROL tab_building 912 226
+12-19 19:31:39.160  2407  2465 I godot   : SKYPORT_CONTROL tab_aircraft 802 226
+12-19 19:31:39.160  2407  2465 I godot   : SKYPORT_CONTROL tab_transit 699 226
+12-19 19:31:39.160  2407  2465 I godot   : SKYPORT_CONTROL buy_transport 720 368
+12-19 19:31:49.336  2407  2465 I godot   : SKYPORT_EVENT NX211 ورودی از باکو
+12-19 19:31:49.337  2407  2465 I godot   : SKYPORT_EVENT NX211 مجوز فرود گرفت؛ جایگاه 1 رزرو شد.
+12-19 19:31:49.337  2407  2465 I godot   : SKYPORT_AUTO landing
+12-19 19:32:06.868  2407  2465 I godot   : SKYPORT_EVENT NX211 در جایگاه است؛ خدمات زمینی لازم است.
+12-19 19:32:15.635  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:16.066  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:18.218  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:18.627  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:20.935  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:21.377  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:23.163  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:23.791  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:24.714  2407  2465 I godot   : SKYPORT_EVENT NX211 آمادهٔ پرواز است.
+12-19 19:32:24.716  2407  2465 I godot   : SKYPORT_EVENT NX211 به‌سوی باند حرکت می‌کند.
+12-19 19:32:24.718  2407  2465 I godot   : SKYPORT_AUTO taxi_out
+12-19 19:32:25.543  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:25.543  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:25.543  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:25.543  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:25.543  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:25.543  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:25.777  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:26.361  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:27.922  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:28.416  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:28.823  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:29.244  2407  2465 I godot   : SKYPORT_PASSENGER passport
+12-19 19:32:30.408  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:31.119  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:33.148  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:33.599  2407  2465 I godot   : SKYPORT_PASSENGER baggage
+12-19 19:32:36.592  2407  2465 I godot   : SKYPORT_EVENT AV212 ورودی از وین
+12-19 19:32:36.879  2407  2465 I godot   : SKYPORT_PASSENGER exited taxi
+12-19 19:32:36.879  2407  2465 I godot   : SKYPORT_PASSENGER exited minibus
+12-19 19:32:36.879  2407  2465 I godot   : SKYPORT_PASSENGER exited metro
+12-19 19:32:36.879  2407  2465 I godot   : SKYPORT_PASSENGER exited taxi
+12-19 19:32:36.879  2407  2465 I godot   : SKYPORT_PASSENGER exited minibus
+12-19 19:32:36.879  2407  2465 I godot   : SKYPORT_PASSENGER exited metro
+12-19 19:32:38.718  2407  2465 I godot   : SKYPORT_PASSENGER exited taxi
+12-19 19:32:39.126  2407  2465 I godot   : SKYPORT_PASSENGER exited minibus
+12-19 19:32:40.864  2407  2465 I godot   : SKYPORT_EVENT NX211 پرواز کرد؛ درآمد: 482
+12-19 19:32:40.865  2407  2465 I godot   : SKYPORT_EVENT AV212 مجوز فرود گرفت؛ جایگاه 1 رزرو شد.
+12-19 19:32:40.865  2407  2465 I godot   : SKYPORT_AUTO landing
+12-19 19:32:41.086  2407  2465 I godot   : SKYPORT_PASSENGER exited metro
+12-19 19:32:41.552  2407  2465 I godot   : SKYPORT_PASSENGER exited taxi
+12-19 19:32:43.486  2407  2465 I godot   : SKYPORT_PASSENGER exited minibus
+12-19 19:32:44.089  2407  2465 I godot   : SKYPORT_PASSENGER exited metro
+12-19 19:32:49.906  4377  4400 I godot   : Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+12-19 19:32:50.534  4377  4400 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-19 19:32:50.534  4377  4400 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:612)
+12-19 19:32:51.048  4377  4400 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-19 19:32:51.070  4377  4400 I godot   : 
+12-19 19:32:51.806  4377  4400 I godot   : SKYPORT_SAVE_LOADED=true
+12-19 19:32:52.474  4377  4400 I godot   : SKYPORT_CONTROL start 1250 688
