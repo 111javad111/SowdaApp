@@ -176,6 +176,7 @@ func _start_game(fresh: bool) -> void:
 	var navigation=HBoxContainer.new(); left.add_child(navigation)
 	for entry in [["نمای فرودگاه",0,"world"],["سالن ورود",1,"arrivals"],["حمل‌ونقل",2,"transport"],["باندها",3,"runways"]]:
 		var index=int(entry[1]); navigation.add_child(button(entry[0],func(): world.view_zone(index),false,entry[2]))
+	navigation.add_child(button("چرخش",func(): world.yaw+=PI/6))
 	navigation.add_child(button("شب / روز",func(): night=not night; world.night=night; _save_settings()))
 	world=MapView.new(); world.sim=sim; world.night=night; world.reduced_motion=reduced_motion
 	world.custom_minimum_size=Vector2(400,270); world.size_flags_vertical=Control.SIZE_EXPAND_FILL; left.add_child(world)

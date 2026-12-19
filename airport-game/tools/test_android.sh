@@ -26,6 +26,15 @@ tap_control() {
   sleep 2
 }
 adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp | tee android-review/start.txt
+# Changing emulator display geometry can race the first native activity creation.
+# Retry only if the process actually exited before initializing; retain every launch log.
+sleep 15
+for attempt in 1 2; do
+  if adb shell pidof com.sowda.skyport >/dev/null; then break; fi
+  adb logcat -d > "android-review/startup-attempt-$attempt.txt"
+  adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp
+  sleep 15
+done
 wait_for_game 'SKYPORT_CONTROL start '
 sleep 3
 adb shell input tap 1220 500

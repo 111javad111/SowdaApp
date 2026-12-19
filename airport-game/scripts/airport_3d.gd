@@ -25,8 +25,8 @@ var terminal_tower: Node3D
 var metro_train: Node3D
 var conveyor_bags: MultiMeshInstance3D
 var clock: float = 0.0
-var yaw: float = 0.0
-var zoom: float = 170.0
+var yaw: float = -.48
+var zoom: float = 125.0
 var focus: Vector3 = Vector3(0,0,-7)
 var camera_mode: int = 0
 var drag_start: Vector2
@@ -62,7 +62,7 @@ func sphere(parent: Node3D, at: Vector3, extent: Vector3, color: Color) -> MeshI
 
 func sign3d(parent: Node3D, at: Vector3, text: String, pixels: int = 44) -> Label3D:
 	var l = Label3D.new(); l.text = text; l.font = label_font; l.font_size = pixels
-	l.pixel_size = .04; l.outline_size = 6; l.modulate = Color("e1f5f0")
+	l.pixel_size = .055; l.outline_size = 8; l.modulate = Color("e1f5f0")
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = false; parent.add_child(l); l.position = at
 	return l
@@ -91,7 +91,7 @@ func _ready() -> void:
 	environment.background_mode = Environment.BG_COLOR; environment.background_color = Color("8ac9d6")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("c6e1ea"); environment.ambient_light_energy = .65
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	world_env.environment = environment; scene.add_child(world_env)
 	sunlight = DirectionalLight3D.new(); sunlight.rotation_degrees = Vector3(-48,-32,0)
 	sunlight.light_color = Color("fff1d1"); sunlight.light_energy = 1.3
@@ -145,7 +145,7 @@ func _build_world() -> void:
 		box(scene,Vector3(x,.5,1),Vector3(.35,.1,26),Color("f5d37b"),true)
 		box(scene,Vector3(x-6,2.7,-10),Vector3(3,3,14),Color("c9d7ce"),true)
 		box(scene,Vector3(x-3,2.7,-4),Vector3(7,3,3),Color("478c98"),true)
-		var marker = sign3d(scene,Vector3(x,1,15),"جایگاه "+str(i+1),28); gate_markers.append(marker)
+		var marker = sign3d(scene,Vector3(x,1,15),"جایگاه "+"۱۲۳۴۵۶"[i],28); gate_markers.append(marker)
 	# Hangar and service depot; facade reflects the engine/cabin upgrade levels.
 	box(scene,Vector3(-105,5,6),Vector3(16,10,33),Color("adc4bc"),true)
 	box(scene,Vector3(-96,3,8),Vector3(.4,6,18),Color("365c70"),true)
@@ -192,7 +192,7 @@ func _runway(parent: Node3D, z: float, index: int) -> void:
 		for j in range(5): box(parent,Vector3(x,.5,z-5+j*2.5),Vector3(5,.05,1),Color("e0e8d7"),batching)
 	for x in range(-106,110,10):
 		for edge in [-7,7]: box(parent,Vector3(x,.7,z+edge),Vector3(.5,.3,.5),Color("95ebd2"),batching)
-	sign3d(parent,Vector3(0,2,z+10),"باند "+str(index+1)+"  |  ۰۹ / ۲۷",30)
+	sign3d(parent,Vector3(0,2,z+10),"باند "+"۱۲"[index]+"  |  ۰۹ / ۲۷",30)
 	# Independent feeder taxi lane from each runway to apron.
 	box(parent,Vector3(-87,.2,(z+22)*.5),Vector3(9,.3,z-22),Color("71898c"),batching)
 
@@ -299,8 +299,8 @@ func _process(delta: float) -> void:
 	if sim==null or not is_instance_valid(camera): return
 	clock += minf(delta,.1)
 	environment.background_color = Color("112e49") if night else Color("8ac9d6")
-	environment.ambient_light_energy = .5 if night else .75
-	sunlight.light_energy = .4 if night else 1.3
+	environment.ambient_light_energy = .3 if night else .38
+	sunlight.light_energy = .45 if night else .95
 	second_strip.visible = sim.runways==2
 	metro_station.visible = sim.transport_level>=2
 	terminal_tower.scale.y = 1.0+(sim.terminal-1)*.3
@@ -355,7 +355,7 @@ func _update_camera() -> void:
 func view_zone(index: int) -> void:
 	camera_mode = index
 	focus = [Vector3(0,0,-7),Vector3(0,0,-36),Vector3(0,0,-79),Vector3(0,0,46)][clampi(index,0,3)]
-	zoom = 170 if index==0 else (78 if index==1 else 110)
+	zoom = 125 if index==0 else (43 if index==1 else 86)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
