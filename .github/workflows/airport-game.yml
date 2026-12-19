@@ -179,7 +179,7 @@ jobs:
             python3 - <<'PYANDROID'
           from pathlib import Path
           lines=Path('android-review/logcat.txt').read_text(errors='replace').splitlines()
-          hits=[line for line in lines if any(word in line for word in ('SKYPORT_', 'SCRIPT ERROR','FATAL EXCEPTION','ERROR:', 'OpenGL'))]
+          hits=[line for line in lines if any(word in line for word in ('godot', 'Godot', 'FATAL EXCEPTION'))]
           print('::error::'+ '\n'.join(hits)[-22000:].replace('\n','%0A'))
           PYANDROID
           fi

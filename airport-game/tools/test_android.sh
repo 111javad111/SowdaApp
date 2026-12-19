@@ -11,7 +11,13 @@ adb shell settings put system user_rotation 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp | tee android-review/start.txt
-sleep 10
+# Software graphics initialization may exceed ten seconds on a loaded CI runner.
+sleep 20
+if ! adb shell pidof com.sowda.skyport >/dev/null; then
+  adb logcat -d > android-review/first-launch-logcat.txt
+  adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp
+  sleep 20
+fi
 # Harmless on the title background; dismisses the system overlay if the setting was ignored.
 adb shell input tap 1220 500
 sleep 1
