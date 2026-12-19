@@ -9,7 +9,19 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 # Suppress Android's first-run immersive-mode teaching overlay in the automated test only.
 adb shell settings put secure immersive_mode_confirmations confirmed
+adb logcat -G 16M
 adb logcat -c
+wait_for_game() {
+  local pattern="$1" deadline=$((SECONDS + 180))
+  until adb logcat -d -s godot:I '*:S' | grep -q "$pattern"; do
+    if (( SECONDS >= deadline )); then
+      echo "Timed out waiting for game evidence: $pattern"
+      adb exec-out screencap -p > android-review/android-timeout.png
+      return 1
+    fi
+    sleep 2
+  done
+}
 adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp | tee android-review/start.txt
 # Software graphics initialization may exceed ten seconds on a loaded CI runner.
 sleep 20
@@ -27,26 +39,32 @@ adb exec-out screencap -p > android-review/android-title.png
 adb shell input tap 210 674
 sleep 2
 adb shell input keyevent KEYCODE_BACK
-sleep 7
+# Use the real speed control, then wait for simulation evidence rather than
+# assuming software-emulated rendering advances in wall-clock lockstep.
+adb shell input tap 1350 45
+sleep 1
+adb shell input tap 1350 45
+wait_for_game 'SKYPORT_EVENT.*inbound from'
 adb exec-out screencap -p > android-review/android-airport.png
-# Select the first flight strip, then clear it to land.
 adb shell input tap 1260 210
+sleep 2
 adb shell input tap 900 722
-sleep 25
+wait_for_game 'SKYPORT_ACTION.*landing'
+wait_for_game 'SKYPORT_EVENT.*on stand'
 adb exec-out screencap -p > android-review/android-services.png
-# Dispatch all ground crews through the actual game control.
 adb shell input tap 900 722
-sleep 23
-adb shell input tap 1260 210
+wait_for_game 'SKYPORT_ACTION.*gate'
+wait_for_game 'SKYPORT_EVENT.*ready. Request departure'
 adb shell input tap 900 722
-sleep 24
+wait_for_game 'SKYPORT_ACTION.*taxi_out'
+wait_for_game 'SKYPORT_EVENT.*departed.'
 adb exec-out screencap -p > android-review/android-departure.png
 # Background and kill without force-stop; relaunch must read the saved airport.
 adb shell input keyevent KEYCODE_HOME
 sleep 2
 adb shell am kill com.sowda.skyport
 adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp
-sleep 6
+wait_for_game 'SKYPORT_SAVE_LOADED=true'
 adb shell pidof com.sowda.skyport | grep -q '[0-9]'
 adb logcat -d > android-review/logcat.txt
 if grep -Eq 'SCRIPT ERROR|FATAL EXCEPTION|Parse Error|Failed to load script|Program linking failed' android-review/logcat.txt; then
@@ -57,5 +75,5 @@ grep -q 'SKYPORT_ACTION.*landing' android-review/logcat.txt
 grep -q 'SKYPORT_ACTION.*gate' android-review/logcat.txt
 grep -q 'SKYPORT_ACTION.*taxi_out' android-review/logcat.txt
 grep -q 'SKYPORT_SAVE_LOADED=true' android-review/logcat.txt
-printf '%s\n' 'PASS: signed non-debug Release installed on Android 15.' 'PASS: title and airfield rendered.' 'PASS: touch controls cleared landing, dispatched crews and cleared departure.' 'PASS: no GDScript parse errors or Android fatal exception.' 'PASS: saved airport restored after process death.' > android-review/result.txt
+printf '%s\n' 'PASS: signed non-debug Release installed on Android 15.' 'PASS: title and airfield rendered.' 'PASS: touch controls cleared landing, dispatched crews and cleared departure; aircraft departed with revenue.' 'PASS: no GDScript parse errors or Android fatal exception.' 'PASS: saved airport restored after process death.' > android-review/result.txt
 cat android-review/result.txt

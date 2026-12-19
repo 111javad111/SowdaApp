@@ -379,6 +379,7 @@ func format_money(amount: int) -> String:
 	return ("−" if amount<0 else "")+result
 
 func _on_event(message: String, kind: String) -> void:
+	print("SKYPORT_EVENT ",message)
 	if is_instance_valid(status_label) and is_playing:
 		status_label.text = ("!  " if kind=="warning" else "●  ") + message
 		status_label.add_theme_color_override("font_color",AMBER if kind=="warning" else TEAL)
