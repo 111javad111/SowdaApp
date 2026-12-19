@@ -4,4 +4,5 @@ PASS: metro purchased through actual touch controls.
 PASS: automatic landing, services, departure and revenue.
 PASS: passengers passed passport, claimed bags and exited via taxi, minibus AND metro.
 PASS: 3D terminal and transport camera controls respond to touch.
+PASS: first-person entered, joystick movement and touch-look registered, passport checkpoint opened, Android Back restored management.
 PASS: save restored after background process death; no script/shader/fatal errors.
