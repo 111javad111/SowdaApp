@@ -108,7 +108,10 @@ jobs:
           APK=airport-game/delivery/skyport-2.0.0-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee game-review/signature.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee game-review/manifest.txt
-          grep "name='com.sowda.skyport'" game-review/manifest.txt
+          grep "name='com.sowda.skyport'.*versionCode='2'.*versionName='2.0.0'" game-review/manifest.txt
+          # Existing v1 users must be able to update without uninstalling their airport.
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs airport-game/delivery/skyport-1.0.0-release.apk > game-review/v1-signature.txt
+          diff <(grep 'certificate SHA-256 digest:' game-review/v1-signature.txt) <(grep 'certificate SHA-256 digest:' game-review/signature.txt)
           if grep -q 'application-debuggable' game-review/manifest.txt; then echo 'Debug APK rejected'; exit 1; fi
           if grep -q "uses-permission: name='android.permission.INTERNET'" game-review/manifest.txt; then echo 'Unexpected network permission'; exit 1; fi
           sha256sum "$APK" > game-review/skyport-2.0.0-release.apk.sha256

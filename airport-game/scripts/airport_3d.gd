@@ -371,12 +371,16 @@ func _process(delta: float) -> void:
 		if f.state in ["gate","ready"]:
 			if not trucks.has(id):
 				var truck = _vehicle(Color("eab467")); scene.add_child(truck); trucks[id]=truck
-				for j in range(2): box(truck,Vector3(-4-j*2.5,.8,0),Vector3(2,1,1.7),Color("bd9c6b"))
+				var cargo=Node3D.new(); cargo.name="Luggage"; truck.add_child(cargo)
+				for j in range(2):
+					box(truck,Vector3(-4-j*2.5,.8,0),Vector3(2,1,1.7),Color("bd9c6b"))
+					for k in range(3): box(cargo,Vector3(-4.5-j*2.5+k*.5,1.65,0),Vector3(.4,.7,1),Color("567c8c"))
 			var remaining = float(f.services.bags)
 			var progress = 0.0 if remaining==0 else (clampf(1-remaining/16,0,1) if remaining>0 else 1.0)
-			var start = Vector3(-100,0,-40); var end = Vector3(GATES[int(f.gate)]+7,0,1)
+			var start = Vector3(-103,0,13); var end = Vector3(GATES[int(f.gate)]+7,0,1)
 			trucks[id].position = start.lerp(end,progress*2 if progress<.5 else 2-progress*2)
 			trucks[id].visible = remaining>=0
+			trucks[id].get_node("Luggage").visible = progress>=.5
 	_draw_people()
 	for i in range(transit.size()):
 		var car = transit[i]
