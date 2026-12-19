@@ -14,6 +14,9 @@ func run_test() -> void:
 	root.add_child(game)
 	await process_frame
 	check(not game.is_playing,"Title screen loads")
+	check(game.layout_direction==Control.LAYOUT_DIRECTION_RTL,"Entire UI is RTL")
+	check(game.theme.default_font.resource_path.ends_with("Vazirmatn-Regular.ttf"),"Vazirmatn is the default font")
+	check(game.theme.default_font.has_char(0x06CC),"Font includes Persian Yeh")
 	check(not quit_on_go_back,"Android Back must not exit before modal handling")
 	game._start_game(true)
 	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
@@ -47,6 +50,15 @@ func run_test() -> void:
 		game.close_modal()
 		await process_frame
 		check(not is_instance_valid(game.overlay),callback+" closes")
+	game.show_upgrades("aircraft")
+	await process_frame
+	check(is_instance_valid(game.overlay),"Aircraft upgrade category opens")
+	game.close_modal()
+	game.world.view_zone(1)
+	check(game.world.camera_mode==1,"3D terminal inspection camera works")
+	check(game.world.viewport.own_world_3d,"Game renders real isolated 3D world")
+	game.world.view_zone(2)
+	check(game.world.camera_mode==2,"Transport camera works")
 	game.confirm_reset()
 	check(is_instance_valid(game.overlay),"Reset requires confirmation")
 	game.close_modal()

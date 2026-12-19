@@ -64,10 +64,10 @@ jobs:
       - name: Capture the actual rendered game
         run: |
           set -o pipefail
-          timeout 60s xvfb-run -a -s '-screen 0 1440x810x24' "$GODOT" --path airport-game --resolution 1440x810 --audio-driver Dummy -- --showcase --capture 2>&1 | tee capture.log
+          timeout 150s xvfb-run -a -s '-screen 0 1440x810x24' "$GODOT" --path airport-game --resolution 1440x810 --audio-driver Dummy -- --showcase --capture 2>&1 | tee capture.log
           if grep -Eq 'SCRIPT ERROR|ERROR:' capture.log; then exit 1; fi
           mkdir -p game-review
-          find "$HOME/.local/share/godot/app_userdata" -name skyport-gameplay.png -exec cp {} game-review/skyport-gameplay.png \;
+          find "$HOME/.local/share/godot/app_userdata" -name 'skyport-*.png' -exec cp {} game-review/ \;
           test -s game-review/skyport-gameplay.png
       - uses: actions/cache@v4
         with:
@@ -95,33 +95,33 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-          "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-1.0.0-release.apk 2>&1 | tee export-release.log
+          "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-2.0.0-release.apk 2>&1 | tee export-release.log
           # Same release payload plus x86_64 engine for the CI emulator; the phone APK stays compact.
           sed -i 's/architectures\/x86_64=false/architectures\/x86_64=true/' airport-game/export_presets.cfg
-          "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-1.0.0-test-release.apk 2>&1 | tee -a export-release.log
-          python3 airport-game/tools/verify_payload.py airport-game/delivery/skyport-1.0.0-release.apk airport-game/delivery/skyport-1.0.0-test-release.apk | tee game-payload.txt
+          "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-2.0.0-test-release.apk 2>&1 | tee -a export-release.log
+          python3 airport-game/tools/verify_payload.py airport-game/delivery/skyport-2.0.0-release.apk airport-game/delivery/skyport-2.0.0-test-release.apk | tee game-payload.txt
           if grep -Eq 'SCRIPT ERROR|Export failed' export-release.log; then exit 1; fi
-          test -s airport-game/delivery/skyport-1.0.0-release.apk
+          test -s airport-game/delivery/skyport-2.0.0-release.apk
       - name: Enforce genuine Release signing and offline permissions
         run: |
           set -euo pipefail
-          APK=airport-game/delivery/skyport-1.0.0-release.apk
+          APK=airport-game/delivery/skyport-2.0.0-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee game-review/signature.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee game-review/manifest.txt
           grep "name='com.sowda.skyport'" game-review/manifest.txt
           if grep -q 'application-debuggable' game-review/manifest.txt; then echo 'Debug APK rejected'; exit 1; fi
           if grep -q "uses-permission: name='android.permission.INTERNET'" game-review/manifest.txt; then echo 'Unexpected network permission'; exit 1; fi
-          sha256sum "$APK" > game-review/skyport-1.0.0-release.apk.sha256
+          sha256sum "$APK" > game-review/skyport-2.0.0-release.apk.sha256
           cp simulation-tests.log ui-tests.log game-review/
       - uses: actions/upload-artifact@v4
         with:
-          name: Skyport-1.0.0-Release
-          path: airport-game/delivery/skyport-1.0.0-release.apk
+          name: Skyport-2.0.0-Release
+          path: airport-game/delivery/skyport-2.0.0-release.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Skyport-emulator-Release
-          path: airport-game/delivery/skyport-1.0.0-test-release.apk
+          path: airport-game/delivery/skyport-2.0.0-test-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -200,7 +200,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Skyport-1.0.0-Release
+          name: Skyport-2.0.0-Release
           path: game-delivery
       - uses: actions/download-artifact@v4
         with:
@@ -214,22 +214,24 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p airport-game/delivery airport-game/docs/screenshots
-          cp game-delivery/skyport-1.0.0-release.apk airport-game/delivery/
-          find build-evidence -name 'skyport-gameplay.png' -exec cp {} airport-game/docs/screenshots/ \;
-          for name in signature.txt manifest.txt simulation-tests.log ui-tests.log skyport-1.0.0-release.apk.sha256; do
+          cp game-delivery/skyport-2.0.0-release.apk airport-game/delivery/
+          find build-evidence -name 'skyport-*.png' -exec cp {} airport-game/docs/screenshots/ \;
+          for name in signature.txt manifest.txt simulation-tests.log ui-tests.log skyport-2.0.0-release.apk.sha256; do
             find build-evidence -name "$name" -exec cp {} airport-game/delivery/ \;
           done
           cp android-evidence/*.png airport-game/docs/screenshots/
           cp android-evidence/result.txt airport-game/delivery/android-test.txt
+          cp build-evidence/game-payload.txt airport-game/delivery/game-payload.txt
+          grep 'SKYPORT_' android-evidence/logcat.txt > airport-game/delivery/android-events.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f airport-game/delivery/skyport-1.0.0-release.apk
+          git add -f airport-game/delivery/skyport-2.0.0-release.apk
           git add airport-game/delivery airport-game/docs/screenshots
           git commit -m 'Deliver tested Skyport Android Release and actual gameplay captures [skip ci]'
           git push origin HEAD:arena/28c86c8e-sowdaapp
 
   visual-review:
-    if: failure()
+    if: always() && !cancelled() && needs.build.result == 'success' && (needs.android-test.result != 'success' || !contains(github.event.head_commit.message, '[deliver-game]'))
     needs: [build, android-test]
     runs-on: ubuntu-latest
     permissions:
@@ -246,7 +248,10 @@ jobs:
           find review-evidence -name '*.png' -exec cp {} airport-game/docs/screenshots/ \;
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add airport-game/docs/screenshots
+          mkdir -p airport-game/docs/testing
+          find review-evidence -name 'logcat.txt' -exec sh -c 'grep " godot " "$1" | tail -160 > airport-game/docs/testing/android-engine.txt' sh {} \;
+          find review-evidence -name 'result.txt' -exec cp {} airport-game/docs/testing/android-result.txt \;
+          git add airport-game/docs/screenshots airport-game/docs/testing
           if ! git diff --cached --quiet; then
             git commit -m 'Record actual Skyport render for visual review, not an APK delivery [skip ci]'
             git push origin HEAD:arena/28c86c8e-sowdaapp

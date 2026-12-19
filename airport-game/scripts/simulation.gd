@@ -8,7 +8,7 @@ const SAVE_VERSION = 1
 const SAVE_PATH = "user://skyport_v1.json"
 const SERVICE_NAMES = ["fuel", "bags", "catering"]
 const DURATIONS = {"fuel": 20.0, "bags": 16.0, "catering": 14.0}
-const CITIES = ["DUBAI", "ISTANBUL", "DOHA", "MUSCAT", "ATHENS", "BAKU", "TEHRAN", "ROME", "VIENNA", "TASHKENT"]
+const CITIES = ["دبی", "استانبول", "دوحه", "مسقط", "آتن", "باکو", "تهران", "رم", "وین", "تاشکند"]
 const COLORS = ["48dbc4", "ffba70", "89a9ff", "ef91aa"]
 
 var cash: int = 3600
@@ -27,6 +27,91 @@ var fleet: int = 1
 var terminal: int = 1
 var runway_level: int = 1
 var flights: Array = []
+# Version-one saves remain compatible; all new fields have validated defaults.
+var auto_ops: bool = false
+var runways: int = 1
+var runway2_id: int = -1
+var aircraft_engine: int = 1
+var aircraft_cabin: int = 1
+var passport_level: int = 1
+var baggage_level: int = 1
+var transport_level: int = 1
+var passenger_batches: Array = []
+var passengers_exited: int = 0
+var transport_counts: Dictionary = {"taxi": 0, "metro": 0, "minibus": 0}
+const CHAPTERS = ["فرودگاه ساحلی", "دروازهٔ منطقه", "ترمینال بین‌المللی", "شهر فرودگاهی", "قطب آسمان"]
+const UPGRADE_NAMES = {"gate":"جایگاه هواپیما", "fleet":"ناوگان خدمات", "terminal":"ساختمان ترمینال", "runway":"تجهیزات باند", "second_runway":"باند دوم", "engine":"موتور هواپیما", "cabin":"کابین هواپیما", "passport":"گذرنامه", "baggage":"تسمهٔ بار", "transport":"ایستگاه مترو"}
+
+func chapter() -> int:
+	return mini(1 + total_completed / 6, 5)
+
+func free_runway() -> int:
+	if runway_id == -1: return 0
+	if runways == 2 and runway2_id == -1: return 1
+	return -1
+
+func reserve_runway(f: Dictionary) -> void:
+	var index = free_runway()
+	f["runway"] = index
+	if index == 0: runway_id = int(f.id)
+	else: runway2_id = int(f.id)
+
+func release_runway(id: int) -> void:
+	if runway_id == id: runway_id = -1
+	if runway2_id == id: runway2_id = -1
+
+func passenger_count(stage: String) -> int:
+	var count = 0
+	for batch in passenger_batches:
+		if batch.stage == stage: count += int(batch.count)
+	return count
+
+func create_passengers(f: Dictionary) -> void:
+	# Twelve visible groups, with exact logical passenger counts, not hundreds of nodes.
+	var left = int(f.pax)
+	for i in range(12):
+		var amount = ceili(float(left) / (12 - i))
+		left -= amount
+		passenger_batches.append({"flight":int(f.id), "gate":int(f.gate), "index":i, "count":amount,
+			"stage":"deplane", "time":-float(i)*0.6, "duration":6.0, "route":""})
+
+func tick_passengers(delta: float) -> void:
+	var passport_busy = 0
+	for batch in passenger_batches:
+		if batch.stage == "passport": passport_busy += 1
+	for batch in passenger_batches:
+		var stage = str(batch.stage)
+		if stage == "exited": continue
+		if stage == "passport_queue":
+			if passport_busy >= passport_level * 2: continue
+			passport_busy += 1; batch.stage = "passport"; batch.time = 0.0; batch.duration = 3.0
+		elif stage == "baggage_wait":
+			var f = flight(int(batch.flight))
+			if not f.is_empty() and float(f.services.bags) >= 0.0: continue
+			batch.stage = "baggage"; batch.time = 0.0; batch.duration = 5.0 / baggage_level
+		batch.time = float(batch.time) + delta
+		if float(batch.time) < float(batch.duration): continue
+		batch.time = 0.0
+		match str(batch.stage):
+			"deplane": batch.stage = "passport_queue"; batch.duration = 1.0
+			"passport":
+				batch.stage = "baggage_wait"; batch.duration = 1.0
+				print("SKYPORT_PASSENGER passport")
+			"baggage":
+				batch.stage = "curb"; batch.duration = 7.0
+				var routes = ["taxi", "minibus", "metro"] if transport_level >= 2 else ["taxi", "minibus"]
+				batch.route = routes[int(batch.index) % routes.size()]
+				print("SKYPORT_PASSENGER baggage")
+			"curb":
+				batch.stage = "transport"; batch.duration = 6.0
+			"transport":
+				batch.stage = "exited"
+				passengers_exited += int(batch.count)
+				transport_counts[batch.route] = int(transport_counts[batch.route]) + int(batch.count)
+				print("SKYPORT_PASSENGER exited ",batch.route)
+	# Keep completed batches only until aircraft leave; renderers remove their nodes immediately.
+	passenger_batches = passenger_batches.filter(func(b): return b.stage != "exited" or flight(int(b.flight)).get("state", "departed") != "departed")
+
 var next_spawn: float = 6.0
 var runway_id: int = -1
 var selected_id: int = -1
@@ -76,9 +161,9 @@ func incoming() -> Array:
 
 func runway_name() -> String:
 	if runway_id == -1:
-		return "CLEAR"
+		return "آزاد"
 	var f = flight(runway_id)
-	return str(f.get("code", "RESERVED"))
+	return str(f.get("code", "رزرو"))
 
 func service_capacity() -> int:
 	return fleet
@@ -95,6 +180,10 @@ func reset_game() -> void:
 	spawned = 0; completed = 0; diverted = 0; earned = 0; served = 0
 	total_completed = 0; total_passengers = 0; gates = 3; fleet = 1
 	terminal = 1; runway_level = 1; flights.clear(); next_spawn = 6.0
+	auto_ops = false; runways = 1; runway2_id = -1
+	aircraft_engine = 1; aircraft_cabin = 1; passport_level = 1; baggage_level = 1; transport_level = 1
+	passenger_batches.clear(); passengers_exited = 0
+	transport_counts = {"taxi":0, "metro":0, "minibus":0}
 	runway_id = -1; selected_id = -1; selected_gate = -1; shift_over = false
 	contracts_claimed.clear(); ledger.clear()
 	changed.emit()
@@ -112,14 +201,14 @@ func spawn_flight() -> int:
 		"pax": rng.randi_range(210, 285) if wide else rng.randi_range(90, 168),
 		"color": COLORS[spawned % COLORS.size()], "wide": wide,
 		"state": "holding", "gate": -1, "progress": 0.0,
-		"patience": 190.0, "ground_time": 0.0, "late": false,
+		"runway": 0, "patience": 190.0, "ground_time": 0.0, "late": false,
 		"services": {"fuel": 0.0, "bags": 0.0, "catering": 0.0},
 		"reward": rng.randi_range(780, 1050) if wide else rng.randi_range(440, 650)
 	}
 	flights.append(f)
 	if selected_id == -1:
 		selected_id = id
-	event.emit(str(f.code) + " inbound from " + str(f.city), "arrival")
+	event.emit(str(f.code) + " ورودی از " + str(f.city), "arrival")
 	changed.emit()
 	return id
 
@@ -131,31 +220,31 @@ func reject(message: String) -> bool:
 func clear_to_land(id: int, gate: int = -1) -> bool:
 	var f = flight(id)
 	if f.is_empty() or f.state != "holding":
-		return reject("Select an inbound flight first.")
-	if runway_id != -1:
-		return reject("Runway reserved by " + runway_name() + ". Wait for clearance.")
+		return reject("ابتدا یک پرواز ورودی انتخاب کنید.")
+	if free_runway() == -1:
+		return reject("باند در اختیار پرواز " + runway_name() + " است؛ منتظر آزاد شدن باند بمانید.")
 	if gate == -1:
 		gate = first_free_gate()
 	if gate < 0 or gate >= gates or gate_owner(gate) != -1:
-		return reject("No available stand. Depart a ready aircraft or open a gate.")
+		return reject("جایگاه خالی نداریم؛ یک هواپیما را اعزام کنید یا جایگاه بسازید.")
 	f.gate = gate
 	f.state = "landing"
 	f.progress = 0.0
-	runway_id = id
+	reserve_runway(f)
 	selected_gate = gate
-	event.emit(str(f.code) + " cleared to land. Stand A" + str(gate + 1) + " reserved.", "success")
+	event.emit(str(f.code) + " مجوز فرود گرفت؛ جایگاه " + str(gate + 1) + " رزرو شد.", "success")
 	changed.emit()
 	return true
 
 func start_service(id: int, service: String) -> bool:
 	var f = flight(id)
 	if f.is_empty() or f.state != "gate" or service not in SERVICE_NAMES:
-		return reject("Aircraft must be parked at a stand.")
+		return reject("هواپیما باید در جایگاه پارک باشد.")
 	if float(f.services[service]) != 0.0:
 		return false
 	if service_busy(service) >= service_capacity():
-		return reject(service.capitalize() + " crew busy. Upgrade the fleet or wait.")
-	f.services[service] = float(DURATIONS[service]) * (1.2 if f.wide else 1.0) / (1.0 + (fleet - 1) * 0.15)
+		return reject(str({"fuel":"گروه سوخت", "bags":"گروه بار", "catering":"گروه پذیرایی"}.get(service,service)) + " مشغول است؛ ناوگان خدمات را ارتقا دهید.")
+	f.services[service] = float(DURATIONS[service]) * (1.2 if f.wide else 1.0) / (1.0 + (fleet - 1) * 0.15 + (baggage_level - 1) * (0.25 if service == "bags" else 0.0))
 	changed.emit()
 	return true
 
@@ -169,12 +258,12 @@ func service_all(id: int) -> bool:
 func clear_departure(id: int) -> bool:
 	var f = flight(id)
 	if f.is_empty() or f.state != "ready":
-		return reject("Complete fuel, baggage and catering before departure.")
-	if runway_id != -1:
-		return reject("Runway reserved by " + runway_name() + ".")
+		return reject("خدمات سوخت، بار و پذیرایی باید کامل شوند.")
+	if free_runway() == -1:
+		return reject("باند در اختیار پرواز " + runway_name() + ".")
 	f.state = "taxi_out"; f.progress = 0.0
-	runway_id = id
-	event.emit(str(f.code) + " taxiing for departure.", "success")
+	reserve_runway(f)
+	event.emit(str(f.code) + " به‌سوی باند حرکت می‌کند.", "success")
 	changed.emit()
 	return true
 
@@ -188,6 +277,18 @@ func tick(delta: float) -> void:
 	if shift_over or delta <= 0.0:
 		return
 	elapsed += delta
+	if auto_ops:
+		# Departures get priority so automatic arrivals cannot starve ready aircraft.
+		for f in active_flights():
+			if f.state == "ready" and free_runway() != -1:
+				clear_departure(int(f.id)); print("SKYPORT_AUTO taxi_out")
+		for f in active_flights():
+			if f.state == "holding" and free_runway() != -1 and first_free_gate() != -1:
+				clear_to_land(int(f.id)); print("SKYPORT_AUTO landing")
+			elif f.state == "gate":
+				for service in SERVICE_NAMES:
+					if float(f.services[service]) == 0.0 and service_busy(service) < service_capacity(): start_service(int(f.id),service)
+	tick_passengers(delta)
 	next_spawn -= delta
 	if next_spawn <= 0.0 and spawned < target_flights():
 		spawn_flight()
@@ -200,17 +301,18 @@ func tick(delta: float) -> void:
 				if float(f.patience) <= 0.0:
 					f.state = "diverted"; diverted += 1
 					reputation = maxf(0.0, reputation - 7.0)
-					record_cash(-120, str(f.code) + " diversion penalty")
-					event.emit(str(f.code) + " diverted. Holding time exceeded.", "warning")
+					record_cash(-120, str(f.code) + " ـ جریمهٔ انحراف")
+					event.emit(str(f.code) + " به فرودگاه دیگری رفت؛ زمان انتظار تمام شد.", "warning")
 			"landing":
-				f.progress = float(f.progress) + delta / (12.0 / (1.0 + runway_level * 0.10))
+				f.progress = float(f.progress) + delta / (12.0 / (1.0 + runway_level * 0.10 + (aircraft_engine - 1) * 0.15))
 				if float(f.progress) >= 1.0:
 					f.state = "taxi_in"; f.progress = 0.0
 			"taxi_in":
 				f.progress = float(f.progress) + delta / 10.0
 				if float(f.progress) >= 1.0:
-					f.state = "gate"; f.progress = 0.0; runway_id = -1
-					event.emit(str(f.code) + " on stand. Ground crews needed.", "arrival")
+					f.state = "gate"; f.progress = 0.0; release_runway(id)
+					create_passengers(f)
+					event.emit(str(f.code) + " در جایگاه است؛ خدمات زمینی لازم است.", "arrival")
 			"gate":
 				f.ground_time = float(f.ground_time) + delta
 				var finished = true
@@ -223,7 +325,7 @@ func tick(delta: float) -> void:
 						finished = false
 				if finished:
 					f.state = "ready"
-					event.emit(str(f.code) + " ready. Request departure clearance.", "success")
+					event.emit(str(f.code) + " آمادهٔ پرواز است.", "success")
 			"ready":
 				f.ground_time = float(f.ground_time) + delta
 			"taxi_out":
@@ -231,23 +333,23 @@ func tick(delta: float) -> void:
 				if float(f.progress) >= 1.0:
 					f.state = "takeoff"; f.progress = 0.0
 			"takeoff":
-				f.progress = float(f.progress) + delta / (10.0 / (1.0 + runway_level * 0.10))
+				f.progress = float(f.progress) + delta / (10.0 / (1.0 + runway_level * 0.10 + (aircraft_engine - 1) * 0.15))
 				if float(f.progress) >= 1.0:
-					f.state = "departed"; f.gate = -1; runway_id = -1
+					f.state = "departed"; f.gate = -1; release_runway(id)
 					completed += 1; total_completed += 1; served += int(f.pax); total_passengers += int(f.pax)
-					var reward = int(float(f.reward) * (1.0 + 0.15 * (terminal - 1)) * (0.75 if f.late else 1.0))
-					record_cash(reward, str(f.code) + " turnaround")
+					var reward = int(float(f.reward) * (1.0 + 0.15 * (terminal - 1) + 0.12 * (aircraft_cabin - 1)) * (0.75 if f.late else 1.0))
+					record_cash(reward, str(f.code) + " ـ درآمد پرواز")
 					earned += reward
 					reputation = minf(100.0, reputation + (0.5 if f.late else 2.0))
-					event.emit(str(f.code) + " departed. +$" + str(reward), "success")
+					event.emit(str(f.code) + " پرواز کرد؛ درآمد: " + str(reward), "success")
 		if f.state in ["gate", "ready"] and float(f.ground_time) > 110.0 and not f.late:
 			f.late = true; reputation = maxf(0.0, reputation - 3.0)
-			event.emit(str(f.code) + " delayed. Revenue reduced by 25%.", "warning")
-	if spawned >= target_flights() and active_flights().is_empty():
+			event.emit(str(f.code) + " تأخیر دارد؛ درآمد ۲۵٪ کاهش یافت.", "warning")
+	if spawned >= target_flights() and active_flights().is_empty() and passenger_batches.is_empty():
 		shift_over = true
 		var bonus = 600 if completed >= target_completed() else 150
-		record_cash(bonus, "Shift completion bonus")
-		event.emit("Shift complete. +$" + str(bonus) + " operations bonus.", "success")
+		record_cash(bonus, "پاداش پایان شیفت")
+		event.emit("شیفت تمام شد؛ پاداش: " + str(bonus) + " اعتبار", "success")
 	_notify_clock += delta
 	if _notify_clock > 0.25:
 		_notify_clock = 0.0
@@ -256,9 +358,9 @@ func tick(delta: float) -> void:
 func next_day() -> bool:
 	if not shift_over:
 		return false
-	record_cash(-mini(160 + gates * 30 + fleet * 40, maxi(cash, 0)), "Daily operating costs")
+	record_cash(-mini(160 + gates * 30 + fleet * 40, maxi(cash, 0)), "هزینهٔ روزانهٔ فرودگاه")
 	day += 1; elapsed = 0.0; spawned = 0; completed = 0; diverted = 0
-	earned = 0; served = 0; flights.clear(); next_spawn = 4.0; runway_id = -1
+	earned = 0; served = 0; flights.clear(); next_spawn = 4.0; runway_id = -1; runway2_id = -1
 	selected_id = -1; selected_gate = -1; shift_over = false; contracts_claimed.clear()
 	changed.emit()
 	return true
@@ -269,6 +371,12 @@ func upgrade_cost(kind: String) -> int:
 		"fleet": return fleet * 1800
 		"terminal": return terminal * 1600
 		"runway": return runway_level * 1400
+		"second_runway": return 3200
+		"engine": return aircraft_engine * 1700
+		"cabin": return aircraft_cabin * 1500
+		"passport": return passport_level * 900
+		"baggage": return baggage_level * 1100
+		"transport": return transport_level * 1300
 	return 0
 
 func upgrade_maxed(kind: String) -> bool:
@@ -277,20 +385,33 @@ func upgrade_maxed(kind: String) -> bool:
 		"fleet": return fleet >= 3
 		"terminal": return terminal >= 4
 		"runway": return runway_level >= 3
+		"second_runway": return runways >= 2
+		"engine": return aircraft_engine >= 4
+		"cabin": return aircraft_cabin >= 4
+		"passport": return passport_level >= 4
+		"baggage": return baggage_level >= 3
+		"transport": return transport_level >= 2
 	return true
 
 func buy_upgrade(kind: String) -> bool:
-	if upgrade_maxed(kind): return reject("Upgrade fully developed.")
+	if kind == "second_runway" and day < 2 and total_completed < 6: return reject("باند دوم از روز دوم یا پس از شش پرواز باز می‌شود.")
+	if upgrade_maxed(kind): return reject("این بخش به بالاترین سطح رسیده است.")
 	var cost = upgrade_cost(kind)
-	if cash < cost: return reject("Insufficient funds. Complete more turnarounds.")
+	if cash < cost: return reject("اعتبار کافی نیست؛ پروازهای بیشتری انجام دهید.")
 	match kind:
 		"gate": gates += 1
 		"fleet": fleet += 1
 		"terminal": terminal += 1
 		"runway": runway_level += 1
+		"second_runway": runways += 1
+		"engine": aircraft_engine += 1
+		"cabin": aircraft_cabin += 1
+		"passport": passport_level += 1
+		"baggage": baggage_level += 1
+		"transport": transport_level += 1
 		_: return false
-	record_cash(-cost, kind.capitalize() + " upgrade")
-	event.emit(kind.capitalize() + " upgraded.", "success")
+	record_cash(-cost, str(UPGRADE_NAMES.get(kind,kind)) + " ـ ارتقا")
+	event.emit(str(UPGRADE_NAMES.get(kind,kind)) + " ارتقا یافت.", "success")
 	changed.emit()
 	return true
 
@@ -308,7 +429,7 @@ func claim_contract(index: int) -> bool:
 	if index not in [0, 1, 2] or index in contracts_claimed: return false
 	if contract_progress(index) < contract_goal(index): return false
 	contracts_claimed.append(index)
-	record_cash([250, 400, 300][index], "Operations contract")
+	record_cash([250, 400, 300][index], "پاداش مأموریت")
 	changed.emit()
 	return true
 
@@ -319,7 +440,11 @@ func serialize() -> Dictionary:
 		"gates": gates, "fleet": fleet, "terminal": terminal, "runway_level": runway_level,
 		"flights": flights.duplicate(true), "next_spawn": next_spawn, "runway_id": runway_id,
 		"selected_id": selected_id, "selected_gate": selected_gate, "shift_over": shift_over,
-		"contracts_claimed": contracts_claimed.duplicate(), "ledger": ledger.duplicate(true)}
+		"contracts_claimed": contracts_claimed.duplicate(), "ledger": ledger.duplicate(true),
+		"auto_ops":auto_ops, "runways":runways, "runway2_id":runway2_id,
+		"aircraft_engine":aircraft_engine, "aircraft_cabin":aircraft_cabin, "passport_level":passport_level,
+		"baggage_level":baggage_level, "transport_level":transport_level, "passengers_exited":passengers_exited,
+		"passenger_batches":passenger_batches.duplicate(true), "transport_counts":transport_counts.duplicate()}
 
 func restore(data: Dictionary) -> bool:
 	# Validate a complete candidate before changing live state; malformed saves never partially apply.
@@ -333,6 +458,24 @@ func restore(data: Dictionary) -> bool:
 	var seen = []
 	var occupied = []
 	var moving = []
+	var runway_owners = {}
+	for key in ["runways", "aircraft_engine", "aircraft_cabin", "passport_level", "baggage_level", "transport_level"]:
+		var value = data.get(key,1)
+		if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(value)) or int(value) < 1 or int(value) > 4: return false
+	if int(data.get("runways",1)) > 2 or int(data.get("baggage_level",1)) > 3 or int(data.get("transport_level",1)) > 2: return false
+	if not data.get("passenger_batches",[]) is Array or data.get("passenger_batches",[]).size() > 192: return false
+	if not data.get("transport_counts",{}) is Dictionary: return false
+	for route in ["taxi","metro","minibus"]:
+		var value = data.get("transport_counts",{}).get(route,0)
+		if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(value)) or float(value) < 0: return false
+	for batch in data.get("passenger_batches",[]):
+		if not batch is Dictionary: return false
+		for key in ["flight","gate","index","count","time","duration"]:
+			if typeof(batch.get(key)) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(batch[key])): return false
+		if int(batch.gate) not in range(6) or int(batch.index) not in range(12) or int(batch.count)<1 or float(batch.duration)<=0: return false
+		if batch.get("stage", "") not in ["deplane","passport_queue","passport","baggage_wait","baggage","curb","transport","exited"]: return false
+		if batch.get("route", "") not in ["","taxi","metro","minibus"]: return false
+		if batch.stage in ["transport","exited"] and batch.route == "": return false
 	for f in data.flights:
 		if not f is Dictionary: return false
 		for key in ["id", "code", "city", "model", "pax", "color", "wide", "state", "gate", "progress", "patience", "ground_time", "late", "services", "reward"]:
@@ -343,12 +486,16 @@ func restore(data: Dictionary) -> bool:
 		if int(f.id) in seen: return false
 		seen.append(int(f.id))
 		if str(f.state) not in ["holding", "landing", "taxi_in", "gate", "ready", "taxi_out", "takeoff", "departed", "diverted"]: return false
-		if f.state in ["landing", "taxi_in", "taxi_out", "takeoff"]: moving.append(int(f.id))
+		if f.state in ["landing", "taxi_in", "taxi_out", "takeoff"]:
+			var r = int(f.get("runway",0))
+			if r < 0 or r >= int(data.get("runways",1)) or runway_owners.has(r): return false
+			runway_owners[r] = int(f.id)
+			moving.append(int(f.id))
 		if f.state not in ["holding", "departed", "diverted"]:
 			if int(f.gate) < 0 or int(f.gate) >= int(data.gates) or int(f.gate) in occupied: return false
 			occupied.append(int(f.gate))
-	if moving.size() > 1 or (moving.size() == 1 and int(data.runway_id) != moving[0]): return false
-	if moving.is_empty() and int(data.runway_id) != -1: return false
+	if int(data.runway_id) != int(runway_owners.get(0,-1)): return false
+	if int(data.get("runway2_id",-1)) != int(runway_owners.get(1,-1)): return false
 	cash = int(data.cash); reputation = clampf(float(data.reputation), 0, 100); day = int(data.day)
 	elapsed = float(data.elapsed); spawned = int(data.spawned); completed = int(data.completed)
 	diverted = int(data.diverted); earned = int(data.earned); served = int(data.served)
@@ -357,6 +504,12 @@ func restore(data: Dictionary) -> bool:
 	flights = data.flights.duplicate(true); next_spawn = float(data.next_spawn); runway_id = int(data.runway_id)
 	selected_id = int(data.selected_id); selected_gate = int(data.selected_gate); shift_over = bool(data.get("shift_over", false))
 	contracts_claimed = data.contracts_claimed.duplicate(); ledger = data.ledger.duplicate(true)
+	auto_ops = bool(data.get("auto_ops", true)); runways = int(data.get("runways",1)); runway2_id = int(data.get("runway2_id",-1))
+	aircraft_engine = int(data.get("aircraft_engine",1)); aircraft_cabin = int(data.get("aircraft_cabin",1))
+	passport_level = int(data.get("passport_level",1)); baggage_level = int(data.get("baggage_level",1)); transport_level = int(data.get("transport_level",1))
+	passenger_batches = data.get("passenger_batches",[]).duplicate(true)
+	passengers_exited = int(data.get("passengers_exited",0))
+	transport_counts = data.get("transport_counts",{"taxi":0,"metro":0,"minibus":0}).duplicate()
 	changed.emit()
 	return true
 

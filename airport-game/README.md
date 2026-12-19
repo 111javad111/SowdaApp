@@ -1,30 +1,29 @@
-# SKYPORT — Airport Operations
+# اسکای‌پورت ۲ — شهر فرودگاهی سه‌بعدی
 
-An original offline airport management game for Android, built with **Godot 4.5.1**. This folder is a standalone project, not a replacement for the Sowda accounting app. It shares no application ID, database, source files or build system with Sowda.
+An original offline airport management game built with Godot **4.5.1**, independent of the Sowda accounting application. No Sowda application code, database or signing identity is changed.
 
-## Play
+## What's new in 2.0
 
-1. Select an inbound aircraft in the flight strip board.
-2. Choose an available stand and **Clear to land**. The runway/taxi reservation prevents conflicting movements.
-3. At the stand, dispatch **fuel, baggage and catering** crews. Fleet capacity is shared between aircraft.
-4. Once ready, **Clear departure**. Collect revenue after takeoff.
-5. Claim contracts and buy new stands, more crews, terminal improvements and airfield efficiency upgrades.
-6. Finish the shift and open the next day. Widebody aircraft arrive from day 3.
+- Persian interface throughout, inherited **RTL** layout, Persian digit formatting, **Vazirmatn Regular/Bold** with proper Persian text shaping. Technical aircraft models/flight IDs and verbatim open-source license text retain their original spelling.
+- **Actual 3D geometry** in a `SubViewport`: orthographic camera, open-roof/cutaway terminal, coastal terrain, hangar, control tower, aprons, jet bridges, passport desks, baggage carousels, access roads and elevated metro.
+- Camera presets for airport, arrivals, transport and runways; drag to pan, wheel/magnify gesture to zoom.
+- Automatic arrivals, runway allocation, shared-capacity ground services and departures by default. Toggle automatic operations off for manual control.
+- Passenger lifecycle: deplane → passport queue → bounded processing desks → wait for luggage unloading → claim luggage → curb → taxi / minibus / metro. A passenger cannot claim a bag before baggage service completes. All passenger totals are conserved and restored from saves.
+- Baggage tractor and trailers drive out to the aircraft; baggage belts, road vehicles and metro animate. Metro is built/unlocked through the development menu, not merely a decorative always-on route.
+- Five progression chapters, daily missions, day progression, widebodies from day three.
+- Aircraft-wide **engine** (faster runway movements) and **cabin** (higher revenue) upgrades. Building upgrades for terminal revenue, passport queue capacity, baggage speed and metro access. Six stands, service fleet and runway equipment upgrades.
+- Purchasable **second independent runway** from day two or after six successful flights. Each aircraft reserves one specific runway, and conflicting movements on that runway are rejected. Stand occupancy remains exclusive.
+- Version-one airport saves migrate with defaults for new state. New upgrades, per-runway reservations, passenger stages and transport totals persist. Menus/backgrounding pause simulation; no offline time penalties.
 
-Long holding times cause diversions; slow turnarounds reduce revenue and reputation. Menus and backgrounding pause the simulation. Progress autosaves and can continue after process death. A new airport requires explicit confirmation.
+## Scope / honesty
 
-## Features and scope
+This is a stylized low-poly management game, **not a photorealistic airport or individual pedestrian physics simulation**. Each rendered pedestrian represents a group; exact passenger counts live in the simulation. Upgrades affect all aircraft of the airport, not a separately owned airline fleet. The arrivals terminal uses a deliberately open roof so the process is visible. Vehicle motion is visual route animation, not a traffic pathfinding system. The cinematic title image is AI-generated artwork and differs from actual rendered gameplay. There is no copied commercial game's code, art or map.
 
-- Original procedural coastal airfield with animated aircraft, jet bridges, lights and service vehicles.
-- Day/night airfield lighting, 1×/2×/3× simulation speed, optional UI audio and reduced-motion mode.
-- Six expandable stands, shared service crews, runway interlocks and per-flight timeliness.
-- Shift goals, one-time contract rewards, financial ledger and persistent upgrades.
-- Landscape touch UI. No advertisements, payments, network permission or account requirements.
-- First playable release: not a claim of feature parity or superior graphics to an unidentified commercial reference. The cinematic title artwork is separate from the actual procedural gameplay graphics. There is no 3D free-flight simulation, live air traffic or automatic route planning.
+Static scenery and people are batched with MultiMesh; no real-time shadows are required. Performance on physical ARM phones must still be measured; a software-rendered x86 emulator does not establish real-device frame rate.
 
-## Open locally
+## Build and test
 
-Import `project.godot` in Godot **4.5.1 stable** (standard build, not .NET). Run the main scene.
+Import `project.godot` with Godot **4.5.1 stable** (standard build, not .NET).
 
 ```sh
 godot --headless --path airport-game --editor --import --quit
@@ -32,18 +31,15 @@ godot --headless --path airport-game --script tests/test_simulation.gd
 godot --headless --path airport-game --script tests/test_ui.gd
 ```
 
-## Android Release
+`.github/workflows/airport-game.yml` installs official Godot/templates, imports/parses all scripts, runs simulation and UI tests, captures actual 3D gameplay with Xvfb/Mesa, exports signed non-debug Android Release, verifies signature and no INTERNET permission, and tests a payload-matched x86_64 Release on Android 15. Android playtesting uses real touches: start, dismiss tutorial with Android Back, purchase metro through the Persian menus, inspect camera presets, verify automatic flight and passenger lifecycle through all three transport routes, then kill/relaunch to verify persistence.
 
-`.github/workflows/airport-game.yml` installs the official engine and Android export templates, runs the simulation and real UI tests, captures rendered gameplay, exports using `--export-release`, verifies the APK signature and absence of `debuggable`/INTERNET, and tests the payload-matched x86_64 Release on an Android 15 emulator before delivery. The delivered APK contains arm64 only to reduce download size; every game resource and its arm64 engine binary are verified byte-identical to those in the emulator Release. Physical arm64 device performance is not established by an x86_64 emulator test.
+The shipped APK is **arm64**, Android **7+**, OpenGL ES **3.0+**. The x86_64 test Release contains byte-identical game resources and arm64 engine, with an extra emulator engine. Physical-device testing is not implied by emulator tests. Final verified APK, test reports and screenshots are recorded only after CI gates pass; check their recorded version, not an earlier report.
 
-The phone build requires a 64-bit ARM Android device with OpenGL ES 3.0. The game has an independent package ID: `com.sowda.skyport`. It can be installed beside Sowda. A standalone RSA release key is cached **outside Git**. Before public distribution, maintain the signing key in secure CI secrets with an offline backup; Actions cache alone is not permanent signing-key storage. Never place private keys in this repository.
+Package ID stays `com.sowda.skyport` and version code increases to 2 so the new release can update version 1 without replacing Sowda. The independent signing key is held outside Git in the existing CI cache. **Before public distribution, migrate it to secure secrets with an offline backup**; Actions cache is not permanent key custody. Never commit private keys.
 
-## Credits / licensing
+## Credits
 
-- Engine: [Godot](https://github.com/godotengine/godot), MIT. License included in `assets/ENGINE-LICENSE.txt` and the in-game settings.
-- Engine binaries/templates: [official godot-builds 4.5.1](https://github.com/godotengine/godot-builds/releases/tag/4.5.1-stable).
-- Fonts: Barlow and Barlow Condensed, SIL Open Font License; included in `assets/FONT-LICENSE.txt`.
-- Airfield, planes and vehicles: original procedural vector graphics.
-- Title illustration: original AI-generated artwork.
-
-Not affiliated with Arrivals, any airline, airport operator or other airport game. No commercial game's code, map, trademarks or art were copied.
+- [Godot 4.5.1](https://github.com/godotengine/godot), MIT — `assets/ENGINE-LICENSE.txt`.
+- [Vazirmatn](https://github.com/rastikerdar/vazirmatn) by Saber Rastikerdar, SIL OFL 1.1 — `assets/VAZIRMATN-LICENSE.txt`.
+- All airport/aircraft/passenger/vehicle geometry and gameplay code are original procedural work in this project.
+- Original AI-generated title artwork. No affiliation with Arrivals, an airline or an airport operator.

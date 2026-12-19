@@ -1,0 +1,383 @@
+extends Control
+## Real mesh-based 3D world. Geometry is original, generated locally; no flat-map illusion.
+signal flight_tapped(id: int)
+signal gate_tapped(index: int)
+var sim: AirportSimulation
+var night: bool = false
+var reduced_motion: bool = false
+var viewport: SubViewport
+var camera: Camera3D
+var scene: Node3D
+var sunlight: DirectionalLight3D
+var environment: Environment
+var planes: Dictionary = {}
+var trucks: Dictionary = {}
+var static_groups: Dictionary = {}
+var materials: Dictionary = {}
+var passenger_body: MultiMeshInstance3D
+var passenger_head: MultiMeshInstance3D
+var passenger_bags: MultiMeshInstance3D
+var transit: Array = []
+var gate_markers: Array = []
+var second_strip: Node3D
+var metro_station: Node3D
+var terminal_tower: Node3D
+var metro_train: Node3D
+var conveyor_bags: MultiMeshInstance3D
+var clock: float = 0.0
+var yaw: float = 0.0
+var zoom: float = 170.0
+var focus: Vector3 = Vector3(0,0,-7)
+var camera_mode: int = 0
+var drag_start: Vector2
+var dragged: bool = false
+var label_font = preload("res://assets/Vazirmatn-Bold.ttf")
+const GATES = [-72.0, -43.0, -14.0, 15.0, 44.0, 73.0]
+const MAX_PEOPLE = 192
+
+func material(color: Color) -> StandardMaterial3D:
+	var key = color.to_html()
+	if not materials.has(key):
+		var m = StandardMaterial3D.new()
+		m.albedo_color = color; m.roughness = .82
+		materials[key] = m
+	return materials[key]
+
+func box(parent: Node3D, at: Vector3, extent: Vector3, color: Color, batch: bool = false) -> MeshInstance3D:
+	if batch:
+		var key = color.to_html()
+		if not static_groups.has(key): static_groups[key] = []
+		static_groups[key].append(Transform3D(Basis.from_scale(extent),at))
+		return null
+	var mesh = BoxMesh.new(); mesh.size = extent
+	var node = MeshInstance3D.new(); node.mesh = mesh; node.material_override = material(color)
+	parent.add_child(node); node.position = at
+	return node
+
+func sphere(parent: Node3D, at: Vector3, extent: Vector3, color: Color) -> MeshInstance3D:
+	var mesh = SphereMesh.new(); mesh.radial_segments = 12; mesh.rings = 6
+	var node = MeshInstance3D.new(); node.mesh = mesh; node.material_override = material(color)
+	parent.add_child(node); node.position = at; node.scale = extent
+	return node
+
+func sign3d(parent: Node3D, at: Vector3, text: String, pixels: int = 44) -> Label3D:
+	var l = Label3D.new(); l.text = text; l.font = label_font; l.font_size = pixels
+	l.pixel_size = .04; l.outline_size = 6; l.modulate = Color("e1f5f0")
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = false; parent.add_child(l); l.position = at
+	return l
+
+func flush_static() -> void:
+	for key in static_groups:
+		var multi = MultiMesh.new(); multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = BoxMesh.new(); multi.instance_count = static_groups[key].size()
+		for i in range(multi.instance_count): multi.set_instance_transform(i,static_groups[key][i])
+		var node = MultiMeshInstance3D.new(); node.multimesh = multi; node.material_override = material(Color(key))
+		scene.add_child(node)
+	static_groups.clear()
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	clip_contents = true
+	var container = SubViewportContainer.new(); container.stretch = true
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(container)
+	viewport = SubViewport.new(); viewport.size = Vector2i(1000,600)
+	viewport.own_world_3d = true; viewport.handle_input_locally = false
+	viewport.msaa_3d = Viewport.MSAA_DISABLED
+	container.add_child(viewport)
+	scene = Node3D.new(); viewport.add_child(scene)
+	var world_env = WorldEnvironment.new(); environment = Environment.new()
+	environment.background_mode = Environment.BG_COLOR; environment.background_color = Color("8ac9d6")
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("c6e1ea"); environment.ambient_light_energy = .65
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world_env.environment = environment; scene.add_child(world_env)
+	sunlight = DirectionalLight3D.new(); sunlight.rotation_degrees = Vector3(-48,-32,0)
+	sunlight.light_color = Color("fff1d1"); sunlight.light_energy = 1.3
+	# No realtime shadows: broad compatibility and bounded mobile rendering cost.
+	sunlight.shadow_enabled = false; scene.add_child(sunlight)
+	camera = Camera3D.new(); camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.far = 800; scene.add_child(camera); camera.current = true
+	_build_world(); flush_static(); _make_people(); _update_camera()
+	print("SKYPORT_3D_READY")
+
+func _build_world() -> void:
+	# Coastal terrain, retaining walls, shoreline and a pair of independent runways.
+	box(scene,Vector3(0,-2,0),Vector3(430,2,330),Color("398da8"),true)
+	box(scene,Vector3(0,-.8,-5),Vector3(246,2,196),Color("709d88"),true)
+	box(scene,Vector3(0,-.5,92),Vector3(250,2,3),Color("d8cfad"),true)
+	box(scene,Vector3(0,.2,2),Vector3(205,.4,52),Color("82989d"),true)
+	_runway(scene,43,0)
+	second_strip = Node3D.new(); scene.add_child(second_strip); _runway(second_strip,76,1)
+	# Open-roof arrivals hall: every passenger processing zone remains visible.
+	box(scene,Vector3(0,.2,-45),Vector3(193,.6,57),Color("e0d9c8"),true)
+	for x in [-98.0,98.0]: box(scene,Vector3(x,3.5,-44),Vector3(1.2,7,58),Color("e7e8d9"),true)
+	box(scene,Vector3(0,2.2,-17),Vector3(195,4.4,1.1),Color("467c8b"),true)
+	for x in range(-92,98,8):
+		box(scene,Vector3(x,3,-17),Vector3(.6,7,1.5),Color("e0e8de"),true)
+	# Architectural canopy on the west wing, roofless central hall is deliberate cutaway.
+	box(scene,Vector3(-82,8,-44),Vector3(27,1,57),Color("f4eee0"),true)
+	for x in range(-90,98,16):
+		box(scene,Vector3(x,1,-67),Vector3(1.3,2,8),Color("779e91"),true)
+		box(scene,Vector3(x,1.6,-67),Vector3(6,1.1,3),Color("5d998d"),true)
+	# Passport kiosks and queue islands.
+	for i in range(8):
+		var x = -68 + i*18
+		box(scene,Vector3(x,1.4,-32),Vector3(5,2.8,2),Color("1c6a78"),true)
+		box(scene,Vector3(x,3,-32),Vector3(2,1.6,.4),Color("71d7c8"),true)
+		for j in range(3): box(scene,Vector3(x-3,.7,-24-j*2),Vector3(.2,1.4,.2),Color("bcac7c"),true)
+	# Four baggage carousels: dark belt, bright center and moving luggage.
+	for x in [-63,-21,21,63]:
+		box(scene,Vector3(x,.8,-48),Vector3(24,1.6,7),Color("334d5a"),true)
+		box(scene,Vector3(x,1.1,-48),Vector3(18,1.4,3),Color("acb8b1"),true)
+		for j in range(6): box(scene,Vector3(x-10+j*4,1.7,-45.5),Vector3(.7,.8,1),Color("cfaf79"),true)
+	sign3d(scene,Vector3(0,9,-19),"ترمینال ورودی | گذرنامه",48)
+	sign3d(scene,Vector3(0,8,-51),"تحویل چمدان",42)
+	# Conveyor luggage is animated with one instanced draw call.
+	conveyor_bags = MultiMeshInstance3D.new()
+	var luggage = MultiMesh.new(); luggage.transform_format = MultiMesh.TRANSFORM_3D
+	luggage.mesh = BoxMesh.new(); luggage.instance_count = 32
+	conveyor_bags.multimesh = luggage; conveyor_bags.material_override = material(Color("b68059")); scene.add_child(conveyor_bags)
+	for i in range(6):
+		var x = GATES[i]
+		# Guide lines, jet bridge, and a clearly numbered stand.
+		box(scene,Vector3(x,.5,1),Vector3(.35,.1,26),Color("f5d37b"),true)
+		box(scene,Vector3(x-6,2.7,-10),Vector3(3,3,14),Color("c9d7ce"),true)
+		box(scene,Vector3(x-3,2.7,-4),Vector3(7,3,3),Color("478c98"),true)
+		var marker = sign3d(scene,Vector3(x,1,15),"جایگاه "+str(i+1),28); gate_markers.append(marker)
+	# Hangar and service depot; facade reflects the engine/cabin upgrade levels.
+	box(scene,Vector3(-105,5,6),Vector3(16,10,33),Color("adc4bc"),true)
+	box(scene,Vector3(-96,3,8),Vector3(.4,6,18),Color("365c70"),true)
+	sign3d(scene,Vector3(-106,14,7),"آشیانه",32)
+	# Control tower.
+	box(scene,Vector3(106,10,-25),Vector3(5,20,5),Color("e8dbbb"),true)
+	box(scene,Vector3(106,21,-25),Vector3(12,4,12),Color("275b6b"),true)
+	box(scene,Vector3(106,24,-25),Vector3(13,1,13),Color("e5dfc9"),true)
+	terminal_tower = Node3D.new(); scene.add_child(terminal_tower)
+	box(terminal_tower,Vector3(85,7,-59),Vector3(16,14,16),Color("afcac5"))
+	# Road, bus bays, elevated metro and city skyline.
+	box(scene,Vector3(0,.4,-81),Vector3(242,.6,16),Color("314f60"),true)
+	for x in range(-115,115,8): box(scene,Vector3(x,.78,-81),Vector3(4,.05,.25),Color("f6eac7"),true)
+	for i in range(12): box(scene,Vector3(-7+i*1.2,.8,-76),Vector3(.65,.06,5),Color("e5e8d5"),true)
+	for i in range(3):
+		var x = -55+i*55
+		box(scene,Vector3(x,3,-73),Vector3(17,.7,5),Color("619c9c"),true)
+		sign3d(scene,Vector3(x,8,-73),["تاکسی","مینی‌بوس","مترو"][i],32)
+	metro_station = Node3D.new(); scene.add_child(metro_station)
+	for x in range(-115,116,20): box(metro_station,Vector3(x,3,-95),Vector3(1,6,2),Color("aebeb8"))
+	box(metro_station,Vector3(0,6,-95),Vector3(250,1,5),Color("a4baba"))
+	for z in [-96.5,-93.5]: box(metro_station,Vector3(0,6.7,z),Vector3(249,.2,.2),Color("314b61"))
+	metro_train = Node3D.new(); metro_station.add_child(metro_train)
+	for i in range(3):
+		box(metro_train,Vector3(i*12,8,-95),Vector3(11,3,3.7),Color("5cc1ba"))
+		box(metro_train,Vector3(i*12,8.6,-92.95),Vector3(9,1.2,.2),Color("204f68"))
+	for i in range(20):
+		var x = -130+i*14; var height = 7+(i*13)%20
+		box(scene,Vector3(x,height*.5,-122-(i%3)*7),Vector3(9,height,9),Color("64979f"),true)
+	# Planted promenades, edge lights, fenced perimeter, airport access.
+	for i in range(36):
+		var x = -115+(i%18)*13; var z = -102 if i<18 else 91
+		box(scene,Vector3(x,1.5,z),Vector3(.6,3,.6),Color("796a52"),true)
+		box(scene,Vector3(x,4,z),Vector3(4,4.6,4),Color("3c8271"),true)
+	for i in range(8):
+		var car = _vehicle(Color("efc36e") if i%2==0 else Color("dae7d4"),i%2!=0)
+		scene.add_child(car); transit.append(car)
+
+func _runway(parent: Node3D, z: float, index: int) -> void:
+	var batching = parent == scene
+	box(parent,Vector3(0,.25,z),Vector3(220,.4,15),Color("263f50"),batching)
+	for x in range(-102,104,12): box(parent,Vector3(x,.5,z),Vector3(5,.05,.4),Color("f4efdf"),batching)
+	for x in [-104,104]:
+		for j in range(5): box(parent,Vector3(x,.5,z-5+j*2.5),Vector3(5,.05,1),Color("e0e8d7"),batching)
+	for x in range(-106,110,10):
+		for edge in [-7,7]: box(parent,Vector3(x,.7,z+edge),Vector3(.5,.3,.5),Color("95ebd2"),batching)
+	sign3d(parent,Vector3(0,2,z+10),"باند "+str(index+1)+"  |  ۰۹ / ۲۷",30)
+	# Independent feeder taxi lane from each runway to apron.
+	box(parent,Vector3(-87,.2,(z+22)*.5),Vector3(9,.3,z-22),Color("71898c"),batching)
+
+func _vehicle(color: Color, large: bool = false) -> Node3D:
+	var n = Node3D.new()
+	var length = 6.0 if large else 3.5
+	box(n,Vector3(0,1,0),Vector3(length,1.4,2),color)
+	box(n,Vector3(0,2,0),Vector3(length*.65,.8,1.8),Color("286276"))
+	for x in [-length*.32,length*.32]:
+		for z in [-1,1]: box(n,Vector3(x,.5,z),Vector3(.7,.9,.35),Color("233c49"))
+	return n
+
+func _airplane(f: Dictionary) -> Node3D:
+	var n = Node3D.new()
+	var white = Color("edf0dd"); var accent = Color(str(f.color))
+	# Longitudinal axis is X; ellipsoid fuselage, swept wing meshes, tail and engines.
+	sphere(n,Vector3(0,2.2,0),Vector3(9,1.4,1.4),white)
+	sphere(n,Vector3(3.5,2.5,0),Vector3(2.3,.6,1.25),Color("3a6f84"))
+	_wings(n,accent)
+	box(n,Vector3(-6.2,4,0),Vector3(2.3,4,.55),accent)
+	box(n,Vector3(-5.9,2.5,0),Vector3(2.8,.25,7),white)
+	for z in [-3.5,3.5]:
+		sphere(n,Vector3(.2,1.6,z),Vector3(1.8,.85,.85),Color("bfd0cf"))
+		box(n,Vector3(-2.6,.5,z*.35),Vector3(1.2,.8,.6),Color("344853"))
+	for i in range(9): box(n,Vector3(-4.5+i,2.65,1.2),Vector3(.3,.45,.1),Color("356776"))
+	box(n,Vector3(4.7,.5,0),Vector3(.6,1,.6),Color("344853"))
+	if f.wide: n.scale = Vector3.ONE*1.22
+	sign3d(n,Vector3(0,7,0),str(f.code),24)
+	return n
+
+func _wings(n: Node3D, color: Color) -> void:
+	var vertices = PackedVector3Array()
+	for side in [-1.0,1.0]:
+		var a = Vector3(2.8,2.1,side*.6); var b = Vector3(-3.5,2.1,side*9.5); var c = Vector3(-4,2.1,side*.7)
+		vertices.append_array(PackedVector3Array([a,b,c,c,b,a]))
+	var arrays = []; arrays.resize(Mesh.ARRAY_MAX); arrays[Mesh.ARRAY_VERTEX] = vertices
+	var mesh = ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var m = material(color).duplicate(); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var wings = MeshInstance3D.new(); wings.mesh = mesh; wings.material_override = m; n.add_child(wings)
+
+func _make_people() -> void:
+	for kind in range(3):
+		var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
+		if kind==1:
+			var head = SphereMesh.new(); head.radial_segments=8; head.rings=4; mm.mesh=head
+		else: mm.mesh = BoxMesh.new()
+		mm.instance_count = MAX_PEOPLE; mm.visible_instance_count = 0
+		var node = MultiMeshInstance3D.new(); node.multimesh = mm
+		var m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = .9
+		node.material_override = m; scene.add_child(node)
+		if kind==0: passenger_body=node
+		elif kind==1: passenger_head=node
+		else: passenger_bags=node
+
+func passenger_position(batch: Dictionary) -> Vector3:
+	var x = GATES[clampi(int(batch.gate),0,5)] + (int(batch.index)%3-1)*1.4
+	var t = clampf(float(batch.time)/float(batch.duration),0,1)
+	var desk = -68.0+(int(batch.index)%8)*18
+	match str(batch.stage):
+		"deplane": return Vector3(x,0,-3).lerp(Vector3(desk,0,-24),t)
+		"passport_queue": return Vector3(desk,0,-25+(int(batch.index)/8)*2)
+		"passport": return Vector3(desk,0,-28).lerp(Vector3(desk,0,-35),t)
+		"baggage_wait": return Vector3(-63+(int(batch.index)%4)*42,0,-40)
+		"baggage":
+			return Vector3(-63+(int(batch.index)%4)*42,0,-40).lerp(Vector3(-63+(int(batch.index)%4)*42,0,-53),t)
+		"curb": return Vector3(x,0,-55).lerp(Vector3(-55+["taxi","minibus","metro"].find(str(batch.route))*55,0,-70),t)
+		"transport": return Vector3(-55+["taxi","minibus","metro"].find(str(batch.route))*55,0,-70)
+	return Vector3(0,-100,0)
+
+func _draw_people() -> void:
+	var count = 0
+	for batch in sim.passenger_batches:
+		if batch.stage == "exited" or float(batch.time)<0 or count>=MAX_PEOPLE: continue
+		var pos = passenger_position(batch)
+		var bob = 0.0 if reduced_motion else sin(clock*7+count)*.1
+		passenger_body.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.8,1.4,.6)),pos+Vector3(0,1.1+bob,0)))
+		passenger_head.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.52,.38,.52)),pos+Vector3(0,2+bob,0)))
+		var carrying = batch.stage in ["curb","transport"]
+		passenger_bags.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.55,.7,.5) if carrying else Vector3.ZERO),pos+Vector3(.7,.4,0)))
+		passenger_body.multimesh.set_instance_color(count,Color(["e9b364","64b9bb","b087ae","e0d9c4"][count%4]))
+		passenger_head.multimesh.set_instance_color(count,Color("e7be9b"))
+		passenger_bags.multimesh.set_instance_color(count,Color("294c64"))
+		count += 1
+	for node in [passenger_body,passenger_head,passenger_bags]: node.multimesh.visible_instance_count=count
+
+func plane_position(f: Dictionary) -> Vector3:
+	var t = float(f.progress); var gx = GATES[clampi(int(f.gate),0,5)]
+	var rz = 43.0 + 33.0*int(f.get("runway",0))
+	match str(f.state):
+		"holding": return Vector3(-112+sin(clock*.18+int(f.id))*20,24,-5+cos(clock*.18+int(f.id))*15)
+		"landing": return Vector3(-140,22,rz).lerp(Vector3(75,0,rz),t)
+		"taxi_in":
+			if t<.35: return Vector3(75,0,rz).lerp(Vector3(-87,0,rz),t/.35)
+			if t<.65: return Vector3(-87,0,rz).lerp(Vector3(gx,0,21),(t-.35)/.3)
+			return Vector3(gx,0,21).lerp(Vector3(gx,0,0),(t-.65)/.35)
+		"gate", "ready": return Vector3(gx,0,0)
+		"taxi_out":
+			if t<.4: return Vector3(gx,0,0).lerp(Vector3(gx,0,22),t/.4)
+			return Vector3(gx,0,22).lerp(Vector3(-100,0,rz),(t-.4)/.6)
+		"takeoff": return Vector3(-100,0,rz).lerp(Vector3(150,28,rz),t)
+	return Vector3(0,-100,0)
+
+func _process(delta: float) -> void:
+	if sim==null or not is_instance_valid(camera): return
+	clock += minf(delta,.1)
+	environment.background_color = Color("112e49") if night else Color("8ac9d6")
+	environment.ambient_light_energy = .5 if night else .75
+	sunlight.light_energy = .4 if night else 1.3
+	second_strip.visible = sim.runways==2
+	metro_station.visible = sim.transport_level>=2
+	terminal_tower.scale.y = 1.0+(sim.terminal-1)*.3
+	for i in range(gate_markers.size()):
+		gate_markers[i].modulate = Color("88f1d2") if i<sim.gates else Color("60777b")
+	for f in sim.flights:
+		var id = int(f.id)
+		if f.state in ["departed","diverted"]:
+			if planes.has(id): planes[id].queue_free(); planes.erase(id)
+			if trucks.has(id): trucks[id].queue_free(); trucks.erase(id)
+			continue
+		if not planes.has(id):
+			var n = _airplane(f); scene.add_child(n); planes[id]=n
+		var plane = planes[id]
+		var pos = plane_position(f); var direction = pos-plane.position
+		if direction.length()>.02: plane.rotation.y = -atan2(direction.z,direction.x)
+		if f.state in ["gate","ready"]: plane.rotation.y = PI*.5
+		plane.position = pos
+		# A baggage tractor actually travels to the aircraft while unloading;
+		# luggage train returns to the arrivals carousel when the job completes.
+		if f.state in ["gate","ready"]:
+			if not trucks.has(id):
+				var truck = _vehicle(Color("eab467")); scene.add_child(truck); trucks[id]=truck
+				for j in range(2): box(truck,Vector3(-4-j*2.5,.8,0),Vector3(2,1,1.7),Color("bd9c6b"))
+			var remaining = float(f.services.bags)
+			var progress = 0.0 if remaining==0 else (clampf(1-remaining/16,0,1) if remaining>0 else 1.0)
+			var start = Vector3(-100,0,-40); var end = Vector3(GATES[int(f.gate)]+7,0,1)
+			trucks[id].position = start.lerp(end,progress*2 if progress<.5 else 2-progress*2)
+			trucks[id].visible = remaining>=0
+	_draw_people()
+	for i in range(transit.size()):
+		var car = transit[i]
+		car.position = Vector3(fposmod(clock*(3.0+i*.3)+i*31,255)-128,0,-78 if i%2==0 else -84)
+		car.rotation.y = 0 if i%2==0 else PI
+	metro_train.position.x = fposmod(clock*6,310)-180
+	for i in range(32):
+		var center = -63.0+(i/8)*42
+		var phase = fposmod(clock*1.8+(i%8)*6.5,52)
+		var at: Vector3
+		if phase<20: at=Vector3(center-10+phase,1.9,-45)
+		elif phase<26: at=Vector3(center+10,1.9,-45-(phase-20))
+		elif phase<46: at=Vector3(center+10-(phase-26),1.9,-51)
+		else: at=Vector3(center-10,1.9,-51+(phase-46))
+		conveyor_bags.multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(1,.8,.7)),at))
+	_update_camera()
+
+func _update_camera() -> void:
+	var direction = Vector3(sin(yaw)*.85,.86,cos(yaw)*1.05)
+	camera.position = focus+direction*165
+	camera.look_at(focus); camera.size=zoom
+
+func view_zone(index: int) -> void:
+	camera_mode = index
+	focus = [Vector3(0,0,-7),Vector3(0,0,-36),Vector3(0,0,-79),Vector3(0,0,46)][clampi(index,0,3)]
+	zoom = 170 if index==0 else (78 if index==1 else 110)
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		zoom = clampf(zoom/event.factor,45,220); accept_event()
+	elif event is InputEventMouseButton:
+		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom=maxf(45,zoom-8)
+		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom=minf(220,zoom+8)
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed: drag_start=event.position; dragged=false
+			elif not dragged: _pick(event.position)
+	elif event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+		if event.position.distance_to(drag_start)>8: dragged=true
+		if dragged:
+			focus.x -= event.relative.x*.12; focus.z -= event.relative.y*.12
+			focus.x=clampf(focus.x,-100,100); focus.z=clampf(focus.z,-90,70)
+
+func _pick(point: Vector2) -> void:
+	var mapped = point / size * Vector2(viewport.size)
+	for f in sim.active_flights():
+		var projected = camera.unproject_position(plane_position(f)+Vector3(0,2,0))
+		if projected.distance_to(mapped)<26:
+			flight_tapped.emit(int(f.id)); return
+	for i in range(6):
+		var projected = camera.unproject_position(Vector3(GATES[i],0,2))
+		if projected.distance_to(mapped)<25: gate_tapped.emit(i); return
