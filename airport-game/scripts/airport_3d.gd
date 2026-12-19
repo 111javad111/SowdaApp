@@ -1,5 +1,8 @@
 extends Control
 ## Real mesh-based 3D world. Geometry is original, generated locally; no flat-map illusion.
+signal walk_changed(active: bool)
+const WalkMath=preload("res://scripts/walk_math.gd")
+const WalkHUD=preload("res://scripts/walk_hud.gd")
 signal flight_tapped(id: int)
 signal gate_tapped(index: int)
 var sim: AirportSimulation
@@ -32,6 +35,33 @@ var yaw: float = -.48
 var zoom: float = 125.0
 var focus: Vector3 = Vector3(0,0,-7)
 var camera_mode: int = 0
+var first_person: bool = false
+var walk_paused: bool = false
+var walker=WalkMath.new()
+var walk_position=Vector2(0,-42)
+var look_yaw: float = 0.0
+var look_pitch: float = -.08
+var move_stick=Vector2.ZERO
+var move_touch: int = -1
+var look_touch: int = -1
+var mouse_look: bool = false
+var mouse_move: bool = false
+var walk_hud: Control
+var walk_zone: int = 0
+var walk_distance: float = 0
+var _walk_log_distance: float = 0
+var _people_clock: float = 1
+var _ground_clock: float = 1
+var people_drawn: int = 0
+var people_full_detail: int = 0
+var instance_writes: int = 0
+var pedestrian_updates: int = 0
+var top_static: Array = []
+var walk_static: Array = []
+var detail_nodes: Array = []
+const WALK_ZONES=[Vector2(0,-42),Vector2(0,-23),Vector2(0,-53),Vector2(0,8),Vector2(0,-70),Vector2(57,-94)]
+const WALK_NAMES=["سالن ورود","گذرنامه","تحویل چمدان","محوطهٔ جایگاه‌ها","ایستگاه شهر","سکوی مترو"]
+const BODY_COLORS=[Color("e9b364"),Color("64b9bb"),Color("b087ae"),Color("e0d9c4")]
 var drag_start: Vector2
 var dragged: bool = false
 var label_font = preload("res://assets/Vazirmatn-Bold.ttf")
@@ -46,7 +76,9 @@ func material(color: Color) -> StandardMaterial3D:
 		materials[key] = m
 	return materials[key]
 
-func box(parent: Node3D, at: Vector3, extent: Vector3, color: Color, batch: bool = false) -> MeshInstance3D:
+func box(parent: Node3D, at: Vector3, extent: Vector3, color: Color, batch: bool = false, solid: bool = true) -> MeshInstance3D:
+	if solid and extent.y>=.7 and at.y-extent.y*.5<=2.4 and at.y+extent.y*.5>=1.0 and parent==scene:
+		walker.add_obstacle(Rect2(Vector2(at.x-extent.x*.5,at.z-extent.z*.5),Vector2(extent.x,extent.z)))
 	if batch:
 		var key = color.to_html()
 		if not static_groups.has(key): static_groups[key] = []
@@ -67,16 +99,32 @@ func sign3d(parent: Node3D, at: Vector3, text: String, pixels: int = 44) -> Labe
 	var l = Label3D.new(); l.text = text; l.font = label_font; l.font_size = pixels
 	l.pixel_size = .055; l.outline_size = 8; l.modulate = Color("e1f5f0")
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.visibility_range_end=95
 	l.no_depth_test = false; parent.add_child(l); l.position = at
 	return l
 
+func make_static_batch(transforms: Array, color: Color) -> MultiMeshInstance3D:
+	var multi=MultiMesh.new(); multi.transform_format=MultiMesh.TRANSFORM_3D
+	multi.mesh=BoxMesh.new(); multi.instance_count=transforms.size()
+	for i in range(multi.instance_count): multi.set_instance_transform(i,transforms[i])
+	var node=MultiMeshInstance3D.new(); node.multimesh=multi; node.material_override=material(color)
+	scene.add_child(node); return node
+
 func flush_static() -> void:
+	# Overview uses global material batches. Perspective uses 40 m spatial batches,
+	# so Godot's frustum culler can reject a district rather than one giant AABB.
 	for key in static_groups:
-		var multi = MultiMesh.new(); multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = BoxMesh.new(); multi.instance_count = static_groups[key].size()
-		for i in range(multi.instance_count): multi.set_instance_transform(i,static_groups[key][i])
-		var node = MultiMeshInstance3D.new(); node.multimesh = multi; node.material_override = material(Color(key))
-		scene.add_child(node)
+		top_static.append(make_static_batch(static_groups[key],Color(key)))
+		var tiles={}
+		for transform in static_groups[key]:
+			var extent=transform.basis.get_scale()
+			var tile=Vector2i(floori(transform.origin.x/40),floori(transform.origin.z/40)) if maxf(extent.x,extent.z)<40 else Vector2i(999,999)
+			if not tiles.has(tile): tiles[tile]=[]
+			tiles[tile].append(transform)
+		for tile in tiles:
+			var node=make_static_batch(tiles[tile],Color(key)); node.visible=false
+			if tile!=Vector2i(999,999): node.visibility_range_end=110; node.visibility_range_end_margin=8
+			walk_static.append(node)
 	static_groups.clear()
 
 func _ready() -> void:
@@ -116,7 +164,12 @@ func _build_world() -> void:
 	# Open-roof arrivals hall: every passenger processing zone remains visible.
 	box(scene,Vector3(0,.2,-45),Vector3(193,.6,57),Color("e0d9c8"),true)
 	for x in [-98.0,98.0]: box(scene,Vector3(x,3.5,-44),Vector3(1.2,7,58),Color("e7e8d9"),true)
-	box(scene,Vector3(0,2.2,-17),Vector3(195,4.4,1.1),Color("467c8b"),true)
+	# Two genuine door openings in both rendered geometry and analytic collision.
+	for section in [[-62,70],[0,38],[62,70]]:
+		box(scene,Vector3(section[0],2.2,-17),Vector3(section[1],4.4,1.1),Color("467c8b"),true)
+	for x in [-23,23]:
+		box(scene,Vector3(x,5,-17),Vector3(8,1,1.1),Color("88bbae"),true)
+		sign3d(scene,Vector3(x,5.8,-17),"ورود / خروج",24)
 	for x in range(-92,98,8):
 		box(scene,Vector3(x,3,-17),Vector3(.6,7,1.5),Color("e0e8de"),true)
 	# Architectural canopy on the west wing, roofless central hall is deliberate cutaway.
@@ -180,6 +233,7 @@ func _build_world() -> void:
 	box(scene,Vector3(106,24,-25),Vector3(13,1,13),Color("e5dfc9"),true)
 	terminal_tower = Node3D.new(); scene.add_child(terminal_tower)
 	box(terminal_tower,Vector3(85,7,-59),Vector3(16,14,16),Color("afcac5"))
+	walker.add_obstacle(Rect2(77,-67,16,16))
 	# Road, bus bays, elevated metro and city skyline.
 	box(scene,Vector3(0,.4,-81),Vector3(242,.6,16),Color("314f60"),true)
 	for x in range(-115,115,8): box(scene,Vector3(x,.78,-81),Vector3(4,.05,.25),Color("f6eac7"),true)
@@ -196,7 +250,7 @@ func _build_world() -> void:
 	for i in range(3):
 		box(metro_train,Vector3(i*12,8,-95),Vector3(11,3,3.7),Color("5cc1ba"))
 		box(metro_train,Vector3(i*12,8.6,-92.95),Vector3(9,1.2,.2),Color("204f68"))
-	for i in range(12): box(scene,Vector3(57,0.3+i*.5,-73-i*1.6),Vector3(4,.6+i,1.5),Color("b4c8be"),true)
+	for i in range(12): box(metro_station,Vector3(57,0.3+i*.5,-73-i*1.6),Vector3(4,.6+i,1.5),Color("b4c8be"),false,false)
 	boarding_taxi=_vehicle(Color("f3bc4d")); scene.add_child(boarding_taxi)
 	box(boarding_taxi,Vector3(0,2.6,0),Vector3(.9,.4,.6),Color("fff3d1"))
 	boarding_bus=_vehicle(Color("9dd5c9"),true); scene.add_child(boarding_bus)
@@ -300,30 +354,37 @@ func passenger_position(batch: Dictionary) -> Vector3:
 	return Vector3(0,-100,0)
 
 func _draw_people() -> void:
-	var count = 0
+	var count=0; var detailed=0; instance_writes=0; pedestrian_updates+=1
 	for batch in sim.passenger_batches:
-		if batch.stage == "exited" or float(batch.time)<0 or count>=MAX_PEOPLE: continue
-		# The second half of boarding is spent inside the vehicle.
+		if batch.stage=="exited" or float(batch.time)<0 or count>=MAX_PEOPLE: continue
 		if batch.stage=="transport" and float(batch.time)>float(batch.duration)*.5: continue
-		var pos = passenger_position(batch)
-		var bob = 0.0 if reduced_motion else sin(clock*7+count)*.1
+		var pos=passenger_position(batch)
+		var tier=WalkMath.detail_tier(pos,camera.position,first_person)
+		if tier==0: continue
+		var bob=0.0 if reduced_motion else sin(clock*7+count)*.1
 		passenger_body.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.8,1.1,.6)),pos+Vector3(0,1.35+bob,0)))
 		passenger_head.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.52,.38,.52)),pos+Vector3(0,2.15+bob,0)))
-		var carrying = batch.stage in ["curb","transport"]
+		var carrying=batch.stage in ["curb","transport"]
 		passenger_bags.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.55,.7,.5) if carrying else Vector3.ZERO),pos+Vector3(.7,.4,0)))
-		passenger_body.multimesh.set_instance_color(count,Color(["e9b364","64b9bb","b087ae","e0d9c4"][count%4]))
+		passenger_body.multimesh.set_instance_color(count,BODY_COLORS[count%4])
 		passenger_head.multimesh.set_instance_color(count,Color("e7be9b"))
-		passenger_bags.multimesh.set_instance_color(count,Color("294c64"))
-		var walking=batch.stage in ["deplane","passport","baggage","curb"] and not reduced_motion
-		for j in range(4):
-			var side=-1.0 if j%2==0 else 1.0
-			var swing=sin(clock*8+count+side*PI*.5)*.2 if walking else 0.0
-			var limb_scale=Vector3(.22,.8,.26) if j<2 else Vector3(.2,.75,.25)
-			var limb_pos=Vector3(side*.23,.45,swing) if j<2 else Vector3(side*.52,1.3,-swing)
-			limbs[j].multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(limb_scale),pos+limb_pos))
-			limbs[j].multimesh.set_instance_color(count,Color("364d61") if j<2 else Color("d6ad89"))
-		count += 1
-	for node in [passenger_body,passenger_head,passenger_bags]+limbs: node.multimesh.visible_instance_count=count
+		passenger_bags.multimesh.set_instance_color(count,Color("294c64")); instance_writes+=6
+		if tier==2:
+			var walking=batch.stage in ["deplane","passport","baggage","curb"] and not reduced_motion
+			# cos(theta) and its negation replace four phase-shifted sine evaluations.
+			var stride=cos(clock*8+count)*.2 if walking else 0.0
+			for j in range(4):
+				var side=-1.0 if j%2==0 else 1.0
+				var swing=stride*side
+				var limb_scale=Vector3(.22,.8,.26) if j<2 else Vector3(.2,.75,.25)
+				var limb_pos=Vector3(side*.23,.45,swing) if j<2 else Vector3(side*.52,1.3,-swing)
+				limbs[j].multimesh.set_instance_transform(detailed,Transform3D(Basis.from_scale(limb_scale),pos+limb_pos))
+				limbs[j].multimesh.set_instance_color(detailed,Color("364d61") if j<2 else Color("d6ad89")); instance_writes+=2
+			detailed+=1
+		count+=1
+	for node in [passenger_body,passenger_head,passenger_bags]: node.multimesh.visible_instance_count=count
+	for node in limbs: node.multimesh.visible_instance_count=detailed
+	people_drawn=count; people_full_detail=detailed
 
 func plane_position(f: Dictionary) -> Vector3:
 	var t = float(f.progress); var gx = GATES[clampi(int(f.gate),0,5)]
@@ -345,6 +406,9 @@ func plane_position(f: Dictionary) -> Vector3:
 func _process(delta: float) -> void:
 	if sim==null or not is_instance_valid(camera): return
 	clock += minf(delta,.1)
+	if first_person: _step_walk(delta)
+	_update_camera()
+	_people_clock+=delta; _ground_clock+=delta
 	environment.background_color = Color("112e49") if night else Color("8ac9d6")
 	environment.ambient_light_energy = .3 if night else .38
 	sunlight.light_energy = .45 if night else .95
@@ -381,7 +445,12 @@ func _process(delta: float) -> void:
 			trucks[id].position = start.lerp(end,progress*2 if progress<.5 else 2-progress*2)
 			trucks[id].visible = remaining>=0
 			trucks[id].get_node("Luggage").visible = progress>=.5
-	_draw_people()
+	if _people_clock>=(.05 if first_person else .083333):
+		_people_clock=0; _draw_people()
+	if _ground_clock>=.1:
+		_ground_clock=0; _animate_ground()
+
+func _animate_ground() -> void:
 	for i in range(transit.size()):
 		var car = transit[i]
 		car.position = Vector3(fposmod(clock*(3.0+i*.3)+i*31,255)-128,0,-78 if i%2==0 else -84)
@@ -410,6 +479,11 @@ func _process(delta: float) -> void:
 	_update_camera()
 
 func _update_camera() -> void:
+	if first_person:
+		camera.projection=Camera3D.PROJECTION_PERSPECTIVE; camera.fov=75; camera.near=.08; camera.far=155
+		camera.position=Vector3(walk_position.x,WalkMath.floor_height(walk_position,sim.transport_level>=2)+1.75,walk_position.y)
+		camera.rotation=Vector3(look_pitch,look_yaw,0); return
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL; camera.far=800; camera.near=.1
 	var direction = Vector3(sin(yaw)*.85,.86,cos(yaw)*1.05)
 	camera.position = focus+direction*165
 	camera.look_at(focus); camera.size=zoom
@@ -420,6 +494,18 @@ func view_zone(index: int) -> void:
 	zoom = 125 if index==0 else (43 if index==1 else 86)
 
 func _gui_input(event: InputEvent) -> void:
+	if first_person:
+		if walk_paused or event.device==InputEvent.DEVICE_ID_EMULATION: return
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				mouse_move=event.position.x<size.x*.3 and event.position.y>size.y*.5
+				mouse_look=not mouse_move
+				if mouse_move: _set_stick(event.position)
+			else: mouse_move=false; mouse_look=false; move_stick=Vector2.ZERO
+		elif event is InputEventMouseMotion:
+			if mouse_move: _set_stick(event.position)
+			elif mouse_look: turn_look(event.relative)
+		accept_event(); return
 	if event is InputEventMagnifyGesture:
 		zoom = clampf(zoom/event.factor,45,220); accept_event()
 	elif event is InputEventMouseButton:
@@ -443,3 +529,84 @@ func _pick(point: Vector2) -> void:
 	for i in range(6):
 		var projected = camera.unproject_position(Vector3(GATES[i],0,2))
 		if projected.distance_to(mapped)<25: gate_tapped.emit(i); return
+
+func enter_walk() -> void:
+	if first_person: return
+	first_person=true; walk_zone=0; walk_position=WALK_ZONES[0]; look_yaw=0; look_pitch=-.08
+	walk_distance=0; _walk_log_distance=0; reset_walk_input()
+	for node in top_static: node.hide()
+	for node in walk_static: node.show()
+	walk_hud=WalkHUD.new(); walk_hud.world=self
+	add_child(walk_hud); walk_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	walk_changed.emit(true); _update_camera(); _people_clock=1
+	print("SKYPORT_WALK entered")
+	_log_walk_controls.call_deferred()
+
+func exit_walk() -> void:
+	if not first_person: return
+	first_person=false; reset_walk_input()
+	if is_instance_valid(walk_hud): walk_hud.queue_free()
+	for node in top_static: node.show()
+	for node in walk_static: node.hide()
+	_update_camera(); _people_clock=1; walk_changed.emit(false)
+	print("SKYPORT_WALK exited")
+
+func next_walk_zone() -> void:
+	walk_zone=(walk_zone+1)%WALK_ZONES.size()
+	if walk_zone==5 and sim.transport_level<2: walk_zone=0
+	walk_position=WALK_ZONES[walk_zone]; look_yaw=0; look_pitch=-.08
+	reset_walk_input(); _update_camera()
+	walk_hud.heading.text=WALK_NAMES[walk_zone]+" | اول‌شخص"
+	print("SKYPORT_WALK zone ",walk_zone)
+
+func reset_walk_input() -> void:
+	move_stick=Vector2.ZERO; move_touch=-1; look_touch=-1; mouse_move=false; mouse_look=false
+
+func turn_look(relative: Vector2) -> void:
+	look_yaw=wrapf(look_yaw-relative.x*.004,-PI,PI)
+	look_pitch=clampf(look_pitch-relative.y*.003,-1.15,1.15)
+
+func _set_stick(point: Vector2) -> void:
+	move_stick=((point-Vector2(108,size.y-108))/58).limit_length(1)
+
+func _step_walk(delta: float) -> void:
+	if walk_paused: reset_walk_input(); return
+	var keys=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+	var motion=WalkMath.movement(move_stick+keys,look_yaw,delta)
+	var next=walker.move_circle(walk_position,motion)
+	walk_distance+=next.distance_to(walk_position); walk_position=next
+	if walk_distance-_walk_log_distance>=.25:
+		_walk_log_distance=walk_distance
+		print("SKYPORT_WALK moved ",snappedf(walk_distance,.01))
+
+func _input(event: InputEvent) -> void:
+	if not first_person or walk_paused: return
+	if event is InputEventScreenTouch:
+		if event.device==InputEvent.DEVICE_ID_EMULATION: return
+		var point=get_global_transform_with_canvas().affine_inverse()*event.position
+		if event.pressed:
+			if point.y<90: return
+			if point.x<size.x*.3 and point.y>size.y*.5 and move_touch==-1:
+				move_touch=event.index; _set_stick(point)
+			elif look_touch==-1: look_touch=event.index
+		else:
+			if event.index!=move_touch and event.index!=look_touch: return
+			if event.index==move_touch: move_touch=-1; move_stick=Vector2.ZERO
+			if event.index==look_touch: look_touch=-1
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		if event.device==InputEvent.DEVICE_ID_EMULATION: return
+		var point=get_global_transform_with_canvas().affine_inverse()*event.position
+		if event.index==move_touch: _set_stick(point)
+		elif event.index==look_touch:
+			turn_look(event.relative); print("SKYPORT_WALK looked")
+		else: return
+		get_viewport().set_input_as_handled()
+
+func _log_walk_controls() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not first_person or not is_instance_valid(walk_hud): return
+	for item in [["walk_exit",walk_hud.exit_button],["walk_zone",walk_hud.next_button]]:
+		var at=get_viewport().get_screen_transform()*item[1].get_global_rect().get_center()
+		print("SKYPORT_CONTROL ",item[0]," ",roundi(at.x)," ",roundi(at.y))

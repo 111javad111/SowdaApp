@@ -62,11 +62,38 @@ func run_test() -> void:
 	check(game.world.viewport.own_world_3d,"Game renders real isolated 3D world")
 	game.world.view_zone(2)
 	check(game.world.camera_mode==2,"Transport camera works")
+	var parent_before=game.world.get_parent()
+	game.world.enter_walk()
+	await process_frame
+	check(game.world.first_person and not game.shell.visible,"First-person uses fullscreen world, hides management panels")
+	check(game.world.camera.projection==Camera3D.PROJECTION_PERSPECTIVE,"First-person is a real perspective camera")
+	check(not game.world.walker.blocked(game.world.walk_position),"Visitor spawns outside obstacles")
+	check(game.world.walker.blocked(Vector2(0,-17)),"Rendered front wall blocks visitor")
+	check(not game.world.walker.blocked(Vector2(-23,-17)),"Visible terminal doorway is walkable")
+	var start=game.world.walk_position
+	game.world.move_stick=Vector2(0,-1); game.world._step_walk(.1)
+	check(game.world.walk_position.distance_to(start)>.1,"Virtual joystick drives analytic walking")
+	game.world.turn_look(Vector2(70,-4000))
+	check(game.world.look_yaw!=0 and absf(game.world.look_pitch)<=1.15,"Touch look rotates and clamps pitch")
+	game.world.walk_paused=true; var frozen=game.world.walk_position
+	game.world._step_walk(.1)
+	check(game.world.walk_position==frozen and game.world.move_stick==Vector2.ZERO,"Pause clears movement and freezes visitor")
+	game.world.walk_paused=false
+	game.world.next_walk_zone()
+	check(game.world.walk_zone==1,"Visitor can move to passport inspection checkpoint")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(not game.world.first_person and game.shell.visible and game.world.get_parent()==parent_before,"Android Back restores exact management container")
+	game.world.enter_walk(); game.world.exit_walk()
+	check(game.world.camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"Repeated perspective/overview switches preserve camera")
 	game.confirm_reset()
 	check(is_instance_valid(game.overlay),"Reset requires confirmation")
 	game.close_modal()
 	game.show_title()
 	await process_frame
 	check(not game.is_playing,"Return to title succeeds")
+	# Let pending UI telemetry and queued 3D resources drain before engine shutdown.
+	for i in range(4): await process_frame
+	game.queue_free()
+	for i in range(3): await process_frame
 	print("SKYPORT_UI_TESTS: ",failures," failures")
 	quit(1 if failures>0 else 0)

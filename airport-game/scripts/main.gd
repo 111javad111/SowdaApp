@@ -42,6 +42,8 @@ var reduced_motion: bool = false
 var background_suspended: bool = false
 var auto_save_clock: float = 0.0
 var ui_clock: float = 0.0
+var walk_parent: Node
+var walk_index: int = 0
 var sound: AudioStreamPlayer
 
 func fa(value) -> String:
@@ -75,6 +77,10 @@ func _ready() -> void:
 			world.view_zone(1)
 			await get_tree().create_timer(1.0).timeout
 			get_viewport().get_texture().get_image().save_png("user://skyport-arrivals.png")
+			world.enter_walk()
+			await get_tree().create_timer(1.5).timeout
+			get_viewport().get_texture().get_image().save_png("user://skyport-first-person.png")
+			world.exit_walk()
 			print("SKYPORT_CAPTURE=",OS.get_user_data_dir())
 			get_tree().quit()
 
@@ -117,6 +123,7 @@ func panel() -> PanelContainer:
 	var p=PanelContainer.new(); p.add_theme_stylebox_override("panel",style(PANEL)); return p
 
 func clear_shell() -> void:
+	if is_instance_valid(world) and world.first_person: world.exit_walk()
 	if is_instance_valid(overlay): overlay.queue_free()
 	overlay=null
 	if is_instance_valid(shell): remove_child(shell); shell.queue_free()
@@ -142,7 +149,7 @@ func show_title() -> void:
 	play.custom_minimum_size=Vector2(270,62); actions.add_child(play)
 	actions.add_child(button("راهنمای بازی",show_help)); actions.add_child(button("تنظیمات",show_settings))
 	if has_save: actions.add_child(button("شروع دوباره",confirm_reset))
-	v.add_child(label("نسخهٔ ۲ | کاملاً آفلاین • بدون تبلیغات • فونت وزیرمتن",16,MUTED))
+	v.add_child(label("نسخهٔ ۲.۱ | کاملاً آفلاین • بدون تبلیغات • فونت وزیرمتن",16,MUTED))
 
 func _start_game(fresh: bool) -> void:
 	clear_shell()
@@ -174,6 +181,7 @@ func _start_game(fresh: bool) -> void:
 	side_v.add_child(HSeparator.new()); details_box=VBoxContainer.new(); side_v.add_child(details_box)
 	var left=VBoxContainer.new(); left.size_flags_horizontal=Control.SIZE_EXPAND_FILL; main.add_child(left)
 	var navigation=HBoxContainer.new(); left.add_child(navigation)
+	navigation.add_child(button("قدم‌زدن",func(): world.enter_walk(),true,"walk"))
 	for entry in [["نمای فرودگاه",0,"world"],["سالن ورود",1,"arrivals"],["حمل‌ونقل",2,"transport"],["باندها",3,"runways"]]:
 		var index=int(entry[1]); navigation.add_child(button(entry[0],func(): world.view_zone(index),false,entry[2]))
 	navigation.add_child(button("+",func(): world.zoom=maxf(30,world.zoom-12)))
@@ -182,6 +190,7 @@ func _start_game(fresh: bool) -> void:
 	navigation.add_child(button("شب / روز",func(): night=not night; world.night=night; _save_settings()))
 	world=MapView.new(); world.sim=sim; world.night=night; world.reduced_motion=reduced_motion
 	world.custom_minimum_size=Vector2(400,270); world.size_flags_vertical=Control.SIZE_EXPAND_FILL; left.add_child(world)
+	world.walk_changed.connect(_walk_changed)
 	world.flight_tapped.connect(select_flight)
 	world.gate_tapped.connect(func(index):
 		if index>=sim.gates: show_upgrades()
@@ -204,7 +213,18 @@ func _start_game(fresh: bool) -> void:
 	flight_signature=""; detail_signature=""; _update_ui(true); has_save=true
 	if fresh and "--showcase" not in OS.get_cmdline_user_args(): show_help()
 
+func _walk_changed(active: bool) -> void:
+	if active:
+		walk_parent=world.get_parent(); walk_index=world.get_index()
+		world.reparent(self); world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); shell.hide()
+	else:
+		world.reparent(walk_parent); walk_parent.move_child(world,walk_index)
+		world.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		world.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		shell.show()
+
 func _process(delta: float) -> void:
+	if is_instance_valid(world): world.walk_paused=background_suspended or is_instance_valid(overlay)
 	if not is_playing or background_suspended: return
 	if not is_instance_valid(overlay):
 		# Small fixed substeps preserve stable services even on slow renderers.
@@ -391,7 +411,7 @@ func show_settings() -> void:
 		night=not night
 		if is_instance_valid(world): world.night=night
 		_save_settings(); show_settings()))
-	v.add_child(paragraph("اسکای‌پورت ۲ • ساخته‌شده با گودو ۴.۵.۱ • فونت وزیرمتن اثر صابر راستی‌کردار. مدل‌های سه‌بعدی و شبیه‌سازی اختصاصی و کم‌پلی‌گان هستند. هر آدمک نمایندهٔ یک گروه مسافر است؛ شمارش واقعی همهٔ مسافران در منطق بازی نگه‌داری می‌شود."))
+	v.add_child(paragraph("اسکای‌پورت ۲.۱ • ساخته‌شده با گودو ۴.۵.۱ • فونت وزیرمتن اثر صابر راستی‌کردار. مدل‌های سه‌بعدی و شبیه‌سازی اختصاصی و کم‌پلی‌گان هستند. هر آدمک نمایندهٔ یک گروه مسافر است؛ شمارش واقعی همهٔ مسافران در منطق بازی نگه‌داری می‌شود."))
 	v.add_child(button("مجوزهای متن‌باز",func():
 		var credits=modal("مجوز موتور و فونت")
 		credits.add_child(paragraph(FileAccess.get_file_as_string("res://assets/ENGINE-LICENSE.txt"),14))
@@ -417,6 +437,7 @@ func _notification(what: int) -> void:
 	elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]: background_suspended=false
 	elif what in [NOTIFICATION_WM_GO_BACK_REQUEST,NOTIFICATION_WM_CLOSE_REQUEST]:
 		if is_instance_valid(overlay): close_modal()
+		elif is_instance_valid(world) and world.first_person: world.exit_walk()
 		elif is_playing: show_pause()
 		else: get_tree().quit()
 

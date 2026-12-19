@@ -1,8 +1,16 @@
-# اسکای‌پورت ۲ — شهر فرودگاهی سه‌بعدی
+# اسکای‌پورت ۲.۱ — مدیریت و قدم‌زدن در فرودگاه سه‌بعدی
 
 An original offline airport management game built with Godot **4.5.1**, independent of the Sowda accounting application. No Sowda application code, database or signing identity is changed.
 
-## What's new in 2.0
+## New in 2.1: first person and mathematical work reduction
+
+**قدم‌زدن** opens a fullscreen eye-height perspective camera in the same live airport. Use left virtual stick + right touch-drag simultaneously on Android, or WASD/arrows + mouse-drag on desktop. **محل بعدی** moves between terminal, passport, baggage, apron, transport and the unlocked metro platform. Android Back restores management without quitting.
+
+Analytic circle/AABB collision uses an 8 m uniform grid, bounded substeps and axis sliding, with piecewise floor/ramp heights. No per-object rigid bodies or per-frame mesh raycasts are added. Pedestrians use squared-distance LOD (full / simplified / omitted) with transform updates capped at 20 Hz first-person / 12 Hz overview, while their logical passenger simulation stays exact. Static geometry uses material batches for overview and spatial batches for perspective frustum culling. Decorative ground motion updates at 10 Hz. These are work-reduction strategies, not a measured FPS promise; static batching trades additional small immutable buffers for culling granularity.
+
+See [Persian controls, formulas, limitations and tests](docs/FIRST_PERSON_AND_MATH.md). You can inspect the open terminal and grounds, not enter airliner cabins or solid hangar/tower models. This is not a jumping/falling simulator or dynamic vehicle-collision system.
+
+## Features introduced in 2.0
 
 - Persian interface throughout, inherited **RTL** layout, Persian digit formatting, **Vazirmatn Regular/Bold** with proper Persian text shaping. Technical aircraft models/flight IDs and verbatim open-source license text retain their original spelling.
 - **Actual 3D geometry** in a `SubViewport`: orthographic camera, open-roof/cutaway terminal, coastal terrain, hangar, control tower, aprons, jet bridges, passport desks, baggage carousels, access roads and elevated metro.
@@ -29,13 +37,14 @@ Import `project.godot` with Godot **4.5.1 stable** (standard build, not .NET).
 godot --headless --path airport-game --editor --import --quit
 godot --headless --path airport-game --script tests/test_simulation.gd
 godot --headless --path airport-game --script tests/test_ui.gd
+godot --headless --path airport-game --script tests/test_walk_math.gd
 ```
 
 `.github/workflows/airport-game.yml` installs official Godot/templates, imports/parses all scripts, runs simulation and UI tests, captures actual 3D gameplay with Xvfb/Mesa, exports signed non-debug Android Release, verifies signature and no INTERNET permission, and tests a payload-matched x86_64 Release on Android 15. Android playtesting uses real touches: start, dismiss tutorial with Android Back, purchase metro through the Persian menus, inspect camera presets, verify automatic flight and passenger lifecycle through all three transport routes, then kill/relaunch to verify persistence.
 
 The shipped APK is **arm64**, Android **7+**, OpenGL ES **3.0+**. The x86_64 test Release contains byte-identical game resources and arm64 engine, with an extra emulator engine. Physical-device testing is not implied by emulator tests. Final verified APK, test reports and screenshots are recorded only after CI gates pass; check their recorded version, not an earlier report.
 
-Package ID stays `com.sowda.skyport` and version code increases to 2 so the new release can update version 1 without replacing Sowda. The independent signing key is held outside Git in the existing CI cache. **Before public distribution, migrate it to secure secrets with an offline backup**; Actions cache is not permanent key custody. Never commit private keys.
+Package ID stays `com.sowda.skyport` and version code increases to 3 so the new release can update versions 1/2 without replacing Sowda. The independent signing key is held outside Git in the existing CI cache. **Before public distribution, migrate it to secure secrets with an offline backup**; Actions cache is not permanent key custody. Never commit private keys.
 
 ## Credits
 
