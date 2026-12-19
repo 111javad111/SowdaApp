@@ -1,0 +1,214 @@
+name: Skyport Android Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/28c86c8e-sowdaapp]
+    paths:
+      - 'airport-game/**'
+      - '.github/workflows/airport-game.yml'
+permissions:
+  contents: read
+concurrency:
+  group: skyport-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.5.1
+      GODOT: /home/runner/.cache/skyport-godot/godot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/skyport-godot
+            ~/.local/share/godot/export_templates/4.5.1.stable
+          key: skyport-godot-4.5.1-android-v1
+      - name: Install official Godot and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$GODOT")" "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          if ! test -f "$GODOT"; then
+            curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o /tmp/godot.zip
+            unzip -q /tmp/godot.zip -d /tmp/godot-bin
+            mv /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64 "$GODOT"
+            chmod +x "$GODOT"
+          fi
+          if ! test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_release.apk"; then
+            curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz -o /tmp/templates.tpz
+            unzip -j /tmp/templates.tpz 'templates/android_release.apk' 'templates/android_debug.apk' -d "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+            rm /tmp/templates.tpz
+          fi
+          "$GODOT" --headless --version
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Import and validate every GDScript
+        run: |
+          set -o pipefail
+          "$GODOT" --headless --path airport-game --editor --import --quit 2>&1 | tee godot-import.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' godot-import.log; then exit 1; fi
+      - name: Simulation regression and UI integration tests
+        run: |
+          set -o pipefail
+          "$GODOT" --headless --path airport-game --script tests/test_simulation.gd 2>&1 | tee simulation-tests.log
+          "$GODOT" --headless --path airport-game --script tests/test_ui.gd 2>&1 | tee ui-tests.log
+          if grep -Eq 'SCRIPT ERROR|TEST FAILED|UI TEST FAILED' simulation-tests.log ui-tests.log; then exit 1; fi
+          grep -q 'SKYPORT_TESTS: .*0 failures' simulation-tests.log
+          grep -q 'SKYPORT_UI_TESTS: 0 failures' ui-tests.log
+      - name: Capture the actual rendered game
+        run: |
+          set -o pipefail
+          timeout 60s xvfb-run -a -s '-screen 0 1440x810x24' "$GODOT" --path airport-game --resolution 1440x810 --audio-driver Dummy -- --showcase --capture 2>&1 | tee capture.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:' capture.log; then exit 1; fi
+          mkdir -p game-review
+          find "$HOME/.local/share/godot/app_userdata" -name skyport-gameplay.png -exec cp {} game-review/skyport-gameplay.png \;
+          test -s game-review/skyport-gameplay.png
+      - uses: actions/cache@v4
+        with:
+          path: .ci-signing/skyport
+          key: skyport-standalone-release-signing-v1
+      - name: Prepare independent Release signing
+        run: |
+          mkdir -p .ci-signing/skyport
+          if ! test -f .ci-signing/skyport/release.p12; then
+            openssl rand -hex 24 > .ci-signing/skyport/password
+            keytool -genkeypair -storetype PKCS12 -keystore .ci-signing/skyport/release.p12 -storepass "$(cat .ci-signing/skyport/password)" -alias skyport-release -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Skyport Standalone Release,O=Skyport'
+          fi
+          PASSWORD="$(cat .ci-signing/skyport/password)"
+          echo "::add-mask::$PASSWORD"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$GITHUB_WORKSPACE/.ci-signing/skyport/release.p12" >> "$GITHUB_ENV"
+          echo 'GODOT_ANDROID_KEYSTORE_RELEASE_USER=skyport-release' >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - name: Configure Android exporter and build signed Release
+        run: |
+          set -o pipefail
+          mkdir -p "$HOME/.config/godot" airport-game/delivery
+          cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          "$GODOT" --headless --path airport-game --export-release 'Android Release' delivery/skyport-1.0.0-release.apk 2>&1 | tee export-release.log
+          if grep -Eq 'SCRIPT ERROR|Export failed' export-release.log; then exit 1; fi
+          test -s airport-game/delivery/skyport-1.0.0-release.apk
+      - name: Enforce genuine Release signing and offline permissions
+        run: |
+          set -euo pipefail
+          APK=airport-game/delivery/skyport-1.0.0-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee game-review/signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee game-review/manifest.txt
+          grep "name='com.sowda.skyport'" game-review/manifest.txt
+          if grep -q 'application-debuggable' game-review/manifest.txt; then echo 'Debug APK rejected'; exit 1; fi
+          if grep -q "uses-permission: name='android.permission.INTERNET'" game-review/manifest.txt; then echo 'Unexpected network permission'; exit 1; fi
+          sha256sum "$APK" > game-review/skyport-1.0.0-release.apk.sha256
+          cp simulation-tests.log ui-tests.log game-review/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Skyport-1.0.0-Release
+          path: airport-game/delivery/skyport-1.0.0-release.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Skyport-build-evidence
+          path: |
+            game-review/
+            godot-import.log
+            simulation-tests.log
+            ui-tests.log
+            export-release.log
+            capture.log
+      - name: Surface actionable errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('godot-import.log','simulation-tests.log','ui-tests.log','capture.log','export-release.log'):
+              p=Path(name)
+              if p.exists():
+                  lines=p.read_text(errors='replace').splitlines()
+                  important=[line for line in lines if any(x in line for x in ('ERROR','Error','FAILED','Failed','failed',' at:','GDScript::reload','SKYPORT_'))]
+                  for line in (important[:35] + lines[-12:]): print('::error::'+line[:1400])
+          PY
+
+  android-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Skyport-1.0.0-Release
+          path: game-apk
+      - name: Enable hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash airport-game/tools/test_android.sh
+      - name: Surface Android failures
+        if: failure()
+        run: |
+          if test -f android-review/logcat.txt; then
+            grep -E 'SCRIPT ERROR|FATAL EXCEPTION|ERROR:|Godot|godot' android-review/logcat.txt | tail -70 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Skyport-Android-evidence
+          path: android-review/
+
+  deliver:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[deliver-game]')
+    needs: [build, android-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Skyport-1.0.0-Release
+          path: game-delivery
+      - uses: actions/download-artifact@v4
+        with:
+          name: Skyport-build-evidence
+          path: build-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: Skyport-Android-evidence
+          path: android-evidence
+      - name: Deliver only verified game files on the current branch
+        run: |
+          set -euo pipefail
+          mkdir -p airport-game/delivery airport-game/docs/screenshots
+          cp game-delivery/skyport-1.0.0-release.apk airport-game/delivery/
+          find build-evidence -name 'skyport-gameplay.png' -exec cp {} airport-game/docs/screenshots/ \;
+          for name in signature.txt manifest.txt simulation-tests.log ui-tests.log skyport-1.0.0-release.apk.sha256; do
+            find build-evidence -name "$name" -exec cp {} airport-game/delivery/ \;
+          done
+          cp android-evidence/*.png airport-game/docs/screenshots/
+          cp android-evidence/result.txt airport-game/delivery/android-test.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f airport-game/delivery/skyport-1.0.0-release.apk
+          git add airport-game/delivery airport-game/docs/screenshots
+          git commit -m 'Deliver tested Skyport Android Release and actual gameplay captures [skip ci]'
+          git push origin HEAD:arena/28c86c8e-sowdaapp

@@ -1,0 +1,7 @@
+.godot/
+*.tmp
+*.keystore
+*.p12
+export_credentials.cfg
+# Deliverables are explicitly added only after verification.
+delivery/*.apk
