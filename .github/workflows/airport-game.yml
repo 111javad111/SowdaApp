@@ -135,7 +135,8 @@ jobs:
               if p.exists():
                   lines=p.read_text(errors='replace').splitlines()
                   important=[line for line in lines if any(x in line for x in ('ERROR','Error','FAILED','Failed','failed',' at:','GDScript::reload','SKYPORT_'))]
-                  for line in (important[:35] + lines[-12:]): print('::error::'+line[:1400])
+                  excerpt='\n'.join(important[-25:] + lines[-25:])[-18000:]
+                  print('::error::'+name+': '+excerpt.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           PY
 
   android-test:
