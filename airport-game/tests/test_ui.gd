@@ -14,7 +14,12 @@ func run_test() -> void:
 	root.add_child(game)
 	await process_frame
 	check(not game.is_playing,"Title screen loads")
+	check(not quit_on_go_back,"Android Back must not exit before modal handling")
 	game._start_game(true)
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(not is_instance_valid(game.overlay),"Android Back closes tutorial without leaving game")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(is_instance_valid(game.overlay),"Android Back pauses active play")
 	game.close_modal()
 	game.sim.reset_game()
 	var id=game.sim.spawn_flight()

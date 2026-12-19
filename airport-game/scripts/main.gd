@@ -50,6 +50,7 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	RenderingServer.set_default_clear_color(BG)
 	get_tree().auto_accept_quit = false
+	get_tree().quit_on_go_back = false
 	var theme = Theme.new()
 	theme.default_font = REGULAR
 	theme.default_font_size = 17
