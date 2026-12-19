@@ -17,7 +17,10 @@ var materials: Dictionary = {}
 var passenger_body: MultiMeshInstance3D
 var passenger_head: MultiMeshInstance3D
 var passenger_bags: MultiMeshInstance3D
+var limbs: Array = []
 var transit: Array = []
+var boarding_taxi: Node3D
+var boarding_bus: Node3D
 var gate_markers: Array = []
 var second_strip: Node3D
 var metro_station: Node3D
@@ -127,6 +130,27 @@ func _build_world() -> void:
 		box(scene,Vector3(x,1.4,-32),Vector3(5,2.8,2),Color("1c6a78"),true)
 		box(scene,Vector3(x,3,-32),Vector3(2,1.6,.4),Color("71d7c8"),true)
 		for j in range(3): box(scene,Vector3(x-3,.7,-24-j*2),Vector3(.2,1.4,.2),Color("bcac7c"),true)
+	# Seating, shops, floor wayfinding and planters make the cutaway hall readable.
+	for x in range(-72,80,12):
+		for row in range(2):
+			box(scene,Vector3(x,1.2,-60-row*3),Vector3(7,.6,1.5),Color("487b87"),true)
+			box(scene,Vector3(x,1.9,-60.6-row*3),Vector3(7,1.4,.4),Color("659c9d"),true)
+			for side in [-2.5,2.5]: box(scene,Vector3(x+side,.5,-60-row*3),Vector3(.3,1,.8),Color("70898a"),true)
+	for x in [-86,86]:
+		box(scene,Vector3(x,2,-54),Vector3(9,4,10),Color("c19d72"),true)
+		box(scene,Vector3(x,4.2,-54),Vector3(10,.6,11),Color("457d83"),true)
+		box(scene,Vector3(x,2,-48.8),Vector3(8,1.8,.3),Color("3b6571"),true)
+		sign3d(scene,Vector3(x,7,-54),"کافه" if x<0 else "فروشگاه",28)
+	for x in range(-72,80,24):
+		box(scene,Vector3(x,.55,-38),Vector3(3,1.1,3),Color("b6b79f"),true)
+		box(scene,Vector3(x,2,-38),Vector3(2.2,2.8,2.2),Color("4d9275"),true)
+	for x in range(-86,88,9): box(scene,Vector3(x,.57,-56),Vector3(3,.05,.25),Color("b09c6e"),true)
+	# Passport officers, desk documents and screens are visible in close inspection.
+	for i in range(8):
+		var x=-68+i*18
+		box(scene,Vector3(x,1.3,-34),Vector3(.9,1.7,.8),Color("294861"),true)
+		box(scene,Vector3(x,2.6,-34),Vector3(.65,.65,.65),Color("d7b594"),true)
+		box(scene,Vector3(x+1.6,2.9,-31.7),Vector3(.7,.1,.8),Color("f5eee1"),true)
 	# Four baggage carousels: dark belt, bright center and moving luggage.
 	for x in [-63,-21,21,63]:
 		box(scene,Vector3(x,.8,-48),Vector3(24,1.6,7),Color("334d5a"),true)
@@ -172,6 +196,10 @@ func _build_world() -> void:
 	for i in range(3):
 		box(metro_train,Vector3(i*12,8,-95),Vector3(11,3,3.7),Color("5cc1ba"))
 		box(metro_train,Vector3(i*12,8.6,-92.95),Vector3(9,1.2,.2),Color("204f68"))
+	for i in range(12): box(scene,Vector3(57,0.3+i*.5,-73-i*1.6),Vector3(4,.6+i,1.5),Color("b4c8be"),true)
+	boarding_taxi=_vehicle(Color("f3bc4d")); scene.add_child(boarding_taxi)
+	box(boarding_taxi,Vector3(0,2.6,0),Vector3(.9,.4,.6),Color("fff3d1"))
+	boarding_bus=_vehicle(Color("9dd5c9"),true); scene.add_child(boarding_bus)
 	for i in range(20):
 		var x = -130+i*14; var height = 7+(i*13)%20
 		box(scene,Vector3(x,height*.5,-122-(i%3)*7),Vector3(9,height,9),Color("64979f"),true)
@@ -212,6 +240,9 @@ func _airplane(f: Dictionary) -> Node3D:
 	sphere(n,Vector3(0,2.2,0),Vector3(9,1.4,1.4),white)
 	sphere(n,Vector3(3.5,2.5,0),Vector3(2.3,.6,1.25),Color("3a6f84"))
 	_wings(n,accent)
+	box(n,Vector3(-.7,2.1,1.3),Vector3(10,.3,.15),accent)
+	for side in [-1,1]:
+		box(n,Vector3(-2,2.4,side*8.7),Vector3(1.4,.8,.3),accent)
 	box(n,Vector3(-6.2,4,0),Vector3(2.3,4,.55),accent)
 	box(n,Vector3(-5.9,2.5,0),Vector3(2.8,.25,7),white)
 	for z in [-3.5,3.5]:
@@ -234,7 +265,7 @@ func _wings(n: Node3D, color: Color) -> void:
 	var wings = MeshInstance3D.new(); wings.mesh = mesh; wings.material_override = m; n.add_child(wings)
 
 func _make_people() -> void:
-	for kind in range(3):
+	for kind in range(7):
 		var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
 		if kind==1:
 			var head = SphereMesh.new(); head.radial_segments=8; head.rings=4; mm.mesh=head
@@ -245,7 +276,8 @@ func _make_people() -> void:
 		node.material_override = m; scene.add_child(node)
 		if kind==0: passenger_body=node
 		elif kind==1: passenger_head=node
-		else: passenger_bags=node
+		elif kind==2: passenger_bags=node
+		else: limbs.append(node)
 
 func passenger_position(batch: Dictionary) -> Vector3:
 	var x = GATES[clampi(int(batch.gate),0,5)] + (int(batch.index)%3-1)*1.4
@@ -258,25 +290,40 @@ func passenger_position(batch: Dictionary) -> Vector3:
 		"baggage_wait": return Vector3(-63+(int(batch.index)%4)*42,0,-40)
 		"baggage":
 			return Vector3(-63+(int(batch.index)%4)*42,0,-40).lerp(Vector3(-63+(int(batch.index)%4)*42,0,-53),t)
-		"curb": return Vector3(x,0,-55).lerp(Vector3(-55+["taxi","minibus","metro"].find(str(batch.route))*55,0,-70),t)
-		"transport": return Vector3(-55+["taxi","minibus","metro"].find(str(batch.route))*55,0,-70)
+		"curb":
+			var destination=Vector3(-55+["taxi","minibus","metro"].find(str(batch.route))*55,0,-70)
+			if batch.route=="metro": destination=Vector3(55,6,-92)
+			return Vector3(x,0,-55).lerp(destination,t)
+		"transport":
+			if batch.route=="metro": return Vector3(55,6,-92).lerp(Vector3(55,6,-94),minf(t*2,1))
+			return Vector3(-55 if batch.route=="taxi" else 0,0,-70).lerp(Vector3(-55 if batch.route=="taxi" else 0,0,-77),minf(t*2,1))
 	return Vector3(0,-100,0)
 
 func _draw_people() -> void:
 	var count = 0
 	for batch in sim.passenger_batches:
 		if batch.stage == "exited" or float(batch.time)<0 or count>=MAX_PEOPLE: continue
+		# The second half of boarding is spent inside the vehicle.
+		if batch.stage=="transport" and float(batch.time)>float(batch.duration)*.5: continue
 		var pos = passenger_position(batch)
 		var bob = 0.0 if reduced_motion else sin(clock*7+count)*.1
-		passenger_body.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.8,1.4,.6)),pos+Vector3(0,1.1+bob,0)))
-		passenger_head.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.52,.38,.52)),pos+Vector3(0,2+bob,0)))
+		passenger_body.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.8,1.1,.6)),pos+Vector3(0,1.35+bob,0)))
+		passenger_head.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.52,.38,.52)),pos+Vector3(0,2.15+bob,0)))
 		var carrying = batch.stage in ["curb","transport"]
 		passenger_bags.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(.55,.7,.5) if carrying else Vector3.ZERO),pos+Vector3(.7,.4,0)))
 		passenger_body.multimesh.set_instance_color(count,Color(["e9b364","64b9bb","b087ae","e0d9c4"][count%4]))
 		passenger_head.multimesh.set_instance_color(count,Color("e7be9b"))
 		passenger_bags.multimesh.set_instance_color(count,Color("294c64"))
+		var walking=batch.stage in ["deplane","passport","baggage","curb"] and not reduced_motion
+		for j in range(4):
+			var side=-1.0 if j%2==0 else 1.0
+			var swing=sin(clock*8+count+side*PI*.5)*.2 if walking else 0.0
+			var limb_scale=Vector3(.22,.8,.26) if j<2 else Vector3(.2,.75,.25)
+			var limb_pos=Vector3(side*.23,.45,swing) if j<2 else Vector3(side*.52,1.3,-swing)
+			limbs[j].multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(limb_scale),pos+limb_pos))
+			limbs[j].multimesh.set_instance_color(count,Color("364d61") if j<2 else Color("d6ad89"))
 		count += 1
-	for node in [passenger_body,passenger_head,passenger_bags]: node.multimesh.visible_instance_count=count
+	for node in [passenger_body,passenger_head,passenger_bags]+limbs: node.multimesh.visible_instance_count=count
 
 func plane_position(f: Dictionary) -> Vector3:
 	var t = float(f.progress); var gx = GATES[clampi(int(f.gate),0,5)]
@@ -335,7 +382,18 @@ func _process(delta: float) -> void:
 		var car = transit[i]
 		car.position = Vector3(fposmod(clock*(3.0+i*.3)+i*31,255)-128,0,-78 if i%2==0 else -84)
 		car.rotation.y = 0 if i%2==0 else PI
+	boarding_taxi.position=Vector3(-55,0,-78)
+	boarding_bus.position=Vector3(0,0,-78)
 	metro_train.position.x = fposmod(clock*6,310)-180
+	var picked={}
+	for batch in sim.passenger_batches:
+		if batch.stage!="transport" or picked.has(batch.route): continue
+		picked[batch.route]=true
+		var t=clampf(float(batch.time)/float(batch.duration),0,1)
+		var travel=maxf(0,t-.5)*120
+		if batch.route=="taxi": boarding_taxi.position.x=-55+travel
+		elif batch.route=="minibus": boarding_bus.position.x=travel
+		elif batch.route=="metro": metro_train.position.x=43+travel
 	for i in range(32):
 		var center = -63.0+(i/8)*42
 		var phase = fposmod(clock*1.8+(i%8)*6.5,52)

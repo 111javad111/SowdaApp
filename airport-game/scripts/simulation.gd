@@ -455,6 +455,8 @@ func restore(data: Dictionary) -> bool:
 	if int(data.terminal) not in range(1, 5) or int(data.runway_level) not in range(1, 4): return false
 	if not data.get("flights") is Array or data.flights.size() > 16: return false
 	if not data.get("ledger") is Array or not data.get("contracts_claimed") is Array: return false
+	var exit_value=data.get("passengers_exited",0)
+	if typeof(exit_value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(exit_value)) or float(exit_value)<0: return false
 	var seen = []
 	var occupied = []
 	var moving = []
@@ -494,6 +496,17 @@ func restore(data: Dictionary) -> bool:
 		if f.state not in ["holding", "departed", "diverted"]:
 			if int(f.gate) < 0 or int(f.gate) >= int(data.gates) or int(f.gate) in occupied: return false
 			occupied.append(int(f.gate))
+	var batch_ids=[]
+	var passenger_totals={}
+	for batch in data.get("passenger_batches",[]):
+		if int(batch.flight) not in seen: return false
+		var batch_key=str(int(batch.flight))+":"+str(int(batch.index))
+		if batch_key in batch_ids: return false
+		batch_ids.append(batch_key)
+		passenger_totals[int(batch.flight)]=int(passenger_totals.get(int(batch.flight),0))+int(batch.count)
+		if batch.stage in ["curb","transport","exited"] and batch.route=="": return false
+	for f in data.flights:
+		if int(passenger_totals.get(int(f.id),0))>int(f.pax): return false
 	if int(data.runway_id) != int(runway_owners.get(0,-1)): return false
 	if int(data.get("runway2_id",-1)) != int(runway_owners.get(1,-1)): return false
 	cash = int(data.cash); reputation = clampf(float(data.reputation), 0, 100); day = int(data.day)
@@ -510,6 +523,19 @@ func restore(data: Dictionary) -> bool:
 	passenger_batches = data.get("passenger_batches",[]).duplicate(true)
 	passengers_exited = int(data.get("passengers_exited",0))
 	transport_counts = data.get("transport_counts",{"taxi":0,"metro":0,"minibus":0}).duplicate()
+	var legacy_cities=["DUBAI","ISTANBUL","DOHA","MUSCAT","ATHENS","BAKU","TEHRAN","ROME","VIENNA","TASHKENT"]
+	for f in flights:
+		var index=legacy_cities.find(str(f.city))
+		if index>=0: f.city=CITIES[index]
+		if not data.has("passenger_batches") and f.state in ["gate","ready"]: create_passengers(f)
+	for entry in ledger:
+		var reason=str(entry.get("reason",""))
+		if reason.contains("upgrade"): entry.reason="ارتقای فرودگاه ـ نسخهٔ قبل"
+		elif reason.contains("turnaround"): entry.reason="درآمد پرواز ـ نسخهٔ قبل"
+		elif reason.contains("bonus"): entry.reason="پاداش شیفت ـ نسخهٔ قبل"
+		elif reason.contains("costs"): entry.reason="هزینهٔ روزانه ـ نسخهٔ قبل"
+		elif reason.contains("contract"): entry.reason="پاداش مأموریت ـ نسخهٔ قبل"
+		elif reason.contains("penalty"): entry.reason="جریمهٔ تغییر مقصد ـ نسخهٔ قبل"
 	changed.emit()
 	return true
 

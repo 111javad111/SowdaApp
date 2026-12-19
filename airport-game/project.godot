@@ -27,6 +27,7 @@ environment/defaults/default_clear_color=Color(0.025, 0.045, 0.075, 1)
 [input_devices]
 pointing/emulate_touch_from_mouse=true
 pointing/emulate_mouse_from_touch=true
+pointing/android/enable_pan_and_scale_gestures=true
 
 [audio]
 driver/enable_input=false

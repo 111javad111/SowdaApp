@@ -142,6 +142,15 @@ func run_tests() -> void:
 	expect(p.passenger_count("baggage_wait")==expected_pax,"No passenger collects luggage before unload")
 	expect(p.passengers_exited==0,"No passenger skips baggage stage")
 	var saved=p.serialize(); expect(copy.restore(saved),"Passenger queues and positions restore")
+	var duplicate_batch=saved.duplicate(true); duplicate_batch.passenger_batches.append(duplicate_batch.passenger_batches[0].duplicate(true))
+	expect(not copy.restore(duplicate_batch),"Duplicate passenger groups rejected")
+	var orphan_batch=saved.duplicate(true); orphan_batch.passenger_batches[0].flight=99999
+	expect(not copy.restore(orphan_batch),"Passenger flight reference must exist")
+	var legacy=saved.duplicate(true)
+	for key in ["passenger_batches","transport_counts","auto_ops","runways","runway2_id","aircraft_engine","aircraft_cabin","passport_level","baggage_level","transport_level","passengers_exited"]: legacy.erase(key)
+	legacy.flights[0].city="TEHRAN"
+	expect(copy.restore(legacy) and copy.flight(pid).city=="تهران" and copy.auto_ops,"Version-one airport migrates to Persian automatic defaults")
+	expect(copy.passenger_batches.size()==12,"Parked legacy flight receives passenger lifecycle on migration")
 	var bad_batch=saved.duplicate(true); bad_batch.passenger_batches[0].duration=-1
 	expect(not copy.restore(bad_batch),"Malformed passenger duration rejected atomically")
 	p.cash=10000; p.buy_upgrade("transport"); p.service_all(pid)

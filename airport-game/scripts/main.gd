@@ -84,7 +84,7 @@ func style(color: Color, border: Color = Color("315263")) -> StyleBoxFlat:
 	return s
 
 func label(text: String, font_size: int=18, color: Color=INK, bold: bool=false) -> Label:
-	var l=Label.new(); l.text=fa(text); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var l=Label.new(); l.text=fa(text); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	l.text_direction=Control.TEXT_DIRECTION_RTL
 	l.add_theme_font_size_override("font_size",font_size); l.add_theme_color_override("font_color",color)
 	if bold: l.add_theme_font_override("font",DISPLAY)
@@ -176,6 +176,8 @@ func _start_game(fresh: bool) -> void:
 	var navigation=HBoxContainer.new(); left.add_child(navigation)
 	for entry in [["نمای فرودگاه",0,"world"],["سالن ورود",1,"arrivals"],["حمل‌ونقل",2,"transport"],["باندها",3,"runways"]]:
 		var index=int(entry[1]); navigation.add_child(button(entry[0],func(): world.view_zone(index),false,entry[2]))
+	navigation.add_child(button("+",func(): world.zoom=maxf(30,world.zoom-12)))
+	navigation.add_child(button("−",func(): world.zoom=minf(220,world.zoom+12)))
 	navigation.add_child(button("چرخش",func(): world.yaw+=PI/6))
 	navigation.add_child(button("شب / روز",func(): night=not night; world.night=night; _save_settings()))
 	world=MapView.new(); world.sim=sim; world.night=night; world.reduced_motion=reduced_motion
@@ -232,7 +234,7 @@ func _update_ui(force: bool=false) -> void:
 		for f in sim.active_flights():
 			var id=int(f.id)
 			var b=button(str(f.city)+" | "+str(f.code)+"\n"+state_title(f),func(): select_flight(id))
-			b.alignment=HORIZONTAL_ALIGNMENT_RIGHT; b.custom_minimum_size.y=66
+			b.alignment=HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.y=66
 			if id==sim.selected_id: b.add_theme_stylebox_override("normal",style(Color("245366"),TEAL))
 			flights_box.add_child(b); list_labels[id]=b
 	var f=sim.flight(sim.selected_id)
@@ -429,6 +431,6 @@ func _showcase() -> void:
 		var b=sim.passenger_batches[i]; b.time=2.0
 		b.stage=["deplane","passport_queue","passport","baggage","curb","transport"][i%6]
 		b.duration=7.0
-		if b.stage=="transport": b.route=["taxi","minibus","metro"][i%3]
+		if b.stage in ["curb","transport"]: b.route=["taxi","minibus","metro"][i%3]
 	sim.flights[3].state="landing"; sim.flights[3].gate=3; sim.flights[3].progress=.75; sim.runway_id=int(sim.flights[3].id)
 	sim.selected_id=int(sim.flights[1].id); _update_ui(true)
