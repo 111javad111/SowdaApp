@@ -34,9 +34,9 @@ godot --headless --path airport-game --script tests/test_ui.gd
 
 ## Android Release
 
-`.github/workflows/airport-game.yml` installs the official engine and Android export templates, runs the simulation and real UI tests, captures rendered gameplay, exports using `--export-release`, verifies the APK signature and absence of `debuggable`/INTERNET, and tests the actual APK on an Android 15 emulator before delivery.
+`.github/workflows/airport-game.yml` installs the official engine and Android export templates, runs the simulation and real UI tests, captures rendered gameplay, exports using `--export-release`, verifies the APK signature and absence of `debuggable`/INTERNET, and tests the payload-matched x86_64 Release on an Android 15 emulator before delivery. The delivered APK contains arm64 only to reduce download size; every game resource and its arm64 engine binary are verified byte-identical to those in the emulator Release. Physical arm64 device performance is not established by an x86_64 emulator test.
 
-The game has an independent package ID: `com.sowda.skyport`. It can be installed beside Sowda. A standalone RSA release key is cached **outside Git**. Before public distribution, maintain the signing key in secure CI secrets with an offline backup; Actions cache alone is not permanent signing-key storage. Never place private keys in this repository.
+The phone build requires a 64-bit ARM Android device with OpenGL ES 3.0. The game has an independent package ID: `com.sowda.skyport`. It can be installed beside Sowda. A standalone RSA release key is cached **outside Git**. Before public distribution, maintain the signing key in secure CI secrets with an offline backup; Actions cache alone is not permanent signing-key storage. Never place private keys in this repository.
 
 ## Credits / licensing
 

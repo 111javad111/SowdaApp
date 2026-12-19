@@ -7,9 +7,14 @@ adb install -r "$APK"
 adb shell wm size 810x1440
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
+# Suppress Android's first-run immersive-mode teaching overlay in the automated test only.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp | tee android-review/start.txt
 sleep 10
+# Harmless on the title background; dismisses the system overlay if the setting was ignored.
+adb shell input tap 1220 500
+sleep 1
 adb shell pidof com.sowda.skyport | grep -q '[0-9]'
 adb exec-out screencap -p > android-review/android-title.png
 # The virtual screen is locked to a 1440 x 810 landscape canvas.
