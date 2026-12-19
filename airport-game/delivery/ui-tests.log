@@ -2,15 +2,63 @@ Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
 
 SKYPORT_SAVE_LOADED=true
 SKYPORT_GAME_STARTED
-SKYPORT_EVENT NX211 inbound from MUSCAT
-SKYPORT_EVENT NX211 cleared to land. Stand A1 reserved.
+SKYPORT_3D_READY
+SKYPORT_EVENT NX211 ورودی از تهران
+SKYPORT_EVENT NX211 مجوز فرود گرفت؛ جایگاه 1 رزرو شد.
 SKYPORT_ACTION landing
-SKYPORT_EVENT AV212 inbound from ROME
-SKYPORT_EVENT NX211 on stand. Ground crews needed.
+SKYPORT_EVENT AV212 ورودی از باکو
+SKYPORT_EVENT NX211 در جایگاه است؛ خدمات زمینی لازم است.
 SKYPORT_ACTION gate
-SKYPORT_EVENT NX211 ready. Request departure clearance.
-SKYPORT_EVENT NX211 taxiing for departure.
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_EVENT NX211 آمادهٔ پرواز است.
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_CONTROL upgrades 18 2
+SKYPORT_CONTROL auto 9 2
+SKYPORT_CONTROL speed 5 2
+SKYPORT_CONTROL pause 2 2
+SKYPORT_CONTROL world 47 5
+SKYPORT_CONTROL arrivals 42 5
+SKYPORT_CONTROL transport 37 5
+SKYPORT_CONTROL runways 33 5
+SKYPORT_CONTROL dispatch 6 60
+SKYPORT_EVENT NX211 به‌سوی باند حرکت می‌کند.
 SKYPORT_ACTION taxi_out
-SKYPORT_EVENT NX211 departed. +$530
-SKYPORT_EVENT OC213 inbound from ISTANBUL
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_EVENT OC213 ورودی از آتن
+SKYPORT_EVENT NX211 پرواز کرد؛ درآمد: 612
 SKYPORT_UI_TESTS: 0 failures
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

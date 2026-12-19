@@ -1,0 +1,2 @@
+PASS: 28 game resources and arm64 engine files are byte-identical.
+Phone APK: arm64 Release; emulator APK: same payload with additional x86_64 engine.
