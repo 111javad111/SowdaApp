@@ -1,0 +1,16 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+SKYPORT_SAVE_LOADED=true
+SKYPORT_GAME_STARTED
+SKYPORT_EVENT NX211 inbound from MUSCAT
+SKYPORT_EVENT NX211 cleared to land. Stand A1 reserved.
+SKYPORT_ACTION landing
+SKYPORT_EVENT AV212 inbound from ROME
+SKYPORT_EVENT NX211 on stand. Ground crews needed.
+SKYPORT_ACTION gate
+SKYPORT_EVENT NX211 ready. Request departure clearance.
+SKYPORT_EVENT NX211 taxiing for departure.
+SKYPORT_ACTION taxi_out
+SKYPORT_EVENT NX211 departed. +$530
+SKYPORT_EVENT OC213 inbound from ISTANBUL
+SKYPORT_UI_TESTS: 0 failures

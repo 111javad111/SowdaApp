@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Skyport Standalone Release, O=Skyport
+Signer #1 certificate SHA-256 digest: 1d579eeb0796232e3afa709337501a73b78b9f5900268b4227050b6d0f33486f
+Signer #1 certificate SHA-1 digest: 787746d1f900d10dd11f92db31d9f680c8a98263
+Signer #1 certificate MD5 digest: 41f1dfa81026f7fa4ca6788c79832f51
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: ea46fdbd15c5d11d1d4d38df6d30bcabfffcde7084a48a51d973d77084cc1984
+Signer #1 public key SHA-1 digest: 74ac17aea23d7ee5c384986cab7715ed52901f95
+Signer #1 public key MD5 digest: 7fdef8f93ffbeadacb5490f779d72e88

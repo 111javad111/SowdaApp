@@ -1,0 +1,5 @@
+PASS: signed non-debug Release installed on Android 15.
+PASS: title and airfield rendered.
+PASS: touch controls cleared landing, dispatched crews and cleared departure; aircraft departed with revenue.
+PASS: no GDScript parse errors or Android fatal exception.
+PASS: saved airport restored after process death.
