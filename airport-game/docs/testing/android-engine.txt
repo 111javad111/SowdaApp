@@ -1,0 +1,2 @@
+12-19 19:15:45.896  2576  2616 E godot   : ERROR: Condition "!_start_success" is true.
+12-19 19:15:45.896  2576  2616 E godot   :    at: cleanup (main/main.cpp:4950)
