@@ -604,9 +604,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _log_walk_controls() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not first_person or not is_instance_valid(walk_hud): return
+	if not is_inside_tree() or not first_person: return
+	var tree=get_tree()
+	await tree.process_frame
+	if not is_inside_tree() or not first_person: return
+	await tree.process_frame
+	if not is_inside_tree() or not first_person or not is_instance_valid(walk_hud): return
 	for item in [["walk_exit",walk_hud.exit_button],["walk_zone",walk_hud.next_button]]:
 		var at=get_viewport().get_screen_transform()*item[1].get_global_rect().get_center()
 		print("SKYPORT_CONTROL ",item[0]," ",roundi(at.x)," ",roundi(at.y))

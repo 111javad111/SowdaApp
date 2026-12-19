@@ -433,6 +433,7 @@ func _load_settings() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		background_suspended=true
+		if is_instance_valid(world): world.walk_paused=true; world.reset_walk_input()
 		if is_playing: sim.save_game()
 	elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]: background_suspended=false
 	elif what in [NOTIFICATION_WM_GO_BACK_REQUEST,NOTIFICATION_WM_CLOSE_REQUEST]:
