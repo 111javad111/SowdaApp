@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 mkdir -p android-review
-trap 'adb logcat -d > android-review/logcat.txt; adb exec-out screencap -p > android-review/android-failure.png; echo "::error::Android playtest failed at line $LINENO"' ERR
+on_error() {
+  local code=$? line=$1
+  trap - ERR
+  set +e
+  echo "FAIL: line=$line status=$code" >> android-review/test-progress.txt
+  adb logcat -d > android-review/logcat.txt
+  adb exec-out screencap -p > android-review/android-failure.png
+  echo "::error::Android playtest failed at line $line"
+  exit "$code"
+}
+trap 'on_error $LINENO' ERR
 APK=game-apk/skyport-2.2.0-test-release.apk
 adb install -r "$APK"
 adb shell wm size 810x1440
@@ -12,8 +22,16 @@ adb logcat -G 16M
 adb logcat -c
 wait_for_game() {
   local pattern="$1" deadline=$((SECONDS + 240))
-  until adb logcat -d -s godot:I '*:S' | grep -q "$pattern"; do
-    if (( SECONDS >= deadline )); then echo "Timed out: $pattern"; return 1; fi
+  echo "WAIT: $pattern" >> android-review/test-progress.txt
+  while true; do
+    # Consume adb output fully. grep -q in an adb pipeline can make pipefail
+    # mistake a successful early match for an adb SIGPIPE failure.
+    adb logcat -d -s godot:I '*:S' > android-review/live-events.txt
+    if grep -q "$pattern" android-review/live-events.txt; then
+      echo "PASS: $pattern" >> android-review/test-progress.txt
+      return 0
+    fi
+    if (( SECONDS >= deadline )); then echo "Timed out: $pattern" | tee -a android-review/test-progress.txt; return 1; fi
     sleep 2
   done
 }
@@ -22,6 +40,7 @@ tap_control() {
   wait_for_game "SKYPORT_CONTROL $key "
   coords=$(adb logcat -d -s godot:I '*:S' | sed -n "s/.*SKYPORT_CONTROL $key \([0-9]*\) \([0-9]*\).*/\1 \2/p" | tail -1)
   test -n "$coords"
+  echo "TAP: $key $coords" >> android-review/test-progress.txt
   adb shell input tap $coords
   sleep 2
 }

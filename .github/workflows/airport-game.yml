@@ -231,6 +231,7 @@ jobs:
           done
           cp android-evidence/*.png airport-game/docs/screenshots/
           cp android-evidence/result.txt airport-game/delivery/android-test.txt
+          cp android-evidence/test-progress.txt airport-game/delivery/android-progress.txt
           mkdir -p airport-game/docs/testing
           cp build-evidence/capture.log airport-game/docs/testing/capture.log
           find build-evidence -name transit-tests.log -exec cp {} airport-game/docs/testing/transit-tests.log \;
@@ -266,6 +267,8 @@ jobs:
           find review-evidence -name 'transit-tests.log' -exec cp {} airport-game/docs/testing/transit-tests.log \;
           find review-evidence -name 'logcat.txt' -exec sh -c 'grep " godot " "$1" | tail -160 > airport-game/docs/testing/android-engine.txt' sh {} \;
           find review-evidence -name 'result.txt' -exec cp {} airport-game/docs/testing/android-result.txt \;
+          find review-evidence -name 'test-progress.txt' -exec cp {} airport-game/docs/testing/android-progress.txt \;
+          find review-evidence -name 'logcat.txt' -exec sh -c 'tail -800 "$1" > airport-game/docs/testing/android-log-tail.txt' sh {} \;
           git add airport-game/docs/screenshots airport-game/docs/testing
           if ! git diff --cached --quiet; then
             git commit -m 'Record actual Skyport render for visual review, not an APK delivery [skip ci]'
