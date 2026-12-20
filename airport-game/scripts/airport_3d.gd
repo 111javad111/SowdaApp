@@ -98,9 +98,10 @@ func box(parent: Node3D, at: Vector3, extent: Vector3, color: Color, batch: bool
 	return node
 
 func sphere(parent: Node3D, at: Vector3, extent: Vector3, color: Color) -> MeshInstance3D:
-	var mesh = SphereMesh.new(); mesh.radial_segments = 32; mesh.rings = 16
+	var mesh = Kit.sphere_mesh()
 	var node = MeshInstance3D.new(); node.mesh = mesh; node.material_override = material(color)
-	parent.add_child(node); node.position = at; node.scale = extent
+	parent.add_child(node); node.position = at; node.scale = extent*Vector3(1,2,1)
+	if parent==scene: node.set_meta("kit_static",true)
 	return node
 
 func sign3d(parent: Node3D, at: Vector3, text: String, pixels: int = 44) -> Label3D:
@@ -166,7 +167,7 @@ func _ready() -> void:
 	sunlight.shadow_bias=.12; sunlight.shadow_normal_bias=2.0; sunlight.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; scene.add_child(sunlight)
 	camera = Camera3D.new(); camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.far = 800; scene.add_child(camera); camera.current = true
-	_build_world(); _architectural_detail(); flush_static(); _make_people(); set_quality(high_quality); _update_camera()
+	_build_world(); _architectural_detail(); print("SKYPORT_DETAIL_BATCHES ",Kit.batch_static(scene)); flush_static(); _make_people(); set_quality(high_quality); _update_camera()
 	print("SKYPORT_3D_READY")
 
 func _build_world() -> void:
@@ -193,8 +194,8 @@ func _build_world() -> void:
 	# Passport kiosks and queue islands.
 	for i in range(8):
 		var x = -68 + i*18
-		box(scene,Vector3(x,1.4,-32),Vector3(5,2.8,2),Color("1c6a78"),true)
-		box(scene,Vector3(x,3,-32),Vector3(2,1.6,.4),Color("71d7c8"),true)
+		box(scene,Vector3(x,1.05,-32),Vector3(5,1.1,2),Color("1c6a78"),true)
+		box(scene,Vector3(x,2.0,-32),Vector3(1.3,.65,.15),Color("71d7c8"),true)
 		for j in range(3): box(scene,Vector3(x-3,.7,-24-j*2),Vector3(.2,1.4,.2),Color("bcac7c"),true)
 	# Seating, shops, floor wayfinding and planters make the cutaway hall readable.
 	for x in range(-72,80,12):
@@ -214,9 +215,11 @@ func _build_world() -> void:
 	# Passport officers, desk documents and screens are visible in close inspection.
 	for i in range(8):
 		var x=-68+i*18
-		box(scene,Vector3(x,1.3,-34),Vector3(.9,1.7,.8),Color("294861"),true)
-		box(scene,Vector3(x,2.6,-34),Vector3(.65,.65,.65),Color("d7b594"),true)
-		box(scene,Vector3(x+1.6,2.9,-31.7),Vector3(.7,.1,.8),Color("f5eee1"),true)
+		Kit.instance(scene,Kit.capsule_mesh(),Vector3(x,1.62,-34),Vector3(.48,.38,.30),Kit.pbr(Color("294861")))
+		Kit.instance(scene,Kit.sphere_mesh(),Vector3(x,2.18,-34),Vector3(.30,.35,.30),Kit.pbr(Color("d7b594")))
+		Kit.instance(scene,Kit.sphere_mesh(),Vector3(x,2.30,-34),Vector3(.32,.20,.32),Kit.pbr(Color("263e55")))
+		for side in [-1,1]: Kit.instance(scene,Kit.capsule_mesh(),Vector3(x+side*.14,.98,-34),Vector3(.16,.34,.18),Kit.pbr(Color("294861")))
+		box(scene,Vector3(x+1.6,1.7,-31.7),Vector3(.7,.1,.8),Color("f5eee1"),true)
 	# Four baggage carousels: dark belt, bright center and moving luggage.
 	for x in [-63,-21,21,63]:
 		box(scene,Vector3(x,.8,-48),Vector3(24,1.6,7),Color("334d5a"),true)
@@ -688,9 +691,9 @@ func _architectural_detail() -> void:
 		for row in range(2):
 			for seat in range(4): Kit.instance(scene,Kit.rounded_box(4),Vector3(x-2.6+seat*1.7,1.57,-60-row*3),Vector3(1.5,.19,1.35),Kit.pbr(Color("436579"),.65))
 	for i in range(8):
-		Kit.instance(scene,Kit.rounded_box(),Vector3(-68+i*18,2.86,-32),Vector3(5.3,.12,2.3),wood)
+		Kit.instance(scene,Kit.rounded_box(),Vector3(-68+i*18,1.62,-32),Vector3(5.3,.12,2.3),wood)
 		var glass=Kit.pbr(Color("5b8791"),.2,.38)
-		Kit.instance(scene,Kit.rounded_box(),Vector3(-68+i*18,3.9,-32),Vector3(4,.9,.075),glass)
+		Kit.instance(scene,Kit.rounded_box(),Vector3(-68+i*18,2.3,-32),Vector3(4,.9,.075),glass)
 	# Repeated facade mullions and window ribbons make the skyline architectural.
 	for i in range(20):
 		var x=-130+i*14; var height=7+(i*13)%20; var z=-122-(i%3)*7

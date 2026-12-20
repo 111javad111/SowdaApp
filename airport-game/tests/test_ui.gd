@@ -67,6 +67,22 @@ func run_test() -> void:
 	check(game.world.extra_people.size()==8 and game.world.passenger_body.multimesh.mesh is CapsuleMesh,"Smooth characters have face, hair and footwear instances")
 	game.world.view_zone(2)
 	check(game.world.camera_mode==2,"Transport camera works")
+	var old_batches=game.sim.passenger_batches; var old_transit=game.sim.transit
+	var test_flow=preload("res://scripts/transit_flow.gd").new()
+	var oldest={"flight":101,"index":0,"gate":0,"count":2,"route":"taxi","stage":"curb","time":0.0,"duration":1.0}
+	var newer=oldest.duplicate(); newer.index=1
+	test_flow.enqueue(oldest); test_flow.enqueue(newer)
+	game.sim.passenger_batches=[newer,oldest]; game.sim.transit=test_flow
+	game.world._draw_people()
+	check(game.world.passenger_body.multimesh.visible_instance_count==4,"Queue renderer expands logical waiting passengers, not one decorative batch actor")
+	var front=game.world.passenger_body.multimesh.get_instance_transform(0).origin
+	var next=game.world.passenger_body.multimesh.get_instance_transform(1).origin
+	check(next.z>front.z and is_equal_approx(next.x,front.x),"Visible people form a spaced ordered line")
+	test_flow.tick(3,game.sim.passenger_batches,false); game.world._draw_people()
+	check(game.world.passenger_body.multimesh.visible_instance_count==4,"Assigned passengers remain visible while walking to vehicle door")
+	test_flow.tick(4,game.sim.passenger_batches,false); game.world._draw_people()
+	check(game.world.passenger_body.multimesh.visible_instance_count==0,"Boarded people disappear inside moving vehicle, not stand in road")
+	game.sim.passenger_batches=old_batches; game.sim.transit=old_transit
 	var parent_before=game.world.get_parent()
 	game.world.enter_walk()
 	await process_frame

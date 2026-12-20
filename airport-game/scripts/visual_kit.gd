@@ -3,6 +3,7 @@ extends RefCounted
 ## Original smooth, shared geometry and physically based materials (no voxel people).
 static var meshes: Dictionary={}
 static var surfaces: Dictionary={}
+static var paints: Dictionary={}
 
 static func rounded_box(detail: int=2) -> ArrayMesh:
 	var key="bevel"+str(detail)
@@ -38,13 +39,15 @@ static func wheel_mesh() -> CylinderMesh:
 	return meshes.wheel
 
 static func pbr(color: Color, roughness: float=.55, metal: float=0) -> StandardMaterial3D:
+	var key=color.to_html()+":"+str(roughness)+":"+str(metal)
+	if paints.has(key): return paints[key]
 	var m=StandardMaterial3D.new(); m.albedo_color=color; m.roughness=roughness; m.metallic=metal
 	m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+	paints[key]=m; return m
 
 static func surface(kind: String) -> StandardMaterial3D:
 	if surfaces.has(kind): return surfaces[kind]
-	var m=pbr(Color.WHITE,.72)
+	var m=pbr(Color.WHITE,.72).duplicate()
 	m.albedo_texture=load("res://assets/surfaces/"+kind+".png")
 	m.normal_enabled=true; m.normal_texture=load("res://assets/surfaces/"+kind+"_normal.png"); m.normal_scale=.35
 	m.uv1_triplanar=true; m.uv1_world_triplanar=true
@@ -54,7 +57,7 @@ static func surface(kind: String) -> StandardMaterial3D:
 
 static func instance(parent: Node3D, mesh: Mesh, at: Vector3, extent: Vector3, mat: Material) -> MeshInstance3D:
 	var node=MeshInstance3D.new(); node.mesh=mesh; node.material_override=mat
-	parent.add_child(node); node.position=at; node.scale=extent; return node
+	parent.add_child(node); node.position=at; node.scale=extent; node.set_meta("kit_static",true); return node
 
 static func segment(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> MeshInstance3D:
 	var direction=to-from
@@ -100,3 +103,21 @@ static func vehicle(color: Color, coach: bool=false) -> Node3D:
 		instance(n,rounded_box(),Vector3(-length*.49,.94,side*.7),Vector3(.09,.18,.32),pbr(Color("c93e36"),.3))
 		instance(n,rounded_box(),Vector3(0,.9,side*1.035),Vector3(length*.85,.08,.025),chrome)
 	return n
+
+static func batch_static(parent: Node3D) -> Dictionary:
+	# Preserve 40 m culling granularity; collect only explicitly tagged, direct static children.
+	var groups={}; var before=0
+	for child in parent.get_children():
+		if not child is MeshInstance3D or not child.has_meta("kit_static"): continue
+		var extent=child.scale
+		var tile=Vector2i(floori(child.position.x/40),floori(child.position.z/40)) if maxf(extent.x,extent.z)<40 else Vector2i(999,999)
+		var key=str(child.mesh.get_instance_id())+":"+str(child.material_override.get_instance_id())+":"+str(tile)
+		if not groups.has(key): groups[key]={"mesh":child.mesh,"material":child.material_override,"transforms":[]}
+		groups[key].transforms.append(child.transform); before+=1
+		child.free()
+	for key in groups:
+		var group=groups[key]; var mm=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.mesh=group.mesh; mm.instance_count=group.transforms.size()
+		for i in range(mm.instance_count): mm.set_instance_transform(i,group.transforms[i])
+		var node=MultiMeshInstance3D.new(); node.multimesh=mm; node.material_override=group.material; parent.add_child(node)
+	return {"before":before,"after":groups.size()}
