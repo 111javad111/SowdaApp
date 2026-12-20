@@ -1,4 +1,4 @@
 Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
 
-SKYPORT_MATH_WORK: obstacles=3600 maximum_local_candidates=4 reference_instance_writes=1680 lod_instance_writes=842
+SKYPORT_MATH_WORK: obstacles=3600 maximum_local_candidates=4 reference_instance_writes=3600 lod_instance_writes=1338
 SKYPORT_WALK_TESTS: 18 assertions; 0 failures

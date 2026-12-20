@@ -24,354 +24,724 @@ SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=22
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE joined taxi
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding bus seats=20
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=22
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=22
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=12
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=28
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=26
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=7
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=28
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=26
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=7
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=21
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=20
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=9
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=16
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=17
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=1
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=26
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=25
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding minibus seats=3
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=18
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=18
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=5
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined metro
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined metro
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined metro
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=32
+SKYPORT_QUEUE boarding metro seats=31
 SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited metro
+SKYPORT_PASSENGER exited metro
 SKYPORT_PASSENGER exited metro
 SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited metro
+SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited metro
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited metro
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
 SKYPORT_AUTO landing
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
@@ -396,25 +766,49 @@ SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=23
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
 SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=22
 SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=13
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
@@ -428,34 +822,382 @@ SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=20
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
 SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
 SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
 SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding bus seats=19
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=8
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_AUTO taxi_out
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=28
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding bus seats=26
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding minibus seats=6
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_AUTO taxi_out
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=24
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding bus seats=22
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=14
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_AUTO taxi_out
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=20
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding bus seats=20
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=8
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_AUTO taxi_out
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=24
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding bus seats=24
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding minibus seats=1
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_AUTO landing
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=26
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_AUTO taxi_out
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding bus seats=25
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER passport
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER passport
 SKYPORT_AUTO taxi_out
 SKYPORT_PASSENGER passport
@@ -466,214 +1208,184 @@ SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding bus seats=23
+SKYPORT_PASSENGER baggage
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=22
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding minibus seats=1
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_AUTO landing
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_AUTO taxi_out
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_AUTO landing
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_AUTO taxi_out
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_AUTO landing
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_AUTO taxi_out
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_AUTO landing
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_AUTO landing
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_AUTO taxi_out
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_AUTO taxi_out
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER passport
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
-SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_PASSENGER exited taxi
+SKYPORT_QUEUE boarding taxi seats=1
+SKYPORT_PASSENGER exited taxi
 SKYPORT_TESTS: 82 assertions; 0 failures

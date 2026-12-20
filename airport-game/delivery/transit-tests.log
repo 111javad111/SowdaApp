@@ -1,0 +1,53 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=1
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE boarding bus seats=40
+SKYPORT_QUEUE joined metro
+SKYPORT_QUEUE boarding metro seats=80
+SKYPORT_QUEUE joined metro
+SKYPORT_QUEUE boarding metro seats=5
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_TRANSIT_TESTS: 39 assertions, 0 failures

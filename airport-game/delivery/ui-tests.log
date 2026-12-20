@@ -2,11 +2,12 @@ Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
 
 SKYPORT_SAVE_LOADED=true
 SKYPORT_GAME_STARTED
+SKYPORT_DETAIL_BATCHES { "before": 945, "after": 112 }
 SKYPORT_3D_READY
-SKYPORT_EVENT NX211 ورودی از وین
+SKYPORT_EVENT NX211 ورودی از دبی
 SKYPORT_EVENT NX211 مجوز فرود گرفت؛ جایگاه 1 رزرو شد.
 SKYPORT_ACTION landing
-SKYPORT_EVENT AV212 ورودی از تاشکند
+SKYPORT_EVENT AV212 ورودی از وین
 SKYPORT_EVENT NX211 در جایگاه است؛ خدمات زمینی لازم است.
 SKYPORT_ACTION gate
 SKYPORT_PASSENGER passport
@@ -46,20 +47,33 @@ SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
 SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_QUEUE boarding bus seats=28
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
 SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
 SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_PASSENGER exited taxi
-SKYPORT_PASSENGER exited minibus
-SKYPORT_EVENT OC213 ورودی از باکو
-SKYPORT_EVENT NX211 پرواز کرد؛ درآمد: 611
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_EVENT NX211 پرواز کرد؛ درآمد: 443
+SKYPORT_PASSENGER exited bus
+SKYPORT_PASSENGER exited bus
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_EVENT OC213 ورودی از مسقط
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE boarding taxi seats=4
 SKYPORT_WALK entered
 SKYPORT_WALK moved 0.7
 SKYPORT_WALK zone 1
