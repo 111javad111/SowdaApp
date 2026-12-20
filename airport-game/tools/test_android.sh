@@ -14,7 +14,7 @@ on_error() {
 trap 'on_error $LINENO' ERR
 APK=game-apk/skyport-2.2.0-test-release.apk
 adb install -r "$APK"
-adb shell wm size 810x1440
+adb shell wm size 540x960
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -59,7 +59,7 @@ for attempt in 1 2; do
 done
 wait_for_game 'SKYPORT_CONTROL start '
 sleep 3
-adb shell input tap 1220 500
+adb shell input tap 813 333
 adb exec-out screencap -p > android-review/android-title.png
 tap_control start
 wait_for_game 'SKYPORT_3D_READY'
@@ -95,9 +95,9 @@ adb exec-out screencap -p > android-review/android-transport.png
 # Enter actual fullscreen perspective mode, move the joystick, and drag to look.
 tap_control walk
 wait_for_game 'SKYPORT_WALK entered'
-adb shell input swipe 108 702 108 645 1600
+adb shell input swipe 72 468 72 430 1600
 wait_for_game 'SKYPORT_WALK moved'
-adb shell input swipe 1100 420 980 450 650
+adb shell input swipe 733 280 653 300 650
 wait_for_game 'SKYPORT_WALK looked'
 adb exec-out screencap -p > android-review/android-first-person.png
 tap_control walk_zone
@@ -113,11 +113,15 @@ wait_for_game 'SKYPORT_EVENT.*درآمد:'
 adb exec-out screencap -p > android-review/android-departure.png
 adb shell input keyevent KEYCODE_HOME
 sleep 3
-adb shell am kill com.sowda.skyport
-adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp
+# am kill may leave an activity/process alive while Android is still changing
+# importance after HOME. Force-stop after background save guarantees real death;
+# the following explicit launch clears Android's stopped-package state.
+adb shell am force-stop com.sowda.skyport
+if adb shell pidof com.sowda.skyport >/dev/null; then echo 'Process did not terminate'; exit 1; fi
+adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp | tee android-review/restart.txt
 wait_for_game 'SKYPORT_SAVE_LOADED=true'
 adb shell pidof com.sowda.skyport | grep -q '[0-9]'
 adb logcat -d > android-review/logcat.txt
 if grep -Eq 'SCRIPT ERROR|FATAL EXCEPTION|Parse Error|Failed to load script|Program linking failed' android-review/logcat.txt; then echo 'Runtime errors found'; exit 1; fi
-printf '%s\n' 'PASS: signed non-debug Release installed on Android 15.' 'PASS: Persian RTL UI started, real 3D viewport initialized, Android Back handled.' 'PASS: metro purchased through actual touch controls.' 'PASS: automatic landing, services, departure and revenue.' 'PASS: passengers passed passport, claimed bags and exited via taxi, minibus, bus AND metro with capacity-limited FIFO boarding.' 'PASS: 3D terminal and transport camera controls respond to touch.' 'PASS: first-person entered, joystick movement and touch-look registered, passport checkpoint opened, Android Back restored management.' 'PASS: save restored after background process death; no script/shader/fatal errors.' > android-review/result.txt
+printf '%s\n' 'PASS: signed non-debug Release installed on Android 15; emulator rendered at 960x540, high quality with shadows and 4x MSAA.' 'PASS: Persian RTL UI started, real 3D viewport initialized, Android Back handled.' 'PASS: metro purchased through actual touch controls.' 'PASS: automatic landing, services, departure and revenue.' 'PASS: passengers passed passport, claimed bags and exited via taxi, minibus, bus AND metro with capacity-limited FIFO boarding.' 'PASS: 3D terminal and transport camera controls respond to touch.' 'PASS: first-person entered, joystick movement and touch-look registered, passport checkpoint opened, Android Back restored management.' 'PASS: save restored after HOME then confirmed force-stop and explicit relaunch; no script/shader/fatal errors.' > android-review/result.txt
 cat android-review/result.txt

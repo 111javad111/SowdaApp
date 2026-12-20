@@ -59,6 +59,7 @@ var walk_distance: float = 0
 var _walk_log_distance: float = 0
 var _people_clock: float = 1
 var _ground_clock: float = 1
+var _last_night: int = -1
 var people_drawn: int = 0
 var people_full_detail: int = 0
 var instance_writes: int = 0
@@ -115,7 +116,7 @@ func sign3d(parent: Node3D, at: Vector3, text: String, pixels: int = 44) -> Labe
 
 func make_static_batch(transforms: Array, color: Color) -> MultiMeshInstance3D:
 	var multi=MultiMesh.new(); multi.transform_format=MultiMesh.TRANSFORM_3D
-	multi.mesh=Kit.rounded_box(); multi.instance_count=transforms.size()
+	multi.mesh=BoxMesh.new(); multi.instance_count=transforms.size()
 	for i in range(multi.instance_count): multi.set_instance_transform(i,transforms[i])
 	var node=MultiMeshInstance3D.new(); node.multimesh=multi; node.material_override=material(color)
 	var ground_only=true
@@ -138,7 +139,7 @@ func flush_static() -> void:
 			tiles[tile].append(transform)
 		for tile in tiles:
 			var node=make_static_batch(tiles[tile],Color(key)); node.visible=false
-			if tile!=Vector2i(999,999): node.visibility_range_end=110; node.visibility_range_end_margin=8
+			# Base shells and detail batches share camera-frustum culling, not mismatched distance cutoffs.
 			walk_static.append(node)
 	static_groups.clear()
 
@@ -456,10 +457,12 @@ func _process(delta: float) -> void:
 	if first_person: _step_walk(delta)
 	_update_camera()
 	_people_clock+=delta; _ground_clock+=delta
-	environment.background_mode = Environment.BG_COLOR if night else Environment.BG_SKY
-	environment.background_color = Color("112e49") if night else Color("8ac9d6")
-	environment.ambient_light_energy = .18 if night else .25
-	sunlight.light_energy = .22 if night else .8
+	if _last_night!=int(night):
+		_last_night=int(night)
+		environment.background_mode = Environment.BG_COLOR if night else Environment.BG_SKY
+		environment.background_color = Color("112e49") if night else Color("8ac9d6")
+		environment.ambient_light_energy = .18 if night else .25
+		sunlight.light_energy = .22 if night else .8
 	second_strip.visible = sim.runways==2
 	metro_station.visible = sim.transport_level>=2
 	terminal_tower.scale.y = 1.0+(sim.terminal-1)*.3

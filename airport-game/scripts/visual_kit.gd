@@ -9,14 +9,18 @@ static func rounded_box(detail: int=2) -> ArrayMesh:
 	var key="bevel"+str(detail)
 	if meshes.has(key): return meshes[key]
 	var st=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Include the flat-face boundaries explicitly: uniform grids smear bevel
+	# normals over the entire face and make long architectural panels look inflated.
+	var coordinates=[-.5,-.4,.4,.5] if detail<=2 else [-.5,-.47,-.43,-.4,.4,.43,.47,.5]
+	var cells=coordinates.size()-1
 	var dirs=[Vector3.RIGHT,Vector3.LEFT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK]
 	for normal in dirs:
 		var u=Vector3.UP if absf(normal.y)<.5 else Vector3.RIGHT
 		var v=normal.cross(u)
-		for x in range(detail):
-			for y in range(detail):
+		for x in range(cells):
+			for y in range(cells):
 				for offset in [Vector2(0,0),Vector2(1,1),Vector2(1,0),Vector2(0,0),Vector2(0,1),Vector2(1,1)]:
-					var uv=Vector2((x+offset.x)/detail,(y+offset.y)/detail)
+					var uv=Vector2(float(coordinates[x+int(offset.x)])+.5,float(coordinates[y+int(offset.y)])+.5)
 					var cube=normal*.5+u*(uv.x-.5)+v*(uv.y-.5)
 					var inner=cube.clamp(Vector3.ONE*-.40,Vector3.ONE*.40)
 					var smooth=(cube-inner).normalized()
