@@ -381,11 +381,8 @@ func _draw_people() -> void:
 			var pos=passenger_position(batch)
 			if queued:
 				var rank=int(ranks.get(batch.route,0)); ranks[batch.route]=rank+1
-				# Serpentine three-lane line; head faces the vehicle door.
 				if rank>=32: continue
-				var lane=rank/8; var along=rank%8
-				pos+=Vector3(lane*1.05,(6.0 if batch.route=="metro" else 0.0),along*.70)
-				if batch.route=="metro": pos.z-=22
+				pos=queue_position(batch.route,rank)
 			elif batch.stage=="boarding_visual":
 				var rank=int(batch.boarding_offset)+person
 				var progress=clampf(float(batch.time)/float(batch.duration)*1.5-rank*.045,0,1)
@@ -710,3 +707,9 @@ func set_quality(enabled: bool) -> void:
 func _fa_digits(text: String) -> String:
 	for digit in range(10): text=text.replace(str(digit),"۰۱۲۳۴۵۶۷۸۹"[digit])
 	return text
+
+func queue_position(route: String, rank: int) -> Vector3:
+	# Pure coordinates can be verified even with Godot's headless dummy renderer.
+	var lane=floori(float(rank)/8.0)
+	var along=rank%8 if lane%2==0 else 7-rank%8
+	return Vector3(float(ROUTE_X.get(route,0))+lane*1.05,6.0 if route=="metro" else 0.0,(-92.0 if route=="metro" else -70.0)+along*.70)

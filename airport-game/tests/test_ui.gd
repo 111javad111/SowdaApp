@@ -75,8 +75,8 @@ func run_test() -> void:
 	game.sim.passenger_batches=[newer,oldest]; game.sim.transit=test_flow
 	game.world._draw_people()
 	check(game.world.passenger_body.multimesh.visible_instance_count==4,"Queue renderer expands logical waiting passengers, not one decorative batch actor")
-	var front=game.world.passenger_body.multimesh.get_instance_transform(0).origin
-	var next=game.world.passenger_body.multimesh.get_instance_transform(1).origin
+	var front=game.world.queue_position("taxi",0)
+	var next=game.world.queue_position("taxi",1)
 	check(next.z>front.z and is_equal_approx(next.x,front.x),"Visible people form a spaced ordered line")
 	test_flow.tick(3,game.sim.passenger_batches,false); game.world._draw_people()
 	check(game.world.passenger_body.multimesh.visible_instance_count==4,"Assigned passengers remain visible while walking to vehicle door")

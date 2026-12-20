@@ -231,12 +231,15 @@ jobs:
           done
           cp android-evidence/*.png airport-game/docs/screenshots/
           cp android-evidence/result.txt airport-game/delivery/android-test.txt
+          mkdir -p airport-game/docs/testing
+          cp build-evidence/capture.log airport-game/docs/testing/capture.log
+          find build-evidence -name transit-tests.log -exec cp {} airport-game/docs/testing/transit-tests.log \;
           cp build-evidence/game-payload.txt airport-game/delivery/game-payload.txt
           grep 'SKYPORT_' android-evidence/logcat.txt > airport-game/delivery/android-events.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f airport-game/delivery/skyport-2.2.0-release.apk
-          git add airport-game/delivery airport-game/docs/screenshots
+          git add airport-game/delivery airport-game/docs/screenshots airport-game/docs/testing
           git commit -m 'Deliver tested Skyport Android Release and actual gameplay captures [skip ci]'
           git push origin HEAD:arena/28c86c8e-sowdaapp
 
