@@ -145,7 +145,6 @@ func _ready() -> void:
 	viewport = SubViewport.new(); viewport.size = Vector2i(1000,600)
 	viewport.own_world_3d = true; viewport.handle_input_locally = false
 	viewport.msaa_3d = Viewport.MSAA_4X
-	viewport.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
 	viewport.positional_shadow_atlas_size=1024
 	container.add_child(viewport)
 	scene = Node3D.new(); viewport.add_child(scene)
@@ -157,14 +156,14 @@ func _ready() -> void:
 	sky.sky_material=sky_mat; environment.sky=sky
 	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("c6e1ea"); environment.ambient_light_energy = .65
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.ambient_light_color = Color("c6e1ea"); environment.ambient_light_energy = .25
+	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	world_env.environment = environment; scene.add_child(world_env)
 	sunlight = DirectionalLight3D.new(); sunlight.rotation_degrees = Vector3(-48,-32,0)
-	sunlight.light_color = Color("fff1d1"); sunlight.light_energy = 1.3
+	sunlight.light_color = Color("fff1d1"); sunlight.light_energy = .8
 	# One bounded directional shadow map, shared meshes and instancing keep cost controlled.
 	sunlight.shadow_enabled = true; sunlight.directional_shadow_max_distance=90
-	sunlight.shadow_bias=.04; sunlight.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; scene.add_child(sunlight)
+	sunlight.shadow_bias=.12; sunlight.shadow_normal_bias=2.0; sunlight.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; scene.add_child(sunlight)
 	camera = Camera3D.new(); camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.far = 800; scene.add_child(camera); camera.current = true
 	_build_world(); _architectural_detail(); flush_static(); _make_people(); set_quality(high_quality); _update_camera()
@@ -191,9 +190,6 @@ func _build_world() -> void:
 		box(scene,Vector3(x,3,-17),Vector3(.6,7,1.5),Color("e0e8de"),true)
 	# Architectural canopy on the west wing, roofless central hall is deliberate cutaway.
 	box(scene,Vector3(-82,8,-44),Vector3(27,1,57),Color("f4eee0"),true)
-	for x in range(-90,98,16):
-		box(scene,Vector3(x,1,-67),Vector3(1.3,2,8),Color("779e91"),true)
-		box(scene,Vector3(x,1.6,-67),Vector3(6,1.1,3),Color("5d998d"),true)
 	# Passport kiosks and queue islands.
 	for i in range(8):
 		var x = -68 + i*18
@@ -366,8 +362,10 @@ func _draw_people() -> void:
 	for route in ROUTE_X:
 		var v=sim.transit.vehicles[route]
 		if v.phase!="boarding": continue
+		var boarding_offset=0
 		for entry in v.manifest:
-			order.append({"stage":"boarding_visual","route":route,"count":entry.amount,"flight":entry.flight,"index":entry.index,"gate":0,"time":v.time,"duration":sim.transit.duration(route),"ticket":-1})
+			order.append({"boarding_offset":boarding_offset,"stage":"boarding_visual","route":route,"count":entry.amount,"flight":entry.flight,"index":entry.index,"gate":0,"time":v.time,"duration":sim.transit.duration(route),"ticket":-1})
+			boarding_offset+=mini(8,int(entry.amount))
 	order.sort_custom(func(a,b): return int(a.get("ticket",0))<int(b.get("ticket",0)))
 	var ranks={"taxi":0,"minibus":0,"bus":0,"metro":0}
 	for batch in order:
@@ -381,12 +379,18 @@ func _draw_people() -> void:
 			if queued:
 				var rank=int(ranks.get(batch.route,0)); ranks[batch.route]=rank+1
 				# Serpentine three-lane line; head faces the vehicle door.
-				var lane=rank/12; var along=rank%12
-				pos+=Vector3(lane*1.05,(6.0 if batch.route=="metro" else 0.0),along*.74)
+				if rank>=32: continue
+				var lane=rank/8; var along=rank%8
+				pos+=Vector3(lane*1.05,(6.0 if batch.route=="metro" else 0.0),along*.70)
 				if batch.route=="metro": pos.z-=22
-			else:
-				pos+=Vector3((person%2)*.8,0,(person/2)*.8)
-				if batch.stage=="boarding_visual" and batch.route=="metro": pos+=Vector3(0,6,-22)
+			elif batch.stage=="boarding_visual":
+				var rank=int(batch.boarding_offset)+person
+				var progress=clampf(float(batch.time)/float(batch.duration)*1.5-rank*.045,0,1)
+				if progress>=1: continue
+				var x=float(ROUTE_X.get(batch.route,0))
+				pos=Vector3(x+(rank/8)*1.05,0,-70+(rank%8)*.70).lerp(Vector3(x,0,-76),progress)
+				if batch.route=="metro": pos+=Vector3(0,6,-22)
+			else: pos+=Vector3((person%2)*.8,0,(person/2)*.8)
 			if pos.y<1: pos.y=.56 if pos.z< -17 and pos.z> -74 else .74
 			else: pos.y=6.65
 			var tier=WalkMath.detail_tier(pos,camera.position,first_person)
@@ -449,8 +453,8 @@ func _process(delta: float) -> void:
 	_people_clock+=delta; _ground_clock+=delta
 	environment.background_mode = Environment.BG_COLOR if night else Environment.BG_SKY
 	environment.background_color = Color("112e49") if night else Color("8ac9d6")
-	environment.ambient_light_energy = .32 if night else .64
-	sunlight.light_energy = .45 if night else 1.6
+	environment.ambient_light_energy = .18 if night else .25
+	sunlight.light_energy = .22 if night else .8
 	second_strip.visible = sim.runways==2
 	metro_station.visible = sim.transport_level>=2
 	terminal_tower.scale.y = 1.0+(sim.terminal-1)*.3
@@ -504,7 +508,7 @@ func _animate_ground() -> void:
 		vehicle.position=Vector3(x,0 if route=="metro" else .74,0 if route=="metro" else -77)
 		if queue_signs.has(route):
 			var waiting=sim.transit.waiting(route,sim.passenger_batches)
-			queue_signs[route].text=str(waiting)+" نفر | ظرفیت "+str(sim.Transit.SEATS[route])
+			queue_signs[route].text=_fa_digits(str(waiting)+" نفر | ظرفیت "+str(sim.Transit.SEATS[route]))
 	for i in range(32):
 		var center = -63.0+(i/8)*42
 		var phase = fposmod(clock*1.8+(i%8)*6.5,52)
@@ -673,12 +677,12 @@ func _architectural_detail() -> void:
 	for route in ROUTE_X:
 		var x=float(ROUTE_X[route])
 		queue_signs[route]=sign3d(scene,Vector3(x,4,-69),"",25)
-		for lane in range(3):
-			for j in range(5):
-				var at=Vector3(x-.55+lane*1.05,1.55,-70+j*1.75)
+		for lane in range(5):
+			for j in range(4):
+				var at=Vector3(x-.55+lane*1.05,1.55,-70+j*1.65)
 				Kit.instance(scene,Kit.wheel_mesh(),at+Vector3(0,-.4,0),Vector3(.09,1.3,.09),steel)
 				Kit.instance(scene,Kit.wheel_mesh(),at+Vector3(0,-1,0),Vector3(.34,.08,.34),steel)
-				if j<4: Kit.instance(scene,Kit.rounded_box(),at+Vector3(0,.15,.875),Vector3(.045,.12,1.75),Kit.pbr(Color("284d68")))
+				if j<3: Kit.instance(scene,Kit.rounded_box(),at+Vector3(0,.15,.825),Vector3(.045,.12,1.65),Kit.pbr(Color("284d68")))
 	# Proper seat pads, wood counter surfaces and illuminated display panels.
 	for x in range(-72,80,12):
 		for row in range(2):
@@ -699,3 +703,7 @@ func set_quality(enabled: bool) -> void:
 	if not is_instance_valid(viewport): return
 	viewport.msaa_3d=Viewport.MSAA_4X if enabled else Viewport.MSAA_2X
 	if is_instance_valid(sunlight): sunlight.shadow_enabled=enabled
+
+func _fa_digits(text: String) -> String:
+	for digit in range(10): text=text.replace(str(digit),"۰۱۲۳۴۵۶۷۸۹"[digit])
+	return text

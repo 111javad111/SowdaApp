@@ -5,8 +5,8 @@ An original offline airport management game built with Godot **4.5.1**, independ
 ## New in 2.2: smooth geometry, materials, light and real transport queues
 
 - Rounded shared car/coach bodies, cylindrical tires and metallic hubs; smoother airframes and swept solid wings.
-- Capsule limbs and torsos, smooth heads, hair, eyes/nose, footwear and luggage (not box people). A bounded pool of 192 visual people expands logical batches; it is **not** an unbounded one-mesh-per-passenger crowd.
-- Original reproducible stone/asphalt/wood materials with normal maps, mipmaps and anisotropic filtering, procedural sky, directional shadows, 4× MSAA plus FXAA. Architecture adds canopy slats, steel columns, seat pads, countertop/glass details and skyline window ribbons. These remain stylized models, not photoreal scans.
+- Capsule limbs and torsos, smooth heads, hair, eyes/nose, footwear and luggage (not box people). A bounded pool of 192 visual people (up to 32 waiting per route) expands logical batches; it is **not** an unbounded one-mesh-per-passenger crowd.
+- Original reproducible stone/asphalt/wood materials with normal maps, mipmaps and anisotropic filtering, procedural sky, directional shadows, 4× MSAA. Architecture adds canopy slats, steel columns, seat pads, countertop/glass details and skyline window ribbons. These remain stylized models, not photoreal scans.
 - **Taxi / minibus / bus / metro** use FIFO ticket queues and 4 / 16 / 40 / 80 seats. A full vehicle leaves newer passengers waiting; oversized groups split across journeys. Vehicle phase and manifests, rather than decorative timers, drive curbside motion and visible boarding. Metro still requires its upgrade.
 - Queue counters, partially boarded groups, vehicle timers and manifests persist. Old 2.1 timed transport saves migrate into queues without discarding undelivered passengers. Malformed manifests/conservation/tickets are rejected before live state changes.
 - Settings offer **بالا** (shadows, 4× AA) and **سبک** (no shadows, 2× AA); textures and smooth geometry remain in both. Physical phone FPS/battery consumption remain unmeasured.

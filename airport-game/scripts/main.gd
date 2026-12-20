@@ -87,6 +87,9 @@ func _ready() -> void:
 			world.walk_position=Vector2(-61,-64); world.look_yaw=0; world.look_pitch=-.06
 			await get_tree().create_timer(.6).timeout
 			get_viewport().get_texture().get_image().save_png("user://skyport-queue-eye-level.png")
+			world.walk_position=Vector2(-61,-73); world.look_yaw=PI; world.look_pitch=-.07
+			await get_tree().create_timer(.6).timeout
+			get_viewport().get_texture().get_image().save_png("user://skyport-queue-portraits.png")
 			world.exit_walk()
 			print("SKYPORT_CAPTURE=",OS.get_user_data_dir())
 			get_tree().quit()
