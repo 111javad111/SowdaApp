@@ -5,17 +5,12 @@ OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Usi
 
 SKYPORT_SAVE_LOADED=true
 SKYPORT_GAME_STARTED
-ERROR: Screen space AA is currently unavailable on the Compatibility renderer.
-   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1377)
-   GDScript backtrace (most recent call first):
-       [0] _ready (res://scripts/airport_3d.gd:148)
-       [1] _start_game (res://scripts/main.gd:199)
-       [2] _ready (res://scripts/main.gd:74)
+SKYPORT_DETAIL_BATCHES { "before": 945, "after": 112 }
 SKYPORT_3D_READY
-SKYPORT_EVENT NX231 ورودی از استانبول
-SKYPORT_EVENT AV232 ورودی از تاشکند
-SKYPORT_EVENT OC233 ورودی از رم
-SKYPORT_EVENT SK234 ورودی از باکو
+SKYPORT_EVENT NX231 ورودی از باکو
+SKYPORT_EVENT AV232 ورودی از دبی
+SKYPORT_EVENT OC233 ورودی از تاشکند
+SKYPORT_EVENT SK234 ورودی از رم
 SKYPORT_QUEUE joined taxi
 SKYPORT_QUEUE joined minibus
 SKYPORT_QUEUE joined bus
@@ -55,6 +50,6 @@ SKYPORT_QUEUE joined taxi
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER baggage
 SKYPORT_QUEUE joined minibus
-SKYPORT_QUEUE boarding bus seats=18
+SKYPORT_QUEUE boarding bus seats=25
 SKYPORT_WALK exited
 SKYPORT_CAPTURE=/home/runner/.local/share/godot/app_userdata/Skyport — Airport Operations
