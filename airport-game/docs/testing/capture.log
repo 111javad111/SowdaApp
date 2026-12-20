@@ -7,10 +7,10 @@ SKYPORT_SAVE_LOADED=true
 SKYPORT_GAME_STARTED
 SKYPORT_DETAIL_BATCHES { "before": 945, "after": 112 }
 SKYPORT_3D_READY
-SKYPORT_EVENT NX231 ورودی از باکو
-SKYPORT_EVENT AV232 ورودی از دبی
-SKYPORT_EVENT OC233 ورودی از تاشکند
-SKYPORT_EVENT SK234 ورودی از رم
+SKYPORT_EVENT NX231 ورودی از وین
+SKYPORT_EVENT AV232 ورودی از دوحه
+SKYPORT_EVENT OC233 ورودی از دبی
+SKYPORT_EVENT SK234 ورودی از دوحه
 SKYPORT_QUEUE joined taxi
 SKYPORT_QUEUE joined minibus
 SKYPORT_QUEUE joined bus
@@ -50,6 +50,6 @@ SKYPORT_QUEUE joined taxi
 SKYPORT_PASSENGER passport
 SKYPORT_PASSENGER baggage
 SKYPORT_QUEUE joined minibus
-SKYPORT_QUEUE boarding bus seats=25
+SKYPORT_QUEUE boarding bus seats=18
 SKYPORT_WALK exited
 SKYPORT_CAPTURE=/home/runner/.local/share/godot/app_userdata/Skyport — Airport Operations
