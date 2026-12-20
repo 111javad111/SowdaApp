@@ -154,10 +154,10 @@ func run_tests() -> void:
 	var bad_batch=saved.duplicate(true); bad_batch.passenger_batches[0].duration=-1
 	expect(not copy.restore(bad_batch),"Malformed passenger duration rejected atomically")
 	p.cash=10000; p.buy_upgrade("transport"); p.service_all(pid)
-	advance(p,90)
+	advance(p,240)
 	expect(p.passengers_exited==expected_pax,"Exactly all passengers exit once")
-	expect(p.transport_counts.taxi>0 and p.transport_counts.minibus>0 and p.transport_counts.metro>0,"All three transport routes receive passengers")
-	expect(p.transport_counts.taxi+p.transport_counts.minibus+p.transport_counts.metro==expected_pax,"Transport counts conserve passenger total")
+	expect(p.transport_counts.taxi>0 and p.transport_counts.minibus>0 and p.transport_counts.metro>0,"All transport routes receive passengers")
+	expect(p.transport_counts.taxi+p.transport_counts.minibus+p.transport_counts.bus+p.transport_counts.metro==expected_pax,"Transport counts conserve passenger total")
 	var exited=p.passengers_exited; advance(p,10)
 	expect(p.passengers_exited==exited,"Passenger transport cannot pay/count twice")
 	# Automatic operations must complete an entire day without clicks or stalled passengers.

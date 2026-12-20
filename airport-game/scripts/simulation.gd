@@ -4,6 +4,8 @@ extends RefCounted
 signal changed
 signal event(message: String, kind: String)
 
+const Transit=preload("res://scripts/transit_flow.gd")
+var transit=Transit.new()
 const SAVE_VERSION = 1
 const SAVE_PATH = "user://skyport_v1.json"
 const SERVICE_NAMES = ["fuel", "bags", "catering"]
@@ -38,7 +40,7 @@ var baggage_level: int = 1
 var transport_level: int = 1
 var passenger_batches: Array = []
 var passengers_exited: int = 0
-var transport_counts: Dictionary = {"taxi": 0, "metro": 0, "minibus": 0}
+var transport_counts: Dictionary = {"taxi": 0, "metro": 0, "minibus": 0, "bus":0}
 const CHAPTERS = ["فرودگاه ساحلی", "دروازهٔ منطقه", "ترمینال بین‌المللی", "شهر فرودگاهی", "قطب آسمان"]
 const UPGRADE_NAMES = {"gate":"جایگاه هواپیما", "fleet":"ناوگان خدمات", "terminal":"ساختمان ترمینال", "runway":"تجهیزات باند", "second_runway":"باند دوم", "engine":"موتور هواپیما", "cabin":"کابین هواپیما", "passport":"گذرنامه", "baggage":"تسمهٔ بار", "transport":"ایستگاه مترو"}
 
@@ -63,7 +65,8 @@ func release_runway(id: int) -> void:
 func passenger_count(stage: String) -> int:
 	var count = 0
 	for batch in passenger_batches:
-		if batch.stage == stage: count += int(batch.count)
+		if batch.stage == stage:
+			count += int(batch.get("remaining",batch.count)) if stage=="transport_queue" else (int(batch.get("in_transit",batch.count)) if stage=="transport" else int(batch.count))
 	return count
 
 func create_passengers(f: Dictionary) -> void:
@@ -73,7 +76,7 @@ func create_passengers(f: Dictionary) -> void:
 		var amount = ceili(float(left) / (12 - i))
 		left -= amount
 		passenger_batches.append({"flight":int(f.id), "gate":int(f.gate), "index":i, "count":amount,
-			"stage":"deplane", "time":-float(i)*0.6, "duration":6.0, "route":""})
+			"stage":"deplane", "time":-float(i)*0.6, "duration":6.0, "route":"", "remaining":amount,"arrived":0,"in_transit":0,"ticket":0})
 
 func tick_passengers(delta: float) -> void:
 	var passport_busy = 0
@@ -81,7 +84,7 @@ func tick_passengers(delta: float) -> void:
 		if batch.stage == "passport": passport_busy += 1
 	for batch in passenger_batches:
 		var stage = str(batch.stage)
-		if stage == "exited": continue
+		if stage in ["exited","transport","transport_queue"]: continue
 		if stage == "passport_queue":
 			if passport_busy >= passport_level * 2: continue
 			passport_busy += 1; batch.stage = "passport"; batch.time = 0.0; batch.duration = 3.0
@@ -99,16 +102,14 @@ func tick_passengers(delta: float) -> void:
 				print("SKYPORT_PASSENGER passport")
 			"baggage":
 				batch.stage = "curb"; batch.duration = 7.0
-				var routes = ["taxi", "minibus", "metro"] if transport_level >= 2 else ["taxi", "minibus"]
+				var routes = ["taxi", "minibus", "bus", "metro"] if transport_level >= 2 else ["taxi", "minibus", "bus"]
 				batch.route = routes[int(batch.index) % routes.size()]
 				print("SKYPORT_PASSENGER baggage")
-			"curb":
-				batch.stage = "transport"; batch.duration = 6.0
-			"transport":
-				batch.stage = "exited"
-				passengers_exited += int(batch.count)
-				transport_counts[batch.route] = int(transport_counts[batch.route]) + int(batch.count)
-				print("SKYPORT_PASSENGER exited ",batch.route)
+			"curb": transit.enqueue(batch)
+	for arrival in transit.tick(delta,passenger_batches,transport_level>=2):
+		passengers_exited+=int(arrival.amount)
+		transport_counts[arrival.route]=int(transport_counts.get(arrival.route,0))+int(arrival.amount)
+		print("SKYPORT_PASSENGER exited ",arrival.route)
 	# Keep completed batches only until aircraft leave; renderers remove their nodes immediately.
 	passenger_batches = passenger_batches.filter(func(b): return b.stage != "exited" or flight(int(b.flight)).get("state", "departed") != "departed")
 
@@ -183,7 +184,8 @@ func reset_game() -> void:
 	auto_ops = false; runways = 1; runway2_id = -1
 	aircraft_engine = 1; aircraft_cabin = 1; passport_level = 1; baggage_level = 1; transport_level = 1
 	passenger_batches.clear(); passengers_exited = 0
-	transport_counts = {"taxi":0, "metro":0, "minibus":0}
+	transport_counts = {"taxi":0, "metro":0, "minibus":0, "bus":0}
+	transit=Transit.new()
 	runway_id = -1; selected_id = -1; selected_gate = -1; shift_over = false
 	contracts_claimed.clear(); ledger.clear()
 	changed.emit()
@@ -444,7 +446,7 @@ func serialize() -> Dictionary:
 		"auto_ops":auto_ops, "runways":runways, "runway2_id":runway2_id,
 		"aircraft_engine":aircraft_engine, "aircraft_cabin":aircraft_cabin, "passport_level":passport_level,
 		"baggage_level":baggage_level, "transport_level":transport_level, "passengers_exited":passengers_exited,
-		"passenger_batches":passenger_batches.duplicate(true), "transport_counts":transport_counts.duplicate()}
+		"passenger_batches":passenger_batches.duplicate(true), "transport_counts":transport_counts.duplicate(), "transit":transit.serialize()}
 
 func restore(data: Dictionary) -> bool:
 	# Validate a complete candidate before changing live state; malformed saves never partially apply.
@@ -467,7 +469,7 @@ func restore(data: Dictionary) -> bool:
 	if int(data.get("runways",1)) > 2 or int(data.get("baggage_level",1)) > 3 or int(data.get("transport_level",1)) > 2: return false
 	if not data.get("passenger_batches",[]) is Array or data.get("passenger_batches",[]).size() > 192: return false
 	if not data.get("transport_counts",{}) is Dictionary: return false
-	for route in ["taxi","metro","minibus"]:
+	for route in Transit.ROUTES:
 		var value = data.get("transport_counts",{}).get(route,0)
 		if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(value)) or float(value) < 0: return false
 	for batch in data.get("passenger_batches",[]):
@@ -475,8 +477,8 @@ func restore(data: Dictionary) -> bool:
 		for key in ["flight","gate","index","count","time","duration"]:
 			if typeof(batch.get(key)) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(batch[key])): return false
 		if int(batch.gate) not in range(6) or int(batch.index) not in range(12) or int(batch.count)<1 or float(batch.duration)<=0: return false
-		if batch.get("stage", "") not in ["deplane","passport_queue","passport","baggage_wait","baggage","curb","transport","exited"]: return false
-		if batch.get("route", "") not in ["","taxi","metro","minibus"]: return false
+		if batch.get("stage", "") not in ["deplane","passport_queue","passport","baggage_wait","baggage","curb","transport_queue","transport","exited"]: return false
+		if batch.get("route", "") not in ["","taxi","metro","minibus","bus"]: return false
 		if batch.stage in ["transport","exited"] and batch.route == "": return false
 	for f in data.flights:
 		if not f is Dictionary: return false
@@ -504,9 +506,10 @@ func restore(data: Dictionary) -> bool:
 		if batch_key in batch_ids: return false
 		batch_ids.append(batch_key)
 		passenger_totals[int(batch.flight)]=int(passenger_totals.get(int(batch.flight),0))+int(batch.count)
-		if batch.stage in ["curb","transport","exited"] and batch.route=="": return false
+		if batch.stage in ["curb","transport_queue","transport","exited"] and batch.route=="": return false
 	for f in data.flights:
 		if int(passenger_totals.get(int(f.id),0))>int(f.pax): return false
+	if data.has("transit") and not Transit.valid(data.transit,data.get("passenger_batches",[])): return false
 	if int(data.runway_id) != int(runway_owners.get(0,-1)): return false
 	if int(data.get("runway2_id",-1)) != int(runway_owners.get(1,-1)): return false
 	cash = int(data.cash); reputation = clampf(float(data.reputation), 0, 100); day = int(data.day)
@@ -523,6 +526,17 @@ func restore(data: Dictionary) -> bool:
 	passenger_batches = data.get("passenger_batches",[]).duplicate(true)
 	passengers_exited = int(data.get("passengers_exited",0))
 	transport_counts = data.get("transport_counts",{"taxi":0,"metro":0,"minibus":0}).duplicate()
+	for route in Transit.ROUTES:
+		if not transport_counts.has(route): transport_counts[route]=0
+	transit=Transit.new()
+	if data.has("transit"):
+		transit.vehicles=data.transit.vehicles.duplicate(true); transit.ticket=int(data.transit.ticket)
+	else:
+		for batch in passenger_batches:
+			batch["remaining"]=int(batch.count) if batch.stage!="exited" else 0
+			batch["arrived"]=int(batch.count) if batch.stage=="exited" else 0
+			batch["in_transit"]=0; batch["ticket"]=0
+			if batch.stage in ["transport","transport_queue"]: transit.enqueue(batch)
 	var legacy_cities=["DUBAI","ISTANBUL","DOHA","MUSCAT","ATHENS","BAKU","TEHRAN","ROME","VIENNA","TASHKENT"]
 	for f in flights:
 		var index=legacy_cities.find(str(f.city))

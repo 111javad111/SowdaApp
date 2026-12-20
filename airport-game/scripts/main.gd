@@ -77,9 +77,15 @@ func _ready() -> void:
 			world.view_zone(1)
 			await get_tree().create_timer(1.0).timeout
 			get_viewport().get_texture().get_image().save_png("user://skyport-arrivals.png")
+			world.view_zone(2)
+			await get_tree().create_timer(.5).timeout
+			get_viewport().get_texture().get_image().save_png("user://skyport-city-queues.png")
 			world.enter_walk()
 			await get_tree().create_timer(1.5).timeout
 			get_viewport().get_texture().get_image().save_png("user://skyport-first-person.png")
+			world.walk_position=Vector2(-61,-64); world.look_yaw=0; world.look_pitch=-.06
+			await get_tree().create_timer(.6).timeout
+			get_viewport().get_texture().get_image().save_png("user://skyport-queue-eye-level.png")
 			world.exit_walk()
 			print("SKYPORT_CAPTURE=",OS.get_user_data_dir())
 			get_tree().quit()
@@ -149,7 +155,7 @@ func show_title() -> void:
 	play.custom_minimum_size=Vector2(270,62); actions.add_child(play)
 	actions.add_child(button("راهنمای بازی",show_help)); actions.add_child(button("تنظیمات",show_settings))
 	if has_save: actions.add_child(button("شروع دوباره",confirm_reset))
-	v.add_child(label("نسخهٔ ۲.۱ | کاملاً آفلاین • بدون تبلیغات • فونت وزیرمتن",16,MUTED))
+	v.add_child(label("نسخهٔ ۲.۲ | کاملاً آفلاین • بدون تبلیغات • فونت وزیرمتن",16,MUTED))
 
 func _start_game(fresh: bool) -> void:
 	clear_shell()
@@ -398,7 +404,7 @@ func show_summary() -> void:
 func show_accounts() -> void:
 	var v=modal("حساب‌های فرودگاه","موجودی: "+fa(sim.cash)+" اعتبار")
 	v.add_child(paragraph("کل پروازها: "+fa(sim.total_completed)+" | کل مسافران: "+fa(sim.total_passengers)))
-	v.add_child(paragraph("تاکسی: "+fa(sim.transport_counts.taxi)+" | مینی‌بوس: "+fa(sim.transport_counts.minibus)+" | مترو: "+fa(sim.transport_counts.metro)))
+	v.add_child(paragraph("تاکسی: "+fa(sim.transport_counts.taxi)+" | مینی‌بوس: "+fa(sim.transport_counts.minibus)+" | اتوبوس: "+fa(sim.transport_counts.bus)+" | مترو: "+fa(sim.transport_counts.metro)))
 	for entry in sim.ledger: v.add_child(paragraph(fa(entry.amount)+" • "+str(entry.reason)))
 
 func show_settings() -> void:
@@ -411,7 +417,7 @@ func show_settings() -> void:
 		night=not night
 		if is_instance_valid(world): world.night=night
 		_save_settings(); show_settings()))
-	v.add_child(paragraph("اسکای‌پورت ۲.۱ • ساخته‌شده با گودو ۴.۵.۱ • فونت وزیرمتن اثر صابر راستی‌کردار. مدل‌های سه‌بعدی و شبیه‌سازی اختصاصی و کم‌پلی‌گان هستند. هر آدمک نمایندهٔ یک گروه مسافر است؛ شمارش واقعی همهٔ مسافران در منطق بازی نگه‌داری می‌شود."))
+	v.add_child(paragraph("اسکای‌پورت ۲.۲ • ساخته‌شده با گودو ۴.۵.۱ • فونت وزیرمتن اثر صابر راستی‌کردار. هندسهٔ نرم، متریال اختصاصی و سایهٔ زنده. صف‌ها بر اساس نوبت و ظرفیت واقعی سوار می‌شوند. برای حفظ کارایی، نمایش جمعیت سقف دارد؛ تعداد دقیق مسافران در شبیه‌سازی نگه‌داری می‌شود."))
 	v.add_child(button("مجوزهای متن‌باز",func():
 		var credits=modal("مجوز موتور و فونت")
 		credits.add_child(paragraph(FileAccess.get_file_as_string("res://assets/ENGINE-LICENSE.txt"),14))
@@ -451,8 +457,9 @@ func _showcase() -> void:
 		f.services={"fuel":8.0,"bags":8.0,"catering":-1.0}; sim.create_passengers(f)
 	for i in range(sim.passenger_batches.size()):
 		var b=sim.passenger_batches[i]; b.time=2.0
-		b.stage=["deplane","passport_queue","passport","baggage","curb","transport"][i%6]
+		b.stage=["deplane","passport_queue","passport","baggage","curb","transport_queue"][i%6]
 		b.duration=7.0
-		if b.stage in ["curb","transport"]: b.route=["taxi","minibus","metro"][i%3]
+		if b.stage in ["curb","transport_queue"]: b.route=["taxi","minibus","bus","metro"][(i/6)%4]
+		if b.stage=="transport_queue": sim.transit.enqueue(b)
 	sim.flights[3].state="landing"; sim.flights[3].gate=3; sim.flights[3].progress=.75; sim.runway_id=int(sim.flights[3].id)
 	sim.selected_id=int(sim.flights[1].id); _update_ui(true)

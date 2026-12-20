@@ -2,7 +2,7 @@
 set -euo pipefail
 mkdir -p android-review
 trap 'adb logcat -d > android-review/logcat.txt; adb exec-out screencap -p > android-review/android-failure.png; echo "::error::Android playtest failed at line $LINENO"' ERR
-APK=game-apk/skyport-2.1.0-test-release.apk
+APK=game-apk/skyport-2.2.0-test-release.apk
 adb install -r "$APK"
 adb shell wm size 810x1440
 adb shell settings put system accelerometer_rotation 0
@@ -62,6 +62,9 @@ wait_for_game 'SKYPORT_PASSENGER baggage'
 wait_for_game 'SKYPORT_PASSENGER exited taxi'
 wait_for_game 'SKYPORT_PASSENGER exited minibus'
 wait_for_game 'SKYPORT_PASSENGER exited metro'
+wait_for_game 'SKYPORT_PASSENGER exited bus'
+wait_for_game 'SKYPORT_QUEUE boarding taxi'
+wait_for_game 'SKYPORT_QUEUE boarding bus'
 tap_control transport
 adb exec-out screencap -p > android-review/android-transport.png
 # Enter actual fullscreen perspective mode, move the joystick, and drag to look.
@@ -91,5 +94,5 @@ wait_for_game 'SKYPORT_SAVE_LOADED=true'
 adb shell pidof com.sowda.skyport | grep -q '[0-9]'
 adb logcat -d > android-review/logcat.txt
 if grep -Eq 'SCRIPT ERROR|FATAL EXCEPTION|Parse Error|Failed to load script|Program linking failed' android-review/logcat.txt; then echo 'Runtime errors found'; exit 1; fi
-printf '%s\n' 'PASS: signed non-debug Release installed on Android 15.' 'PASS: Persian RTL UI started, real 3D viewport initialized, Android Back handled.' 'PASS: metro purchased through actual touch controls.' 'PASS: automatic landing, services, departure and revenue.' 'PASS: passengers passed passport, claimed bags and exited via taxi, minibus AND metro.' 'PASS: 3D terminal and transport camera controls respond to touch.' 'PASS: first-person entered, joystick movement and touch-look registered, passport checkpoint opened, Android Back restored management.' 'PASS: save restored after background process death; no script/shader/fatal errors.' > android-review/result.txt
+printf '%s\n' 'PASS: signed non-debug Release installed on Android 15.' 'PASS: Persian RTL UI started, real 3D viewport initialized, Android Back handled.' 'PASS: metro purchased through actual touch controls.' 'PASS: automatic landing, services, departure and revenue.' 'PASS: passengers passed passport, claimed bags and exited via taxi, minibus, bus AND metro with capacity-limited FIFO boarding.' 'PASS: 3D terminal and transport camera controls respond to touch.' 'PASS: first-person entered, joystick movement and touch-look registered, passport checkpoint opened, Android Back restored management.' 'PASS: save restored after background process death; no script/shader/fatal errors.' > android-review/result.txt
 cat android-review/result.txt
