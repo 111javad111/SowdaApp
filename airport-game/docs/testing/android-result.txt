@@ -1,8 +1,8 @@
-PASS: signed non-debug Release installed on Android 15.
+PASS: signed non-debug Release installed on Android 15; emulator rendered at 960x540, high quality with shadows and 4x MSAA.
 PASS: Persian RTL UI started, real 3D viewport initialized, Android Back handled.
 PASS: metro purchased through actual touch controls.
 PASS: automatic landing, services, departure and revenue.
-PASS: passengers passed passport, claimed bags and exited via taxi, minibus AND metro.
+PASS: passengers passed passport, claimed bags and exited via taxi, minibus, bus AND metro with capacity-limited FIFO boarding.
 PASS: 3D terminal and transport camera controls respond to touch.
 PASS: first-person entered, joystick movement and touch-look registered, passport checkpoint opened, Android Back restored management.
-PASS: save restored after background process death; no script/shader/fatal errors.
+PASS: save restored after HOME then confirmed force-stop and explicit relaunch; no script/shader/fatal errors.
