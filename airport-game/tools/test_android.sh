@@ -67,6 +67,9 @@ wait_for_game 'SKYPORT_3D_READY'
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 adb shell pidof com.sowda.skyport | grep -q '[0-9]'
+# 3D_READY is emitted before the first GPU frame. Automatic activity proves the
+# tutorial actually closed and the event loop resumed after shader warmup.
+wait_for_game 'SKYPORT_AUTO landing'
 # Purchase metro through the real Persian/RTL development interface.
 tap_control upgrades
 tap_control tab_transit
