@@ -387,6 +387,8 @@ func _draw_people() -> void:
 			else:
 				pos+=Vector3((person%2)*.8,0,(person/2)*.8)
 				if batch.stage=="boarding_visual" and batch.route=="metro": pos+=Vector3(0,6,-22)
+			if pos.y<1: pos.y=.56 if pos.z< -17 and pos.z> -74 else .74
+			else: pos.y=6.65
 			var tier=WalkMath.detail_tier(pos,camera.position,first_person)
 			if tier==0: continue
 			var walking=not queued and batch.stage in ["deplane","passport","baggage","curb","boarding_visual"] and not reduced_motion
@@ -490,7 +492,7 @@ func _process(delta: float) -> void:
 func _animate_ground() -> void:
 	for i in range(transit.size()):
 		var car = transit[i]
-		car.position = Vector3(fposmod(clock*(3.0+i*.3)+i*31,255)-128,0,-78 if i%2==0 else -84)
+		car.position = Vector3(fposmod(clock*(3.0+i*.3)+i*31,255)-128,.74,-78 if i%2==0 else -84)
 		car.rotation.y = 0 if i%2==0 else PI
 	for route in ROUTE_X:
 		var vehicle=boarding_taxi if route=="taxi" else (boarding_bus if route=="minibus" else (boarding_coach if route=="bus" else metro_train))
@@ -499,7 +501,7 @@ func _animate_ground() -> void:
 		var x=float(ROUTE_X[route])
 		if state.phase=="approach": x-= (1-progress)*45
 		elif state.phase=="travel": x+=progress*100
-		vehicle.position=Vector3(x,0,0 if route=="metro" else -77)
+		vehicle.position=Vector3(x,0 if route=="metro" else .74,0 if route=="metro" else -77)
 		if queue_signs.has(route):
 			var waiting=sim.transit.waiting(route,sim.passenger_batches)
 			queue_signs[route].text=str(waiting)+" نفر | ظرفیت "+str(sim.Transit.SEATS[route])
@@ -673,7 +675,7 @@ func _architectural_detail() -> void:
 		queue_signs[route]=sign3d(scene,Vector3(x,4,-69),"",25)
 		for lane in range(3):
 			for j in range(5):
-				var at=Vector3(x-.55+lane*1.05,1.05,-70+j*1.75)
+				var at=Vector3(x-.55+lane*1.05,1.55,-70+j*1.75)
 				Kit.instance(scene,Kit.wheel_mesh(),at+Vector3(0,-.4,0),Vector3(.09,1.3,.09),steel)
 				Kit.instance(scene,Kit.wheel_mesh(),at+Vector3(0,-1,0),Vector3(.34,.08,.34),steel)
 				if j<4: Kit.instance(scene,Kit.rounded_box(),at+Vector3(0,.15,.875),Vector3(.045,.12,1.75),Kit.pbr(Color("284d68")))

@@ -37,9 +37,9 @@ func _initialize() -> void:
 	var reference=0; var optimized=0
 	for i in range(120):
 		var at=Vector3(i-60,0,i-60)
-		reference+=14
+		reference+=30
 		var tier=Walk.detail_tier(at,Vector3.ZERO,true)
-		optimized+=14 if tier==2 else (6 if tier==1 else 0)
+		optimized+=30 if tier==2 else (6 if tier==1 else 0)
 	check(optimized<reference,"Distance tiers reduce instance writes for fixed scene")
 	print("SKYPORT_MATH_WORK: obstacles=3600 maximum_local_candidates=",grid.last_candidates," reference_instance_writes=",reference," lod_instance_writes=",optimized)
 	print("SKYPORT_WALK_TESTS: ",assertions," assertions; ",failures," failures")

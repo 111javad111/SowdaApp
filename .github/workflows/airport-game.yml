@@ -69,10 +69,10 @@ jobs:
         run: |
           set -o pipefail
           timeout 150s xvfb-run -a -s '-screen 0 1440x810x24' "$GODOT" --path airport-game --resolution 1440x810 --audio-driver Dummy -- --showcase --capture 2>&1 | tee capture.log
-          if grep -Eq 'SCRIPT ERROR|ERROR:' capture.log; then exit 1; fi
           mkdir -p game-review
           find "$HOME/.local/share/godot/app_userdata" -name 'skyport-*.png' -exec cp {} game-review/ \;
           test -s game-review/skyport-gameplay.png
+          if grep -Eq 'SCRIPT ERROR|ERROR:' capture.log; then exit 1; fi
       - uses: actions/cache@v4
         with:
           path: .ci-signing/skyport
@@ -153,7 +153,8 @@ jobs:
               if p.exists():
                   lines=p.read_text(errors='replace').splitlines()
                   important=[line for line in lines if any(x in line for x in ('ERROR','Error','FAILED','Failed','failed',' at:','GDScript::reload','SKYPORT_'))]
-                  excerpt='\n'.join(important[-25:] + lines[-25:])[-18000:]
+                  errors=[line for line in lines if any(x in line for x in ('ERROR:', 'Error:', 'TEST FAILED'))]
+                  excerpt='\n'.join(errors[:15] + important[-15:] + lines[-15:])[-18000:]
                   print('::error::'+name+': '+excerpt.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           PY
 
@@ -240,7 +241,7 @@ jobs:
           git push origin HEAD:arena/28c86c8e-sowdaapp
 
   visual-review:
-    if: always() && !cancelled() && needs.build.result == 'success' && (needs.android-test.result != 'success' || !contains(github.event.head_commit.message, '[deliver-game]'))
+    if: always() && !cancelled() && needs.build.result != 'cancelled' && (needs.android-test.result != 'success' || !contains(github.event.head_commit.message, '[deliver-game]'))
     needs: [build, android-test]
     runs-on: ubuntu-latest
     permissions:
@@ -258,6 +259,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           mkdir -p airport-game/docs/testing
+          find review-evidence -name 'capture.log' -exec cp {} airport-game/docs/testing/capture.log \;
+          find review-evidence -name 'transit-tests.log' -exec cp {} airport-game/docs/testing/transit-tests.log \;
           find review-evidence -name 'logcat.txt' -exec sh -c 'grep " godot " "$1" | tail -160 > airport-game/docs/testing/android-engine.txt' sh {} \;
           find review-evidence -name 'result.txt' -exec cp {} airport-game/docs/testing/android-result.txt \;
           git add airport-game/docs/screenshots airport-game/docs/testing
