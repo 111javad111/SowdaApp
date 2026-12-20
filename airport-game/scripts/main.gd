@@ -39,6 +39,7 @@ var has_save: bool = false
 var night: bool = false
 var sound_on: bool = true
 var reduced_motion: bool = false
+var high_quality: bool = true
 var background_suspended: bool = false
 var auto_save_clock: float = 0.0
 var ui_clock: float = 0.0
@@ -194,7 +195,7 @@ func _start_game(fresh: bool) -> void:
 	navigation.add_child(button("−",func(): world.zoom=minf(220,world.zoom+12)))
 	navigation.add_child(button("چرخش",func(): world.yaw+=PI/6))
 	navigation.add_child(button("شب / روز",func(): night=not night; world.night=night; _save_settings()))
-	world=MapView.new(); world.sim=sim; world.night=night; world.reduced_motion=reduced_motion
+	world=MapView.new(); world.sim=sim; world.high_quality=high_quality; world.night=night; world.reduced_motion=reduced_motion
 	world.custom_minimum_size=Vector2(400,270); world.size_flags_vertical=Control.SIZE_EXPAND_FILL; left.add_child(world)
 	world.walk_changed.connect(_walk_changed)
 	world.flight_tapped.connect(select_flight)
@@ -248,7 +249,7 @@ func _update_ui(force: bool=false) -> void:
 	rep_label.text=fa("★ "+str(int(sim.reputation))+"٪")
 	clock_label.text=fa("روز "+str(sim.day)+" | "+str(Sim.CHAPTERS[sim.chapter()-1]))
 	runway_label.text=fa("باند فعال: "+str(sim.runways)+" | "+sim.runway_name())
-	passenger_label.text=fa("گذرنامه: "+str(sim.passenger_count("passport_queue")+sim.passenger_count("passport"))+"  •  تحویل بار: "+str(sim.passenger_count("baggage_wait")+sim.passenger_count("baggage"))+"  •  خروج: "+str(sim.passengers_exited))
+	passenger_label.text=fa("گذرنامه: "+str(sim.passenger_count("passport_queue")+sim.passenger_count("passport"))+"  •  تحویل بار: "+str(sim.passenger_count("baggage_wait")+sim.passenger_count("baggage"))+"  •  صف شهر: "+str(sim.passenger_count("transport_queue"))+"  •  خروج: "+str(sim.passengers_exited))
 	auto_button.text="خودکار: روشن" if sim.auto_ops else "خودکار: خاموش"
 	var sig=str(sim.selected_id)
 	for f in sim.active_flights(): sig+=str(f.id)+str(f.state)
@@ -409,6 +410,10 @@ func show_accounts() -> void:
 
 func show_settings() -> void:
 	var v=modal("تنظیمات", "بازی آفلاین، بدون حساب، تبلیغ و پرداخت درون‌برنامه‌ای است.")
+	v.add_child(button("گرافیک: "+("بالا • سایه و لبهٔ نرم" if high_quality else "سبک • بدون سایه"),func():
+		high_quality=not high_quality
+		if is_instance_valid(world): world.set_quality(high_quality)
+		_save_settings(); show_settings()))
 	v.add_child(button("حرکت تزئینی: "+("کم" if reduced_motion else "عادی"),func():
 		reduced_motion=not reduced_motion
 		if is_instance_valid(world): world.reduced_motion=reduced_motion
@@ -429,12 +434,12 @@ func confirm_reset() -> void:
 
 func _save_settings() -> void:
 	var f=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"motion":reduced_motion,"night":night}))
+	if f: f.store_string(JSON.stringify({"motion":reduced_motion,"night":night,"quality":high_quality}))
 
 func _load_settings() -> void:
 	if not FileAccess.file_exists(SETTINGS_PATH): return
 	var d=JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-	if d is Dictionary: reduced_motion=bool(d.get("motion",false)); night=bool(d.get("night",false))
+	if d is Dictionary: reduced_motion=bool(d.get("motion",false)); night=bool(d.get("night",false)); high_quality=bool(d.get("quality",true))
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT]:

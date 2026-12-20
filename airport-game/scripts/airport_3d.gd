@@ -9,6 +9,7 @@ signal gate_tapped(index: int)
 var sim: AirportSimulation
 var night: bool = false
 var reduced_motion: bool = false
+var high_quality: bool = true
 var viewport: SubViewport
 var camera: Camera3D
 var scene: Node3D
@@ -154,7 +155,7 @@ func _ready() -> void:
 	sky_mat.sky_top_color=Color("4a789e"); sky_mat.sky_horizon_color=Color("cedde0")
 	sky_mat.ground_bottom_color=Color("6d7f77"); sky_mat.ground_horizon_color=Color("cedde0")
 	sky.sky_material=sky_mat; environment.sky=sky
-	environment.reflected_light_source=Environment.REFLECTED_SOURCE_SKY
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("c6e1ea"); environment.ambient_light_energy = .65
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -166,7 +167,7 @@ func _ready() -> void:
 	sunlight.shadow_bias=.04; sunlight.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; scene.add_child(sunlight)
 	camera = Camera3D.new(); camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.far = 800; scene.add_child(camera); camera.current = true
-	_build_world(); _architectural_detail(); flush_static(); _make_people(); _update_camera()
+	_build_world(); _architectural_detail(); flush_static(); _make_people(); set_quality(high_quality); _update_camera()
 	print("SKYPORT_3D_READY")
 
 func _build_world() -> void:
@@ -327,9 +328,9 @@ func _wings(n: Node3D, color: Color) -> void:
 		var tip=box(n,Vector3(-3.4,2.65,side*9.3),Vector3(1.1,1.2,.15),color); tip.rotation.x=side*.2
 
 func _make_people() -> void:
-	for kind in range(11):
+	for kind in range(15):
 		var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
-		if kind in [1,7]: mm.mesh=Kit.sphere_mesh()
+		if kind in [1,7,11,12,13]: mm.mesh=Kit.sphere_mesh()
 		elif kind==2 or kind in [8,9]: mm.mesh=Kit.rounded_box(4)
 		else: mm.mesh=Kit.capsule_mesh()
 		mm.instance_count = MAX_PEOPLE; mm.visible_instance_count = 0
@@ -408,6 +409,9 @@ func _draw_people() -> void:
 				_put_person(extra_people[0],detailed,base+Vector3(0,1.79,.015),Vector3(.30,.22,.30),Color("40352e"))
 				for j in range(2): _put_person(extra_people[j+1],detailed,base+Vector3(-.13+j*.26,.10,-.075),Vector3(.17,.16,.32),Color("252b33"))
 				_put_person(extra_people[3],detailed,base+Vector3(.5,.69,.14),Vector3(.035,.13,.035) if carrying else Vector3.ZERO,Color("a9b7ba"))
+				_put_person(extra_people[4],detailed,base+Vector3(0,1.68,-.17),Vector3(.065,.09,.08),Color("ce9c79"))
+				for eye in range(2): _put_person(extra_people[5+eye],detailed,base+Vector3(-.062+eye*.124,1.735,-.155),Vector3(.032,.029,.025),Color("30363a"))
+				_put_person(extra_people[7],detailed,base+Vector3(0,1.48,-.06),Vector3(.14,.08,.19),Color("f0e6d7"))
 				detailed+=1
 			count+=1
 	for node in [passenger_body,passenger_head,passenger_bags]: node.multimesh.visible_instance_count=count
@@ -441,6 +445,7 @@ func _process(delta: float) -> void:
 	if first_person: _step_walk(delta)
 	_update_camera()
 	_people_clock+=delta; _ground_clock+=delta
+	environment.background_mode = Environment.BG_COLOR if night else Environment.BG_SKY
 	environment.background_color = Color("112e49") if night else Color("8ac9d6")
 	environment.ambient_light_energy = .32 if night else .64
 	sunlight.light_energy = .45 if night else 1.6
@@ -686,3 +691,9 @@ func _architectural_detail() -> void:
 		for y in range(3,height,3):
 			Kit.instance(scene,Kit.rounded_box(),Vector3(x,y,z+4.56),Vector3(7.6,1.5,.10),Kit.pbr(Color("284a62"),.18,.45))
 			for dx in [-2,0,2]: Kit.instance(scene,Kit.rounded_box(),Vector3(x+dx,y,z+4.65),Vector3(.10,1.6,.12),steel)
+
+func set_quality(enabled: bool) -> void:
+	high_quality=enabled
+	if not is_instance_valid(viewport): return
+	viewport.msaa_3d=Viewport.MSAA_4X if enabled else Viewport.MSAA_2X
+	if is_instance_valid(sunlight): sunlight.shadow_enabled=enabled

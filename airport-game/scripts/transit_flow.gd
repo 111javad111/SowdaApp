@@ -47,7 +47,8 @@ func tick(delta: float, batches: Array, metro_open: bool) -> Array:
 			match str(v.phase):
 				"approach":
 					var line=queue(route,batches)
-					if line.is_empty(): break
+					if line.is_empty():
+						v.time=duration(route); break
 					v.phase="boarding"; var available=int(SEATS[route])
 					for batch in line:
 						if available==0: break
