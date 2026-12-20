@@ -50,14 +50,17 @@ static func surface(kind: String) -> StandardMaterial3D:
 	var m=pbr(Color.WHITE,.72).duplicate()
 	m.albedo_texture=load("res://assets/surfaces/"+kind+".png")
 	m.normal_enabled=true; m.normal_texture=load("res://assets/surfaces/"+kind+"_normal.png"); m.normal_scale=.35
-	m.uv1_triplanar=true; m.uv1_world_triplanar=true
-	m.uv1_scale=Vector3.ONE*(.22 if kind=="stone" else .5)
+	# These floors/counters are axis-aligned: ordinary tiled UVs need one
+	# albedo + one normal fetch, rather than three projections of each.
+	m.uv1_scale=Vector3(42,13,1) if kind=="stone" else (Vector3(55,4,1) if kind=="asphalt" else Vector3(2,1,1))
 	if kind=="stone": m.roughness=.28; m.metallic=.07
 	surfaces[kind]=m; return m
 
 static func instance(parent: Node3D, mesh: Mesh, at: Vector3, extent: Vector3, mat: Material) -> MeshInstance3D:
 	var node=MeshInstance3D.new(); node.mesh=mesh; node.material_override=mat
-	parent.add_child(node); node.position=at; node.scale=extent; node.set_meta("kit_static",true); return node
+	parent.add_child(node); node.position=at; node.scale=extent; node.set_meta("kit_static",true)
+	if at.y<.9 and maxf(extent.x,extent.z)>30: node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
 
 static func segment(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> MeshInstance3D:
 	var direction=to-from
@@ -111,13 +114,13 @@ static func batch_static(parent: Node3D) -> Dictionary:
 		if not child is MeshInstance3D or not child.has_meta("kit_static"): continue
 		var extent=child.scale
 		var tile=Vector2i(floori(child.position.x/40),floori(child.position.z/40)) if maxf(extent.x,extent.z)<40 else Vector2i(999,999)
-		var key=str(child.mesh.get_instance_id())+":"+str(child.material_override.get_instance_id())+":"+str(tile)
-		if not groups.has(key): groups[key]={"mesh":child.mesh,"material":child.material_override,"transforms":[]}
+		var key=str(child.mesh.get_instance_id())+":"+str(child.material_override.get_instance_id())+":"+str(tile)+":"+str(child.cast_shadow)
+		if not groups.has(key): groups[key]={"mesh":child.mesh,"material":child.material_override,"shadow":child.cast_shadow,"transforms":[]}
 		groups[key].transforms.append(child.transform); before+=1
 		child.free()
 	for key in groups:
 		var group=groups[key]; var mm=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=group.mesh; mm.instance_count=group.transforms.size()
 		for i in range(mm.instance_count): mm.set_instance_transform(i,group.transforms[i])
-		var node=MultiMeshInstance3D.new(); node.multimesh=mm; node.material_override=group.material; parent.add_child(node)
+		var node=MultiMeshInstance3D.new(); node.multimesh=mm; node.material_override=group.material; node.cast_shadow=group.shadow; parent.add_child(node)
 	return {"before":before,"after":groups.size()}

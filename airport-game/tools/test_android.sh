@@ -41,8 +41,11 @@ tap_control() {
   coords=$(adb logcat -d -s godot:I '*:S' | sed -n "s/.*SKYPORT_CONTROL $key \([0-9]*\) \([0-9]*\).*/\1 \2/p" | tail -1)
   test -n "$coords"
   echo "TAP: $key $coords" >> android-review/test-progress.txt
-  adb shell input tap $coords
-  sleep 2
+  # A held real touch spans even a slow software-rendered emulator frame.
+  local x y
+  read -r x y <<< "$coords"
+  adb shell input swipe "$x" "$y" "$x" "$y" 1500
+  sleep 3
 }
 adb shell am start -W -n com.sowda.skyport/com.godot.game.GodotApp | tee android-review/start.txt
 # Changing emulator display geometry can race the first native activity creation.

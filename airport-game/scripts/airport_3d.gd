@@ -118,6 +118,11 @@ func make_static_batch(transforms: Array, color: Color) -> MultiMeshInstance3D:
 	multi.mesh=Kit.rounded_box(); multi.instance_count=transforms.size()
 	for i in range(multi.instance_count): multi.set_instance_transform(i,transforms[i])
 	var node=MultiMeshInstance3D.new(); node.multimesh=multi; node.material_override=material(color)
+	var ground_only=true
+	for transform in transforms:
+		if transform.origin.y>=.9 or maxf(transform.basis.get_scale().x,transform.basis.get_scale().z)<=30: ground_only=false; break
+	# Ground still receives building/people shadows, but never self-shadows.
+	if ground_only: node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	scene.add_child(node); return node
 
 func flush_static() -> void:
