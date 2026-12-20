@@ -1,0 +1,60 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+SKYPORT_SAVE_LOADED=true
+SKYPORT_GAME_STARTED
+ERROR: Screen space AA is currently unavailable on the Compatibility renderer.
+   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1377)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/airport_3d.gd:148)
+       [1] _start_game (res://scripts/main.gd:199)
+       [2] _ready (res://scripts/main.gd:74)
+SKYPORT_3D_READY
+SKYPORT_EVENT NX231 ورودی از استانبول
+SKYPORT_EVENT AV232 ورودی از تاشکند
+SKYPORT_EVENT OC233 ورودی از رم
+SKYPORT_EVENT SK234 ورودی از باکو
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE joined bus
+SKYPORT_QUEUE joined metro
+SKYPORT_QUEUE joined taxi
+SKYPORT_QUEUE joined minibus
+SKYPORT_CONTROL upgrades 409 49
+SKYPORT_CONTROL auto 207 49
+SKYPORT_CONTROL speed 108 49
+SKYPORT_CONTROL pause 45 49
+SKYPORT_CONTROL walk 1078 122
+SKYPORT_CONTROL world 971 122
+SKYPORT_CONTROL arrivals 856 122
+SKYPORT_CONTROL transport 751 122
+SKYPORT_CONTROL runways 660 122
+SKYPORT_CONTROL dispatch 131 722
+SKYPORT_QUEUE boarding taxi seats=4
+SKYPORT_QUEUE boarding minibus seats=16
+SKYPORT_WALK entered
+SKYPORT_CONTROL walk_exit 91 38
+SKYPORT_CONTROL walk_zone 251 38
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined minibus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined bus
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined metro
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined taxi
+SKYPORT_PASSENGER passport
+SKYPORT_PASSENGER baggage
+SKYPORT_QUEUE joined minibus
+SKYPORT_QUEUE boarding bus seats=18
+SKYPORT_WALK exited
+SKYPORT_CAPTURE=/home/runner/.local/share/godot/app_userdata/Skyport — Airport Operations
