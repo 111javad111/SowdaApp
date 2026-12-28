@@ -1,34 +1,48 @@
 package com.example.arioonefactor.ui.theme.sowda
 
+import android.graphics.BlurMaskFilter
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path as AndroidPath
+import android.graphics.Shader
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 
 /**
- * Neumorphic ("Sculpted Ledger") modifiers.
+ * Neumorphic ("Sculpted Ledger") modifiers — faithful port of the Stitch
+ * CSS box-shadow system (see docs/STITCH_FIDELITY.md for the extracted
+ * values). DESIGN.md rule: NO solid borders anywhere; depth comes purely
+ * from a consistent 135° light source casting dual shadows:
  *
- * DESIGN.md specifies CSS dual shadows (highlight top-left + shade
- * bottom-right on light; mirrored dim highlights on dark). Compose has no
- * inset-shadow API, so:
- *  - raised  = real elevation shadow (bottom-right tint) + diagonal rim-light
- *              border (white top-left → slate bottom-right),
- *  - pressed = canvas fill + two offset rounded-rect inner strokes —
- *              one dark along top/left edges, one light along bottom/right —
- *              which reads as a carved well at phone sizes.
- * Both honour [SowdaSurfaces] so light/dark stay consistent.
+ *  - Extruded (raised):  `-6px -6px 14px rgba(255,255,255,.85)`,
+ *    `6px 6px 14px rgba(184,196,217,.65)` on light canvas.
+ *  - Inset wells:        `inset -4px -4px 8px rgba(255,255,255,.85)`,
+ *    `inset 4px 4px 8px rgba(184,196,217,.65)`.
+ *  - Dark canvas: highlight `rgba(255,255,255,.05-.08)`, shade
+ *    `rgba(0,0,0,.70-.85)`; inset wells use softer white .25-.4 / black .3.
+ *
+ * Implementation: real dual soft shadows via blurred native-canvas fills
+ * (raised) and gradient-faded blurred inner strokes (pressed), instead of
+ * the previous Material-elevation + 1dp gradient border approximation —
+ * DESIGN.md explicitly forbids borders ("Absence of Borders").
+ *
+ * [elevation] is a continuous knob mapped to the CSS presets:
+ * offset ≈ cssBlur×0.42, cssBlur ≈ 4dp + elevation×0.75, i.e.
+ * elevation 3 → (−2.6, 6) xs · 5 → (−3.3, 8) small ·
+ * 8 → (−4.2, 10) medium · 14 → (−6, 14) large cards.
  */
 val LocalSowdaSurfaces = compositionLocalOf { SowdaSurfaces.Light }
 
@@ -41,59 +55,157 @@ object SowdaShapes {
     val Pill = RoundedCornerShape(percent = 50)
 }
 
-/** Extruded/raised surface sitting on the canvas slab. */
+/** Shadow colour pair for the current theme, straight from DESIGN.md. */
+private data class NeuColors(val highlight: Color, val shade: Color)
+
+private fun neuColors(surfaces: SowdaSurfaces, pressed: Boolean): NeuColors {
+    val dark = surfaces.canvas == SowdaColors.CanvasDark
+    return if (dark) {
+        // DESIGN.md dark equivalency; inset wells softer (Stitch HTML dark
+        // insets: white .25-.4 / black .25-.35), raised shade deep .8.
+        if (pressed) NeuColors(
+            highlight = Color.White.copy(alpha = 0.30f),
+            shade = Color.Black.copy(alpha = 0.32f)
+        ) else NeuColors(
+            highlight = Color.White.copy(alpha = 0.07f),
+            shade = Color.Black.copy(alpha = 0.80f)
+        )
+    } else {
+        // Light: white .85 top-left, #B8C4D9 .65 bottom-right (both states).
+        NeuColors(
+            highlight = surfaces.raisedTopLeft,
+            shade = surfaces.raisedBottomRight
+        )
+    }
+}
+
+/** Android path for [shape] at this draw size (uniform-corner shapes). */
+private fun DrawScope.shapePath(shape: Shape): AndroidPath {
+    val path = AndroidPath()
+    when (val outline = shape.createOutline(size, layoutDirection, this)) {
+        is Outline.Rounded -> {
+            val r = outline.cornerRadius
+            path.addRoundRect(
+                outline.left, outline.top, outline.right, outline.bottom,
+                r.x, r.y, AndroidPath.Direction.CW
+            )
+        }
+        is Outline.Oval -> path.addOval(
+            outline.left, outline.top, outline.right, outline.bottom,
+            AndroidPath.Direction.CW
+        )
+        is Outline.Rectangle -> path.addRect(
+            outline.left, outline.top, outline.right, outline.bottom,
+            AndroidPath.Direction.CW
+        )
+        is Outline.Generic -> {
+            // Asymmetric corners — approximate with a uniform soft radius.
+            val r = minOf(size.width, size.height) * 0.18f
+            path.addRoundRect(0f, 0f, size.width, size.height, r, r, AndroidPath.Direction.CW)
+        }
+        else -> path.addRect(0f, 0f, size.width, size.height, AndroidPath.Direction.CW)
+    }
+    return path
+}
+
+/**
+ * Draws the dual CSS shadows of a filled [path]: blurred highlight fill
+ * offset top-left, blurred shade fill offset bottom-right. The element's
+ * own fill (drawn later by the next modifier in the chain) covers the
+ * centres, leaving only the soft halos — exactly like CSS box-shadow.
+ */
+private fun DrawScope.drawDualShadow(path: AndroidPath, colors: NeuColors, offsetPx: Float, blurPx: Float) {
+    val maskRadius = (blurPx * 0.55f).coerceAtLeast(0.5f)
+    val shadePaint = Paint().apply {
+        isAntiAlias = true
+        style = Paint.Style.FILL
+        color = colors.shade.toArgb()
+        maskFilter = BlurMaskFilter(maskRadius, BlurMaskFilter.Blur.NORMAL)
+    }
+    val lightPaint = Paint().apply {
+        isAntiAlias = true
+        style = Paint.Style.FILL
+        color = colors.highlight.toArgb()
+        maskFilter = BlurMaskFilter(maskRadius, BlurMaskFilter.Blur.NORMAL)
+    }
+    with(drawContext.canvas.nativeCanvas) {
+        save()
+        translate(offsetPx, offsetPx) // shade → bottom-right
+        drawPath(path, shadePaint)
+        restore()
+        save()
+        translate(-offsetPx, -offsetPx) // highlight → top-left
+        drawPath(path, lightPaint)
+        restore()
+    }
+}
+
+/** Extruded/raised surface sitting on the canvas slab (CSS dual shadow). */
 fun Modifier.neuRaised(
     surfaces: SowdaSurfaces,
     shape: Shape = SowdaShapes.Card,
     elevation: Float = 8f
 ): Modifier = this
-    .shadowCompat(elevationDp = elevation, shape = shape, color = surfaces.raisedBottomRight)
+    .drawBehind {
+        val cssBlurDp = 4f + elevation * 0.75f
+        val offsetPx = (cssBlurDp * 0.42f).dp.toPx()
+        val blurPx = cssBlurDp.dp.toPx()
+        drawDualShadow(shapePath(shape), neuColors(surfaces, pressed = false), offsetPx, blurPx)
+    }
     .background(surfaces.canvas, shape)
-    .border(
-        width = 1.dp,
-        brush = Brush.linearGradient(
-            colors = listOf(
-                surfaces.raisedTopLeft,
-                Color.Transparent,
-                surfaces.raisedBottomRight.copy(alpha = 0.45f)
-            ),
-            start = Offset(0f, 0f),
-            end = Offset(600f, 600f)
-        ),
-        shape = shape
-    )
 
-/** Recessed/pressed well (inputs, pressed buttons, active chips, tally beds). */
+/**
+ * Recessed/pressed well (inputs, pressed buttons, active chips, tally beds).
+ * True inner shadows: blurred gradient-faded strokes clipped inside the
+ * shape — shade along the top/left inner edges, highlight along the
+ * bottom/right inner edges (CSS `inset` shadows).
+ */
 fun Modifier.neuPressed(
     surfaces: SowdaSurfaces,
-    shape: Shape = SowdaShapes.Card
+    shape: Shape = SowdaShapes.Card,
+    elevation: Float = 6f
 ): Modifier = this
     .background(surfaces.canvas, shape)
-    .drawBehind {
-        val inset = 1.5.dp.toPx()
-        val stroke = 2.dp.toPx()
-        val radius = when (shape) {
-            is RoundedCornerShape -> shape.topStart.toPx(size, layoutDirection) * 2f
-            else -> 16.dp.toPx()
+    .drawWithContent {
+        drawContent()
+        val colors = neuColors(surfaces, pressed = true)
+        val cssBlurDp = elevation * 1.05f
+        val blurPx = cssBlurDp.dp.toPx()
+        val innerStrokeWidth = (cssBlurDp * 1.5f).dp.toPx()
+        val path = shapePath(shape)
+        val w = size.width
+        val h = size.height
+        with(drawContext.canvas.nativeCanvas) {
+            save()
+            clipPath(path)
+            // Shade: inner top + left edges, fading diagonally (CSS inset 3px 3px).
+            val shadePaint = Paint().apply {
+                isAntiAlias = true
+                style = Paint.Style.STROKE
+                strokeWidth = innerStrokeWidth
+                maskFilter = BlurMaskFilter(blurPx * 0.5f, BlurMaskFilter.Blur.NORMAL)
+                shader = LinearGradient(
+                    0f, 0f, w * 0.78f, h * 0.78f,
+                    colors.shade.toArgb(), android.graphics.Color.TRANSPARENT,
+                    Shader.TileMode.CLAMP
+                )
+            }
+            drawPath(path, shadePaint)
+            // Highlight: inner bottom + right edges, fading diagonally.
+            val lightPaint = Paint().apply {
+                isAntiAlias = true
+                style = Paint.Style.STROKE
+                strokeWidth = innerStrokeWidth
+                maskFilter = BlurMaskFilter(blurPx * 0.5f, BlurMaskFilter.Blur.NORMAL)
+                shader = LinearGradient(
+                    w, h, w * 0.22f, h * 0.22f,
+                    colors.highlight.toArgb(), android.graphics.Color.TRANSPARENT,
+                    Shader.TileMode.CLAMP
+                )
+            }
+            drawPath(path, lightPaint)
+            restore()
         }
-        val cr = CornerRadius(radius.coerceAtLeast(0f))
-        // dark carved edge — top & left (draw a full inset stroke in shade,
-        // then overdraw bottom/right halves with light)
-        drawRoundRect(
-            color = surfaces.insetBottomRight,
-            topLeft = Offset(inset, inset),
-            size = Size(size.width - inset * 2, size.height - inset * 2),
-            cornerRadius = cr,
-            style = Stroke(width = stroke)
-        )
-        drawRoundRect(
-            color = surfaces.insetTopLeft,
-            topLeft = Offset(inset, inset),
-            size = Size(size.width - inset * 2, size.height - inset * 2),
-            cornerRadius = cr,
-            style = Stroke(width = stroke),
-            alpha = 0.55f
-        )
     }
 
 /** Primary Sowda-blue gradient brush (DESIGN.md: #1976D2 → #1565C0). */
@@ -103,19 +215,22 @@ fun sowdaPrimaryBrush(surfaces: SowdaSurfaces = LocalSowdaSurfaces.current): Bru
         colors = listOf(surfaces.primaryGradientTop, surfaces.primaryGradientBottom)
     )
 
-/** Soft blue ambient shadow used under the primary button (via Modifier.shadow spot color). */
-fun Modifier.neuPrimaryShadow(surfaces: SowdaSurfaces, shape: Shape = SowdaShapes.Card): Modifier =
-    this.shadowCompat(elevationDp = 10f, shape = shape, color = surfaces.primaryShadow)
-
 /**
- * `Modifier.shadow` with explicit spot/ambient tint, clipped to [shape].
- * Kept tiny and local so call sites read like the CSS originals.
+ * Ambient blue shadow under the primary button — Stitch CSS:
+ * `-4px -4px 10px rgba(255,255,255,.8), 4px 4px 14px rgba(21,101,192,.65)`
+ * (blue ambient lower-left in the RTL paradigm = bottom-right offset here),
+ * plus a faint white rim highlight on the top-left.
  */
-private fun Modifier.shadowCompat(elevationDp: Float, shape: Shape, color: Color): Modifier =
-    this.then(
-        ModifierClipShadow(elevationDp = elevationDp, shape = shape, color = color)
-    )
-
-private fun ModifierClipShadow(elevationDp: Float, shape: Shape, color: Color): Modifier =
-    androidx.compose.ui.draw.shadow(elevation = elevationDp.dp, shape = shape, ambientColor = color, spotColor = color)
-        .clip(shape)
+fun Modifier.neuPrimaryShadow(surfaces: SowdaSurfaces, shape: Shape = SowdaShapes.Card): Modifier =
+    this.drawBehind {
+        val colors = NeuColors(
+            highlight = Color.White.copy(alpha = if (surfaces.canvas == SowdaColors.CanvasDark) 0.10f else 0.80f),
+            shade = surfaces.primaryShadow.copy(alpha = if (surfaces.canvas == SowdaColors.CanvasDark) 0.60f else 0.55f)
+        )
+        drawDualShadow(
+            path = shapePath(shape),
+            colors = colors,
+            offsetPx = 4f.dp.toPx(),
+            blurPx = 13f.dp.toPx()
+        )
+    }

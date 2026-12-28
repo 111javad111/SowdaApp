@@ -273,11 +273,11 @@ fun SowdaChip(
     val shape = SowdaShapes.Pill
     Box(
         modifier = modifier
-            .clip(shape)
             .then(
                 if (selected) Modifier.neuPressed(surfaces, shape)
                 else Modifier.neuRaised(surfaces, shape, elevation = 4f)
             )
+            .clip(shape)
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
@@ -373,19 +373,20 @@ fun SowdaAvatar(name: String, modifier: Modifier = Modifier, size: androidx.comp
 @Composable
 fun SowdaDividerGroove(modifier: Modifier = Modifier) {
     val surfaces = LocalSowdaSurfaces.current
-    Box(modifier = modifier.fillMaxWidth()) {
+    // DESIGN.md groove: 1px carved line — white .8 above, slate .4 below
+    // (theme alphas already encoded in the surface colours; scaled here).
+    Column(modifier = modifier.fillMaxWidth()) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(surfaces.raisedBottomRight.copy(alpha = 0.55f))
+                .background(surfaces.raisedTopLeft)
         )
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .padding(top = 1.dp)
-                .background(surfaces.raisedTopLeft)
+                .background(surfaces.raisedBottomRight.copy(alpha = surfaces.raisedBottomRight.alpha * 0.62f))
         )
     }
 }
