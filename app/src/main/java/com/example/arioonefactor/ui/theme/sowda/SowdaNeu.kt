@@ -84,9 +84,10 @@ private fun neuColors(surfaces: SowdaSurfaces, pressed: Boolean): NeuColors {
 /** Android path for [shape] at this draw size (via its Outline).
  * Uses Path.addOutline — the public conversion API in current Compose
  * (verified against androidx Outline.kt source). */
-private fun DrawScope.shapePath(shape: Shape): AndroidPath =
-    Path().apply { addOutline(shape.createOutline(size, layoutDirection, this)) }
-        .asAndroidPath()
+private fun DrawScope.shapePath(shape: Shape): AndroidPath {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    return Path().apply { addOutline(outline) }.asAndroidPath()
+}
 
 /**
  * Draws the dual CSS shadows of a filled [path]: blurred highlight fill
