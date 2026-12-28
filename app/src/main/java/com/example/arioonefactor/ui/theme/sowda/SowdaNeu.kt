@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.CornerSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
@@ -85,17 +84,17 @@ private fun neuColors(surfaces: SowdaSurfaces, pressed: Boolean): NeuColors {
 private fun DrawScope.shapePath(shape: Shape): AndroidPath {
     val path = AndroidPath()
     if (shape is RoundedCornerShape) {
-        // CornerSize encoding: absolute dp values are stored >= 0 (dp value),
-        // percent values are stored negative (-percent). Convert manually —
-        // this avoids depending on internal helpers across Compose versions.
-        fun CornerSize.cornerPx(): Float =
-            if (x >= 0f) x * density
-            else -x / 100f * minOf(size.width, size.height)
+        // CornerSize raw encoding: absolute dp values stored >= 0 (dp value),
+        // percent values stored negative (-percent). Read via inferred type —
+        // no dependency on the CornerSize class name/package across versions.
+        fun cornerPx(raw: Float): Float =
+            if (raw >= 0f) raw * density
+            else -raw / 100f * minOf(size.width, size.height)
         val rtl = layoutDirection == LayoutDirection.Rtl
-        val tl = (if (!rtl) shape.topStart else shape.topEnd).cornerPx()
-        val tr = (if (!rtl) shape.topEnd else shape.topStart).cornerPx()
-        val br = (if (!rtl) shape.bottomEnd else shape.bottomStart).cornerPx()
-        val bl = (if (!rtl) shape.bottomStart else shape.bottomEnd).cornerPx()
+        val tl = cornerPx(if (!rtl) shape.topStart.x else shape.topEnd.x)
+        val tr = cornerPx(if (!rtl) shape.topEnd.x else shape.topStart.x)
+        val br = cornerPx(if (!rtl) shape.bottomEnd.x else shape.bottomStart.x)
+        val bl = cornerPx(if (!rtl) shape.bottomStart.x else shape.bottomEnd.x)
         path.addRoundRect(
             RectF(0f, 0f, size.width, size.height),
             floatArrayOf(tl, tl, tr, tr, br, br, bl, bl),
