@@ -71,6 +71,25 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Publish test APK (Release asset + APK committed to branch)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          TAG="debug-${{ github.run_id }}"
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
+            --title "Sowda 2.0 TEST Debug APK (run ${{ github.run_id }})" \
+            --notes "نسخه آزمایشی (Debug-signed) برای نصب و تست — برای انتشار در مایکت نیست. انتشار رسمی فقط با کلید امضای اصلی. Commit: ${{ github.sha }}" \
+            --prerelease || gh release upload "$TAG" app/build/outputs/apk/debug/app-debug.apk --clobber
+          mkdir -p releases
+          cp app/build/outputs/apk/debug/app-debug.apk releases/sowda-2.0-debug.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases/sowda-2.0-debug.apk
+          git commit -m "CI: test Debug APK from run ${{ github.run_id }} [skip ci]" || exit 0
+          git push origin HEAD:${{ github.ref_name }}
+
       - name: Run unit tests (report only; APK above is the deliverable)
         continue-on-error: true
         run: ./gradlew :app:testDebugUnitTest --no-daemon
