@@ -4,7 +4,6 @@ import android.graphics.BlurMaskFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path as AndroidPath
-import android.graphics.RectF
 import android.graphics.Shader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,9 +16,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -80,32 +79,9 @@ private fun neuColors(surfaces: SowdaSurfaces, pressed: Boolean): NeuColors {
     }
 }
 
-/** Android path for [shape] at this draw size. */
-private fun DrawScope.shapePath(shape: Shape): AndroidPath {
-    val path = AndroidPath()
-    if (shape is RoundedCornerShape) {
-        // CornerSize raw encoding: absolute dp values stored >= 0 (dp value),
-        // percent values stored negative (-percent). Read via inferred type —
-        // no dependency on the CornerSize class name/package across versions.
-        fun cornerPx(raw: Float): Float =
-            if (raw >= 0f) raw * density
-            else -raw / 100f * minOf(size.width, size.height)
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        val tl = cornerPx(if (!rtl) shape.topStart.x else shape.topEnd.x)
-        val tr = cornerPx(if (!rtl) shape.topEnd.x else shape.topStart.x)
-        val br = cornerPx(if (!rtl) shape.bottomEnd.x else shape.bottomStart.x)
-        val bl = cornerPx(if (!rtl) shape.bottomStart.x else shape.bottomEnd.x)
-        path.addRoundRect(
-            RectF(0f, 0f, size.width, size.height),
-            floatArrayOf(tl, tl, tr, tr, br, br, bl, bl),
-            AndroidPath.Direction.CW
-        )
-    } else {
-        // CircleShape and any other shape: ellipse approximation.
-        path.addOval(0f, 0f, size.width, size.height, AndroidPath.Direction.CW)
-    }
-    return path
-}
+/** Android path for [shape] at this draw size (via its Outline). */
+private fun DrawScope.shapePath(shape: Shape): AndroidPath =
+    shape.createOutline(size, layoutDirection, this).asPath().asAndroidPath()
 
 /**
  * Draws the dual CSS shadows of a filled [path]: blurred highlight fill
