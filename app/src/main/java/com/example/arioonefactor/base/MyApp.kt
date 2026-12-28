@@ -7,7 +7,9 @@ import androidx.annotation.RequiresApi
 import androidx.room.Room
 import com.example.arioonefactor.data.local.db.DataBase
 import com.example.arioonefactor.notification.createChannel
+import com.example.arioonefactor.notification.createReminderChannel
 import com.example.arioonefactor.notification.scheduleDailyMotivation
+import com.example.arioonefactor.notification.schedulePurchaseReminders
 import dagger.hilt.android.HiltAndroidApp
 
 

@@ -149,39 +149,39 @@ class ReceiptItemViewModel @Inject constructor(
 
     fun getReceiptItem() {
         viewModelScope.launch {
-            // ۱. گرفتن تاریخ امروز از ریپازیتوری
-            val todayDateStr = repo.getNowDate() // خروجی مثلاً: "1405/02/13"
+            // BUG FIX: legacy code compared UNPADDED date strings with
+            // `take(7)` prefixes ("1405/8/20".take(7) == "1405/8/2"), which
+            // silently excluded most days of single-digit months from the
+            // monthly sums. Dates are now PARSED to JalaliDate and compared
+            // by (year, month, day) components — padded and unpadded legacy
+            // strings both work. (New SQL aggregates live in ReportRepository;
+            // this in-memory path is kept for the legacy dashboard cards.)
+            val today = com.example.arioonefactor.domain.jalali.JalaliCalendar.parse(repo.getNowDate())
+                ?: com.example.arioonefactor.domain.jalali.JalaliCalendar.fromEpochMillis(
+                    System.currentTimeMillis(),
+                    com.example.arioonefactor.repository.LedgerRepository.TEHRAN_OFFSET_MILLIS
+                )
 
-            // ۲. جدا کردن سال و ماه (۷ کاراکتر اول، مثلاً: "1405/02")
-            val currentMonthStr = todayDateStr.take(7)
-
-            val currentYearStr = todayDateStr.take(4)
-
-            // ۳. گوش دادن به جریان داده‌های ریپازیتوری
             repo.getReceiptItems().collectLatest { allItems ->
-                // ذخیره کل لیست
                 _allReceiptItems.value = allItems
 
-                // --- بخش امروز ---
-                val todayList = allItems.filter { item -> item.date == todayDateStr }
-                _todayReceiptItems.value = todayList
+                fun JalaliOf(item: com.example.arioonefactor.data.local.db.entities.ReceiptItem) =
+                    com.example.arioonefactor.domain.jalali.JalaliCalendar.parse(item.date)
 
-                // 👈 محاسبه مجموع فروش و سود امروز
+                val todayList = allItems.filter { JalaliOf(it) == today }
+                _todayReceiptItems.value = todayList
                 _todaySalesSum.value = todayList.sumOf { it.totalPrice }
                 _todayProfitSum.value = todayList.sumOf { it.profit }
 
-
-                // --- بخش ماه جاری ---
-                val monthList = allItems.filter { item -> item.date.startsWith(currentMonthStr) }
+                val monthList = allItems.filter {
+                    JalaliOf(it)?.let { jd -> jd.year == today.year && jd.month == today.month } == true
+                }
                 _currentMonthReceiptItems.value = monthList
-
-                // 👈 محاسبه مجموع فروش و سود ماه جاری
                 _currentMonthSalesSum.value = monthList.sumOf { it.totalPrice }
                 _currentMonthProfitSum.value = monthList.sumOf { it.profit }
 
-                val yearList = allItems.filter { item -> item.date.startsWith(currentYearStr) }
+                val yearList = allItems.filter { JalaliOf(it)?.year == today.year }
                 _currentYearReceiptItems.value = yearList
-
                 _currentYearSalesSum.value = yearList.sumOf { it.totalPrice }
                 _currentYearProfitSum.value = yearList.sumOf { it.profit }
             }

@@ -64,3 +64,47 @@ fun cancelDailyMotivation(context: Context) {
     WorkManager.getInstance(context)
         .cancelUniqueWork("daily_motivation")
 }
+
+// ── Purchase reminders (یادآور خرید) ─────────────────────────────────────────
+
+fun createReminderChannel(context: Context) {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+    val channel = NotificationChannel(
+        "purchase_reminders",
+        "یادآور خرید",
+        NotificationManager.IMPORTANCE_HIGH
+    )
+    val manager =
+        context.getSystemService(Context.NOTIFICATION_SERVICE)
+                as NotificationManager
+    manager.createNotificationChannel(channel)
+}
+
+fun schedulePurchaseReminders(context: Context) {
+    val now = Calendar.getInstance()
+    val target = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 8)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+    }
+    if (target.before(now)) {
+        target.add(Calendar.DAY_OF_YEAR, 1)
+    }
+    val delay = target.timeInMillis - now.timeInMillis
+    val request =
+        PeriodicWorkRequestBuilder<com.example.arioonefactor.worker.PurchaseReminderWorker>(
+            1, TimeUnit.DAYS
+        )
+            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+            .build()
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        "purchase_reminders_daily",
+        ExistingPeriodicWorkPolicy.UPDATE,
+        request
+    )
+}
+
+fun cancelPurchaseReminders(context: Context) {
+    WorkManager.getInstance(context)
+        .cancelUniqueWork("purchase_reminders_daily")
+}

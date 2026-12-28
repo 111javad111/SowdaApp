@@ -367,27 +367,23 @@ fun CustomerDetails(
 
                             Button(
                                 onClick = {
-                                    val updatedBuyer =
-                                        buyer?.copy(buyerDebt = finalDebt) ?: return@Button
-
                                     lastPaidAmount = paidAmount
                                     lastFinalDebt = finalDebt
                                     buyerDebt = buyer?.buyerDebt ?: 0L
                                     scope.launch {
-                                        viewModel.updateBuyer(updatedBuyer)
-                                        val amountItem = Amount(
-                                            userId = buyer?.id ?: 0,
-                                            name = buyer?.buyerName ?: "",
-                                            pasDebt = buyerDebt,
-                                            amount = lastPaidAmount,
-                                            newDebt = lastFinalDebt,
-                                            date = date,
+                                        // Sowda 2.0: Amount row + buyer balance in ONE
+                                        // transaction (LedgerRepository) — no more
+                                        // two-step non-atomic writes.
+                                        val newDebt = amountVM.recordPaymentSuspend(
+                                            buyerId = buyer?.id ?: 0,
+                                            amountToman = lastPaidAmount,
                                             typePayment = typePayment
                                         )
-                                        amountVM.addAmount(amountItem)
-
-                                        amountText = ""
-                                        showReceipt = true
+                                        if (newDebt != null) {
+                                            lastFinalDebt = newDebt
+                                            amountText = ""
+                                            showReceipt = true
+                                        }
                                     }
                                     alert = false
                                 },

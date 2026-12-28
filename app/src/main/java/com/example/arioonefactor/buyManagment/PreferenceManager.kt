@@ -67,6 +67,15 @@ class PreferenceManager(private val context: Context) {
     /**
      * تنظیم مستقیم مقدار شارژ
      */
+    /** Synchronous variant for use right before a process restart (backup restore). */
+    fun setCreditsNow(amount: Int) {
+        try {
+            sharedPreferences.edit().putInt(KEY_INVOICE_CREDITS, amount).commit()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error committing credits", e)
+        }
+    }
+
     fun setCredits(amount: Int) {
         try {
             sharedPreferences.edit().putInt(KEY_INVOICE_CREDITS, amount).apply()

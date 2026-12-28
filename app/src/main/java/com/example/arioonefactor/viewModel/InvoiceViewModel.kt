@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import com.example.arioonefactor.data.local.db.entities.Product
+import com.example.arioonefactor.repository.InvoiceRepository
 import com.example.arioonefactor.repository.ReceiptItemRepo
 import com.example.arioonefactor.repository.ReceiptRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,7 +14,16 @@ import javax.inject.Inject
 class InvoiceViewModel @Inject constructor(
     private val receiptRepo: ReceiptRepo,
     private val receiptItemRepo: ReceiptItemRepo,
+    private val invoiceRepository: InvoiceRepository,
 ) : ViewModel() {
+
+    /** Atomic invoice recording (single Room transaction — see InvoiceRepository). */
+    suspend fun recordInvoice(request: InvoiceRepository.RecordRequest): InvoiceRepository.RecordResult =
+        invoiceRepository.recordInvoice(request)
+
+    /** Status-flip cancellation with balance/stock reversal (never a hard delete). */
+    suspend fun cancelInvoice(receiptId: Int, reason: String?): InvoiceRepository.CancelResult =
+        invoiceRepository.cancelInvoice(receiptId, reason)
 
     // ═══════════ محصولات فروش ═══════════
     val selectedIds = mutableStateListOf<Int>()

@@ -16,36 +16,52 @@ fun AriooneFactorTheme(
     content: @Composable () -> Unit
 ) {
 
-    val typography = remember(fontScale) {
-        createTypography(fontScale)
+    // Sowda 2.0: BLUE and DARK now use the Sculpted Ledger design system
+    // (Stitch DESIGN.md). DARK previously (bug) still built a lightColorScheme.
+    // GRAY keeps the legacy palette for existing user preference compatibility.
+    when (themeType) {
+        AppThemeType.BLUE -> {
+            MaterialTheme(
+                colorScheme = SowdaColors.LightScheme,
+                typography = remember(fontScale) { sowdaTypography(fontScale) }
+            ) {
+                CompositionLocalProvider(LocalSowdaSurfaces provides SowdaSurfaces.Light) {
+                    content()
+                }
+            }
+        }
+        AppThemeType.DARK -> {
+            MaterialTheme(
+                colorScheme = SowdaColors.DarkScheme,
+                typography = remember(fontScale) { sowdaTypography(fontScale) }
+            ) {
+                CompositionLocalProvider(LocalSowdaSurfaces provides SowdaSurfaces.Dark) {
+                    content()
+                }
+            }
+        }
+        AppThemeType.GRAY -> {
+            val appTheme = ThemePalette.grayTheme()
+            MaterialTheme(
+                colorScheme = lightColorScheme(
+                    primary = appTheme.primary,
+                    onPrimary = appTheme.surfaceVariant,
+                    secondary = appTheme.secondary,
+                    secondaryContainer = appTheme.secondaryContainer,
+                    background = appTheme.background,
+                    onBackground = appTheme.textPrimary,
+                    surface = appTheme.surface,
+                    onSurface = appTheme.textPrimary,
+                    error = appTheme.error,
+                    onError = appTheme.onError,
+                    primaryContainer = appTheme.primaryVariant
+                ),
+                typography = remember(fontScale) { createTypography(fontScale) }
+            ) {
+                CompositionLocalProvider(LocalSowdaSurfaces provides SowdaSurfaces.Light) {
+                    content()
+                }
+            }
+        }
     }
-
-    val appTheme = when (themeType) {
-//        AppThemeType.CARAMEL -> ThemePalette.caramelTheme()
-//        AppThemeType.PURPLE -> ThemePalette.purpleLightTheme()
-//        AppThemeType.GREEN -> ThemePalette.greenTheme()
-        AppThemeType.BLUE -> ThemePalette.blueTheme()
-        AppThemeType.GRAY -> ThemePalette.grayTheme()
-        AppThemeType.DARK -> ThemePalette.darkTheme()
-    }
-
-    val colorScheme = lightColorScheme(
-        primary = appTheme.primary,
-        onPrimary = appTheme.surfaceVariant,
-        secondary = appTheme.secondary,
-        secondaryContainer = appTheme.secondaryContainer,
-        background = appTheme.background,
-        onBackground = appTheme.textPrimary,
-        surface = appTheme.surface,
-        onSurface = appTheme.textPrimary,
-        error = appTheme.error,
-        onError = appTheme.onError,
-        primaryContainer = appTheme.primaryVariant
-    )
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = typography,
-        content = content
-    )
 }

@@ -9,4 +9,10 @@
     <!-- 👈 مسیر جدید برای اشتراک‌گذاری فایل پشتیبان (بکاپ) -->
     <external-files-path name="my_downloads" path="Download/" />
 
+    <!-- Sowda 2.0: generated invoice/report PDFs (InvoicePdfWriter) -->
+    <cache-path name="pdf_files" path="pdf/" />
+
+    <!-- Sowda 2.0: cache copies of backups for sharing -->
+    <cache-path name="backup_files" path="backups/" />
+
 </paths>

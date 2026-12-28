@@ -18,5 +18,8 @@ data class Product(
     val type: String = "بدون نوع",
     val img: String? = "",
     val details: String = "",
-    val date: String
+    val date: String,
+    // ── v5 addition: optional tracked stock as decimal text (e.g. "12.500").
+    // null = stock is not tracked for this product (legacy behaviour). ──
+    val stockQuantity: String? = null
 )

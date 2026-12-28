@@ -20,4 +20,11 @@ sealed class Screens(val rout: String) {
     object Splash: Screens("splash")
 
     object Guide : Screens("guide")
+
+    // Sowda 2.0 (Stitch: cashbook / purchases / reminders / product report)
+    object Cashbook : Screens("cashbook")
+    object CashbookEntry : Screens("cashbookEntry")
+    object Purchases : Screens("purchases")
+    object Reminders : Screens("reminders")
+    object ProductReport : Screens("productReport")
 }

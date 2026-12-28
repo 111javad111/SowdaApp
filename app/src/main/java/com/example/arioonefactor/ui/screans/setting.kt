@@ -1,4 +1,6 @@
 package com.example.arioonefactor.ui.screans
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.arioonefactor.backup.SowdaBackup
 
 import android.content.Context
 import android.content.pm.PackageManager
@@ -134,8 +136,6 @@ import com.example.arioonefactor.buyManagment.PreferenceManager
 import com.example.arioonefactor.data.local.store.AppThemeType
 import com.example.arioonefactor.data.local.store.displayNameFa
 import com.example.arioonefactor.navigation.Screens
-import com.example.arioonefactor.utils.BackupManager
-import com.example.arioonefactor.utils.BackupManager.shareBackupFile
 import com.example.arioonefactor.utils.FaqItem
 import com.example.arioonefactor.utils.GuideDataStore
 import com.example.arioonefactor.utils.ModernBottomAppBar
@@ -1259,6 +1259,7 @@ fun BackupRestoreSection(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val settingsVM: SettingsViewModel = hiltViewModel()
 
     val runWithCredit: (() -> Unit) -> Unit = { action ->
         if (currentCredits > 0) action() else onNoCredit()
@@ -1266,26 +1267,33 @@ fun BackupRestoreSection(
 
     var showBackupPasswordDialog by remember { mutableStateOf(false) }
     var showRestorePasswordDialog by remember { mutableStateOf(false) }
-    var tempRestoreFile by remember { mutableStateOf<File?>(null) }
+    var pendingBackupPassword by remember { mutableStateOf<String?>(null) }
+    var restoreUri by remember { mutableStateOf<Uri?>(null) }
 
-    val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
+    // ── Sowda 2.0 Backup V2: AES-256-GCM + PBKDF2-600k via SAF
+    //    (SettingsViewModel → SowdaBackup). Legacy v1 (ECB) files still
+    //    restore through the same view-model path. ──
+    val createLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
         onResult = { uri: Uri? ->
-            uri?.let { selectedUri ->
-                coroutineScope.launch(Dispatchers.IO) {
-                    try {
-                        val tempFile = File(context.cacheDir, "temp_restore.sowda")
-                        context.contentResolver.openInputStream(selectedUri)?.use { inputStream ->
-                            tempFile.outputStream().use { outputStream ->
-                                inputStream.copyTo(outputStream)
-                            }
-                        }
-                        tempRestoreFile = tempFile
-                        showRestorePasswordDialog = true
-                    } catch (e: Exception) {
-                        e.printStackTrace()
+            val password = pendingBackupPassword
+            pendingBackupPassword = null
+            if (uri != null && password != null) {
+                settingsVM.createBackupTo(context, uri, password) { _, message ->
+                    coroutineScope.launch(Dispatchers.Main) {
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                     }
                 }
+            }
+        }
+    )
+
+    val restorePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri: Uri? ->
+            if (uri != null) {
+                restoreUri = uri
+                showRestorePasswordDialog = true
             }
         }
     )
@@ -1296,66 +1304,44 @@ fun BackupRestoreSection(
             desc = "یک رمز عبور دلخواه وارد کنید. برای بازگرداندن این فایل در آینده، به این رمز نیاز خواهید داشت! آن را فراموش نکنید.",
             onConfirm = { userPassword ->
                 showBackupPasswordDialog = false
-                coroutineScope.launch(Dispatchers.IO) {
-                    val backupFile = BackupManager.createBackup(context, userPassword)
-                    withContext(Dispatchers.Main) {
-                        if (backupFile != null) {
-                            Toast.makeText(
-                                context,
-                                "فایل پشتیبان رمزگذاری و آماده شد.",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            shareBackupFile(context, backupFile)
-                        } else {
-                            Toast.makeText(
-                                context,
-                                "خطا در ایجاد فایل پشتیبان!",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                }
+                pendingBackupPassword = userPassword
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+                    .format(java.util.Date())
+                createLauncher.launch("sowda-backup-$stamp.sowda")
             },
             onDismiss = { showBackupPasswordDialog = false }
         )
     }
 
-    if (showRestorePasswordDialog && tempRestoreFile != null) {
+    if (showRestorePasswordDialog && restoreUri != null) {
         PasswordDialog(
             title = "رمزگشایی فایل",
             desc = "لطفاً رمز عبوری که هنگام ساخت این فایل پشتیبان وارد کرده بودید را بنویسید.",
             onConfirm = { userPassword ->
                 showRestorePasswordDialog = false
-                coroutineScope.launch(Dispatchers.IO) {
-                    val result =
-                        BackupManager.restoreBackup(context, tempRestoreFile!!, userPassword)
-
-                    withContext(Dispatchers.Main) {
-                        when (result) {
-                            1 -> {
-                                Toast.makeText(
-                                    context,
-                                    "اطلاعات با موفقیت بازیابی شد. برنامه بسته می‌شود...",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                                tempRestoreFile?.delete()
-                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                                    kotlin.system.exitProcess(0)
-                                }, 2000)
-                            }
-
-                            0 -> {
-                                Toast.makeText(context, "❌ رمز عبور اشتباه است!", Toast.LENGTH_LONG)
-                                    .show()
-                            }
-
-                            else -> {
-                                Toast.makeText(
-                                    context,
-                                    "خطا در بازیابی! فایل نامعتبر است.",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                                tempRestoreFile?.delete()
+                val uri = restoreUri
+                restoreUri = null
+                if (uri != null) {
+                    settingsVM.restoreBackupFrom(context, uri, userPassword) { result ->
+                        coroutineScope.launch(Dispatchers.Main) {
+                            when (result) {
+                                is SowdaBackup.RestoreResult.ReadyToRestart -> {
+                                    Toast.makeText(
+                                        context,
+                                        "اطلاعات با موفقیت بازیابی شد. برنامه راه‌اندازی مجدد می‌شود…",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    restartSowdaApp(context)
+                                }
+                                is SowdaBackup.RestoreResult.WrongPassword -> {
+                                    Toast.makeText(context, "❌ رمز عبور اشتباه است!", Toast.LENGTH_LONG).show()
+                                }
+                                is SowdaBackup.RestoreResult.InvalidFile -> {
+                                    Toast.makeText(context, "فایل انتخاب‌شده پشتیبان معتبر نیست.", Toast.LENGTH_LONG).show()
+                                }
+                                is SowdaBackup.RestoreResult.Failed -> {
+                                    Toast.makeText(context, "خطا در بازیابی: ${result.message}", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
@@ -1363,7 +1349,7 @@ fun BackupRestoreSection(
             },
             onDismiss = {
                 showRestorePasswordDialog = false
-                tempRestoreFile?.delete()
+                restoreUri = null
             }
         )
     }
@@ -1384,10 +1370,22 @@ fun BackupRestoreSection(
             text = "بازیابی",
             subtitle = "بازگرداندن فایل",
             icon = Icons.Outlined.RestartAlt,
-            onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
+            onClick = { restorePickerLauncher.launch(arrayOf("*/*")) },
             modifier = Modifier.weight(1f)
         )
     }
+}
+
+/** Restarts the app process so Room reopens the restored database file. */
+private fun restartSowdaApp(context: android.content.Context) {
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    if (intent != null) {
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        context.startActivity(intent)
+    }
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        kotlin.system.exitProcess(0)
+    }, 600)
 }
 
 @Composable

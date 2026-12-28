@@ -1,6 +1,7 @@
 package com.example.arioonefactor.data.local.db.entities
 
 import androidx.annotation.Keep
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.util.UUID
@@ -31,7 +32,9 @@ data class Receipt(
     val paymentAmount: Long = 0L,
     val finalAmount: Long = 0L,
     val disCount: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
     val tax: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
     val wage: Long = 0L,
 
     val paymentMethod: String = "",
@@ -39,7 +42,20 @@ data class Receipt(
     val date: String,
     val createdAt: Long = System.currentTimeMillis(),
 
-    val signatureBytes: ByteArray? = null
+    val signatureBytes: ByteArray? = null,
+
+    // ── v5 additions (converged by SowdaMigrations, see docs/PHASE3) ──
+    /** `InvoiceStatus.name` — "ACTIVE" (default) or "CANCELLED". */
+    @ColumnInfo(defaultValue = "'ACTIVE'")
+    val status: String = "ACTIVE",
+    /** Epoch millis when cancelled; 0 = not cancelled. */
+    @ColumnInfo(defaultValue = "0")
+    val cancelledAt: Long = 0L,
+    val cancelReason: String? = null,
+    /** Optional due date (Stitch date_picker): canonical Jalali `yyyy/MM/dd`. */
+    val dueDateJalali: String? = null,
+    /** Due date as days-from-epoch for range queries; null when unset. */
+    val dueEpochDay: Long? = null
 ){
     // به خاطر وجود ByteArray، نوشتن equals و hashCode به صورت دستی برای دیتابیس Room پیشنهاد می‌شود
     override fun equals(other: Any?): Boolean {

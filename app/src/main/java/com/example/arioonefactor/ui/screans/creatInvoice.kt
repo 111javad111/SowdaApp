@@ -39,6 +39,18 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
+import com.example.arioonefactor.domain.jalali.JalaliCalendar
+import com.example.arioonefactor.domain.model.InvoiceLineInput
+import com.example.arioonefactor.domain.model.PaymentMethod
+import com.example.arioonefactor.domain.model.PercentAndFlat
+import com.example.arioonefactor.domain.model.fromUserText
+import com.example.arioonefactor.domain.money.AccountingEngine
+import com.example.arioonefactor.repository.InvoiceRepository
+import com.example.arioonefactor.repository.LedgerRepository
+import com.example.arioonefactor.ui.components.sowda.SowdaDatePickerSheet
+import com.example.arioonefactor.ui.components.sowda.SowdaStepIndicator
+import java.math.BigDecimal
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Info
@@ -299,6 +311,12 @@ fun InvoiceScreen(
                             .padding(horizontal = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        SowdaStepIndicator(
+                            steps = listOf("مشتری", "اقلام و خدمات", "تسویه و صدور"),
+                            currentIndex = 2,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+
                         Surface(
                             color = MaterialTheme.colorScheme.errorContainer,
                             shape = RoundedCornerShape(12.dp),
@@ -345,7 +363,8 @@ fun InvoiceScreen(
                                     unitPrice = unitPrice,
                                     totalPrice = totalPrice,
                                     profit = profit,
-                                    returned = false
+                                    returned = false,
+                                    productId = products.firstOrNull { it.name == name }?.id
                                 )
                                 receiptItem.removeAll { it.productName == name }
                                 receiptItem.add(item)
@@ -370,7 +389,8 @@ fun InvoiceScreen(
                                     unitPrice = unitPrice,
                                     totalPrice = totalPrice,
                                     profit = profit,
-                                    returned = true
+                                    returned = true,
+                                    productId = products.firstOrNull { it.name == name }?.id
                                 )
                                 returnedItem.removeAll { it.productName == name }
                                 returnedItem.add(item)
@@ -386,6 +406,7 @@ fun InvoiceScreen(
                             returnedItem = returnedItem,
                             recVM = receiptViewModel,
                             recIVM = receiptItemViewModel,
+                            invoiceVM = invoiceViewModel,
                             prefManager = prefManager,
                             currentCredits = currentCredits,
                             discountB = discountEnabled,
@@ -1093,6 +1114,7 @@ private fun BottomSummaryBar(
     returnedItem: SnapshotStateList<ReceiptItem>,
     recVM: ReceiptViewModel,
     recIVM: ReceiptItemViewModel,
+    invoiceVM: InvoiceViewModel,
     prefManager: PreferenceManager,
     currentCredits: Int,
     discountB: Boolean,
@@ -1109,6 +1131,9 @@ private fun BottomSummaryBar(
     var percentTaxText by remember { mutableStateOf("") }
     var wageText by remember { mutableStateOf("") }
     var selectedPaymentMethod by remember { mutableStateOf("نقد") }
+    var dueDate by remember { mutableStateOf<JalaliCalendar.JalaliDate?>(null) }
+    var showDuePicker by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val paymentOptions = listOf("نقد", "چک", "مانده (نسیه)")
 
     var showSignatureDialog by remember { mutableStateOf(false) }
@@ -1126,14 +1151,14 @@ private fun BottomSummaryBar(
 
     val totalDiscountAmount by remember(percentDiscountText, flatDiscountText, baseTotalPrice) {
         derivedStateOf {
-            val percent = (percentDiscountText.toFloatOrNull() ?: 0f) / 100f
-            (baseTotalPrice * percent).toLong() + (flatDiscountText.toLongOrNull() ?: 0L)
+            AccountingEngine.percentOf(baseTotalPrice, BigDecimal.fromUserText(percentDiscountText)) +
+                (flatDiscountText.toLongOrNull() ?: 0L)
         }
     }
     val totalTaxAmount by remember(percentTaxText, flatTaxText, baseTotalPrice) {
         derivedStateOf {
-            val percent = (percentTaxText.toFloatOrNull() ?: 0f) / 100f
-            (baseTotalPrice * percent).toLong() + (flatTaxText.toLongOrNull() ?: 0L)
+            AccountingEngine.percentOf(baseTotalPrice, BigDecimal.fromUserText(percentTaxText)) +
+                (flatTaxText.toLongOrNull() ?: 0L)
         }
     }
     val wageAmount by remember(wageText) { derivedStateOf { wageText.toLongOrNull() ?: 0L } }
@@ -1184,6 +1209,40 @@ private fun BottomSummaryBar(
                 }
             )
             Spacer(Modifier.height(16.dp))
+
+            // تاریخ سررسید (اختیاری) — Sowda 2.0
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable { showDuePicker = true }
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    dueDate?.let { "تاریخ سررسید: ${JalaliCalendar.format(it)}" } ?: "تاریخ سررسید (اختیاری)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                if (dueDate != null) {
+                    IconButton(onClick = { dueDate = null }) {
+                        Icon(Icons.Filled.Clear, contentDescription = "حذف تاریخ سررسید")
+                    }
+                }
+            }
+            if (showDuePicker) {
+                SowdaDatePickerSheet(
+                    initial = dueDate ?: JalaliCalendar.fromEpochMillis(
+                        System.currentTimeMillis(), LedgerRepository.TEHRAN_OFFSET_MILLIS
+                    ),
+                    onDateSelected = { dueDate = it; showDuePicker = false },
+                    onDismissRequest = { showDuePicker = false }
+                )
+            }
 
             if (discountB) {
                 Text("اعمال تخفیف روی فاکتور:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -1513,45 +1572,106 @@ private fun BottomSummaryBar(
                                 scope.launch {
                                     val signatureBytes =
                                         currentPath?.let { convertPathToByteArray(it) }
-                                    val receipt = recVM.addReceipt(
-                                        seller?.sellerName ?: "",
-                                        seller?.sellerNIN ?: "",
-                                        seller?.sellerPhone ?: "",
-                                        seller?.sellerCN ?: "",
-                                        seller?.sellerIBAN ?: "",
-                                        seller?.address ?: "",
-                                        seller?.businessName ?: "",
-                                        buyer?.id ?: 0,
-                                        buyer?.buyerName ?: "",
-                                        buyer?.buyerPhone ?: "",
-                                        buyer?.buyerDebt ?: 0L,
-                                        finalTotalPrice,
-                                        amountLeft,
-                                        totalDiscountAmount,
-                                        totalTaxAmount,
-                                        wageAmount,
-                                        paidAmount,
-                                        selectedPaymentMethod,
-                                        signatureBytes
+                                    // ── Sowda 2.0: single atomic recording ──
+                                    // Engine totals (BigDecimal, HALF_UP) → one Room
+                                    // transaction (receipt+items+balance+stock).
+                                    // Credit is consumed only after DB success.
+                                    val lineInputs = receiptItem.map { item ->
+                                        InvoiceLineInput(
+                                            productId = item.productId,
+                                            productName = item.productName,
+                                            type = item.type,
+                                            quantity = BigDecimal(item.quantity.toDouble().toString()),
+                                            unitPriceToman = item.unitPrice,
+                                            returned = false,
+                                            knownProfitToman = item.profit
+                                        )
+                                    } + returnedItem.map { item ->
+                                        InvoiceLineInput(
+                                            productId = item.productId,
+                                            productName = item.productName,
+                                            type = item.type,
+                                            quantity = BigDecimal(item.quantity.toDouble().toString()),
+                                            unitPriceToman = item.unitPrice,
+                                            returned = true,
+                                            knownProfitToman = item.profit
+                                        )
+                                    }
+                                    val computed = AccountingEngine.compute(
+                                        lines = lineInputs,
+                                        discount = PercentAndFlat(
+                                            BigDecimal.fromUserText(percentDiscountText),
+                                            flatDiscountText.toLongOrNull() ?: 0L
+                                        ),
+                                        tax = PercentAndFlat(
+                                            BigDecimal.fromUserText(percentTaxText),
+                                            flatTaxText.toLongOrNull() ?: 0L
+                                        ),
+                                        wageToman = wageAmount,
+                                        paidToman = paidAmount
                                     )
-                                    val newId = receipt.toInt()
-                                    if (newId > 0) prefManager.useOneCredit()
-
-                                    receiptItem.forEach { rec ->
-                                        recIVM.addReceiptItem(
-                                            rec.copy(receiptId = newId, returned = false)
-                                        )
+                                    when (computed) {
+                                        is AccountingEngine.Result.Error -> {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                "خطا در محاسبه فاکتور: ${computed.error}",
+                                                android.widget.Toast.LENGTH_LONG
+                                            ).show()
+                                            isSubmitting = false
+                                        }
+                                        is AccountingEngine.Result.Ok -> {
+                                            val request = InvoiceRepository.RecordRequest(
+                                                totals = computed.totals,
+                                                paymentMethod = PaymentMethod.fromLegacyLabel(selectedPaymentMethod),
+                                                buyerId = buyer?.id ?: 0,
+                                                buyerName = buyer?.buyerName ?: "",
+                                                buyerPhone = buyer?.buyerPhone ?: "",
+                                                buyerDebtBefore = buyer?.buyerDebt ?: 0L,
+                                                sellerName = seller?.sellerName ?: "",
+                                                sellerNIN = seller?.sellerNIN ?: "",
+                                                sellerPhone = seller?.sellerPhone ?: "",
+                                                sellerCN = seller?.sellerCN ?: "",
+                                                sellerIBAN = seller?.sellerIBAN ?: "",
+                                                sellerAddress = seller?.address ?: "",
+                                                sellerBusiness = seller?.businessName ?: "",
+                                                signatureBytes = signatureBytes,
+                                                dateJalali = JalaliCalendar.format(
+                                                    JalaliCalendar.fromEpochMillis(
+                                                        System.currentTimeMillis(),
+                                                        LedgerRepository.TEHRAN_OFFSET_MILLIS
+                                                    )
+                                                ),
+                                                dueEpochDay = dueDate?.let { JalaliCalendar.toEpochDay(it) },
+                                                dueDateJalali = dueDate?.let { JalaliCalendar.format(it) },
+                                                nowMillis = System.currentTimeMillis()
+                                            )
+                                            when (val res = invoiceVM.recordInvoice(request)) {
+                                                is InvoiceRepository.RecordResult.Success -> {
+                                                    prefManager.useOneCredit()
+                                                    currentCredits = prefManager.getInvoiceCredits()
+                                                    onFinish()
+                                                    isSubmitting = false
+                                                    navController.navigate("${Screens.ReceiptPreview.rout}/${res.receiptId}")
+                                                }
+                                                is InvoiceRepository.RecordResult.InsufficientStock -> {
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        "موجودی «${res.productName}» برای این تعداد کافی نیست",
+                                                        android.widget.Toast.LENGTH_LONG
+                                                    ).show()
+                                                    isSubmitting = false
+                                                }
+                                                is InvoiceRepository.RecordResult.Failed -> {
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        "ثبت فاکتور ناموفق بود: ${res.message}",
+                                                        android.widget.Toast.LENGTH_LONG
+                                                    ).show()
+                                                    isSubmitting = false
+                                                }
+                                            }
+                                        }
                                     }
-                                    returnedItem.forEach { rec ->
-                                        recIVM.addReceiptItem(
-                                            rec.copy(receiptId = newId, returned = true)
-                                        )
-                                    }
-
-                                    upBuyer?.let { buyerVM.updateBuyer(it) }
-                                    onFinish()
-                                    isSubmitting = false
-                                    navController.navigate("${Screens.ReceiptPreview.rout}/$newId")
                                 }
                             },
                             modifier = Modifier

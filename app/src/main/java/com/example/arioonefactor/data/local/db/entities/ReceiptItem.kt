@@ -1,6 +1,7 @@
 package com.example.arioonefactor.data.local.db.entities
 
 import androidx.annotation.Keep
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.ForeignKey.Companion.CASCADE
@@ -27,6 +28,11 @@ data class ReceiptItem(
     val unitPrice: Long,
     val totalPrice: Long,
     val profit: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
     val returned: Boolean = false,
-    val date: String = ""
+    @ColumnInfo(defaultValue = "''")
+    val date: String = "",
+    // ── v5 addition: link to catalogue product when known (snapshot fields
+    // above remain the historical truth for printing/reporting). ──
+    val productId: Int? = null
 )

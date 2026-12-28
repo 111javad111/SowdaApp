@@ -15,7 +15,6 @@ import com.example.arioonefactor.ui.screans.Login
 import com.example.arioonefactor.ui.screans.Receipts
 import com.example.arioonefactor.ui.screans.AddCustomer
 import com.example.arioonefactor.ui.screans.AddProduct
-import com.example.arioonefactor.ui.screans.AdminDashboard
 import com.example.arioonefactor.ui.screans.CustomSplashScreen
 import com.example.arioonefactor.ui.screans.CustomerDetails
 import com.example.arioonefactor.ui.screans.CustomerList
@@ -27,7 +26,13 @@ import com.example.arioonefactor.ui.screans.SellChart
 import com.example.arioonefactor.ui.screans.Setting
 import com.example.arioonefactor.ui.screans.UpdateCustomer
 import com.example.arioonefactor.ui.screans.UpdateProduct
-
+import com.example.arioonefactor.ui.screans.SowdaDashboardScreen
+import com.example.arioonefactor.ui.screans.SowdaCashbookScreen
+import com.example.arioonefactor.ui.screans.SowdaCashbookEntryScreen
+import com.example.arioonefactor.ui.screans.SowdaPurchaseScreen
+import com.example.arioonefactor.ui.screans.SowdaReminderScreen
+import com.example.arioonefactor.ui.screans.SowdaProductReportScreen
+import com.example.arioonefactor.domain.model.CashbookKind
 
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -153,7 +158,7 @@ fun SetupNavigation() {
             composable(
                 route = Screens.AdminDashboard.rout
             ) {
-                AdminDashboard(navController)
+                SowdaDashboardScreen(navController = navController)
             }
 
             composable(
@@ -295,6 +300,41 @@ fun SetupNavigation() {
 
             composable(route = Screens.Guide.rout) {
                 GuideScreen(navController = navController)
+            }
+
+            // ── Sowda 2.0 destinations ──
+            composable(route = Screens.Cashbook.rout) {
+                SowdaCashbookScreen(navController = navController)
+            }
+
+            composable(
+                route = "${Screens.CashbookEntry.rout}/{kind}",
+                arguments = listOf(
+                    navArgument("kind") {
+                        type = NavType.StringType
+                        defaultValue = "INCOME"
+                    }
+                )
+            ) {
+                val kindStr = it.arguments?.getString("kind") ?: "INCOME"
+                val kind = runCatching { CashbookKind.valueOf(kindStr) }
+                    .getOrDefault(CashbookKind.INCOME)
+                SowdaCashbookEntryScreen(
+                    navController = navController,
+                    initialKind = kind
+                )
+            }
+
+            composable(route = Screens.Purchases.rout) {
+                SowdaPurchaseScreen(navController = navController)
+            }
+
+            composable(route = Screens.Reminders.rout) {
+                SowdaReminderScreen(navController = navController)
+            }
+
+            composable(route = Screens.ProductReport.rout) {
+                SowdaProductReportScreen(navController = navController)
             }
         }
     }
