@@ -1,47 +1,123 @@
-=== BUILD FAILED Mon Dec 28 07:36:54 UTC 2026 run=52248645448 ===
-e: [ksp] Each bind variable in the query must have a matching function parameter. Cannot find function parameters for :id.
-e: [ksp] Unused parameter: receiptId
+=== BUILD FAILED Mon Dec 28 07:42:51 UTC 2026 run=52249383391 ===
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/domain/jalali/JalaliCalendar.kt:146:40 Unresolved reference 'jalCal'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/domain/model/InvoiceModels.kt:102:16 Unresolved reference 'Companion'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/pdf/InvoicePdf.kt:207:42 No value passed for parameter 'p1'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/pdf/InvoicePdf.kt:208:17 Unresolved reference 'layoutPageInfo'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/pdf/InvoicePdf.kt:213:34 Argument type mismatch: actual type is 'Int', but 'PdfDocument.PageInfo!' was expected.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/pdf/InvoicePdf.kt:255:38 Argument type mismatch: actual type is 'Int', but 'PdfDocument.PageInfo!' was expected.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/components/sowda/SowdaComponents.kt:339:60 Unresolved reference 'Baseline'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaCashbookScreens.kt:383:63 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:47 Unresolved reference 'ShoppingCartimport'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:66 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:74 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:75 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:82 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:83 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:91 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:92 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:97 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:98 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:104 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:105 Syntax error: Expecting a top level declaration.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:32:115 Syntax error: imports are only allowed in the beginning of file.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:124:39 Unresolved reference 'Storefront'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaDashboardScreen.kt:402:43 Unresolved reference 'ShoppingCart'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaPurchaseReminderScreens.kt:22:60 Unresolved reference 'NoteAlt'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaPurchaseReminderScreens.kt:246:62 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaPurchaseReminderScreens.kt:248:55 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaPurchaseReminderScreens.kt:292:63 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/SowdaPurchaseReminderScreens.kt:430:54 Unresolved reference 'NoteAlt'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/creatInvoice.kt:1154:67 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/creatInvoice.kt:1160:67 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/creatInvoice.kt:1603:56 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/creatInvoice.kt:1607:56 Unresolved reference 'fromUserText'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/creatInvoice.kt:1651:53 'val' cannot be reassigned.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/setting.kt:162:34 Overload resolution ambiguity between candidates:
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/setting.kt:163:36 Overload resolution ambiguity between candidates:
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/setting.kt:164:30 Overload resolution ambiguity between candidates:
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/setting.kt:1262:41 Overload resolution ambiguity between candidates:
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/screans/setting.kt:1668:36 Overload resolution ambiguity between candidates:
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:25:31 Unresolved reference 'SowdaColors'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:26:52 Unresolved reference 'sowdaTypography'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:28:17 Unresolved reference 'CompositionLocalProvider'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:28:42 Unresolved reference 'LocalSowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:28:70 Unresolved reference 'SowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:29:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:35:31 Unresolved reference 'SowdaColors'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:36:52 Unresolved reference 'sowdaTypography'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:38:17 Unresolved reference 'CompositionLocalProvider'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:38:42 Unresolved reference 'LocalSowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:38:70 Unresolved reference 'SowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:39:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:61:17 Unresolved reference 'CompositionLocalProvider'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:61:42 Unresolved reference 'LocalSowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:61:70 Unresolved reference 'SowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:62:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:87:29 Unresolved reference 'cornerRadius'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:25 Unresolved reference 'left'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:39 Unresolved reference 'top'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:52 Unresolved reference 'right'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:67 Unresolved reference 'bottom'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:93:20 Unresolved reference 'Oval'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:21 Unresolved reference 'left'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:35 Unresolved reference 'top'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:48 Unresolved reference 'right'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:63 Unresolved reference 'bottom'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:21 Unresolved reference 'left'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:35 Unresolved reference 'top'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:48 Unresolved reference 'right'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:63 Unresolved reference 'bottom'.
 
-> Task :app:kspDebugKotlin FAILED
+> Task :app:compileDebugKotlin FAILED
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:kspDebugKotlin'.
-> A failure occurred while executing com.google.devtools.ksp.gradle.KspAAWorkerAction
-   > KSP failed with exit code: PROCESSING_ERROR
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
 === tail ===
-> Task :app:mergeDebugShaders UP-TO-DATE
-> Task :app:compileDebugShaders NO-SOURCE
-> Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets UP-TO-DATE
-> Task :app:compressDebugAssets UP-TO-DATE
-> Task :app:checkDebugDuplicateClasses UP-TO-DATE
-> Task :app:desugarDebugFileDependencies UP-TO-DATE
-> Task :app:mergeExtDexDebug UP-TO-DATE
-> Task :app:mergeLibDexDebug
-> Task :app:mergeDebugJniLibFolders
-> Task :app:mergeDebugNativeLibs
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:38:17 Unresolved reference 'CompositionLocalProvider'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:38:42 Unresolved reference 'LocalSowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:38:70 Unresolved reference 'SowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:39:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:61:17 Unresolved reference 'CompositionLocalProvider'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:61:42 Unresolved reference 'LocalSowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:61:70 Unresolved reference 'SowdaSurfaces'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/Theme.kt:62:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:87:29 Unresolved reference 'cornerRadius'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:25 Unresolved reference 'left'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:39 Unresolved reference 'top'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:52 Unresolved reference 'right'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:89:67 Unresolved reference 'bottom'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:93:20 Unresolved reference 'Oval'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:21 Unresolved reference 'left'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:35 Unresolved reference 'top'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:48 Unresolved reference 'right'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:94:63 Unresolved reference 'bottom'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:21 Unresolved reference 'left'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:35 Unresolved reference 'top'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:48 Unresolved reference 'right'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:98:63 Unresolved reference 'bottom'.
 
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
-
-> Task :app:kspDebugKotlin
-w: [ksp] receiptId column references a foreign key but it is not part of an index. This may trigger full table scans whenever parent table is modified so you are highly advised to create an index that covers this column.
-e: [ksp] Each bind variable in the query must have a matching function parameter. Cannot find function parameters for :id.
-e: [ksp] Unused parameter: receiptId
-
-> Task :app:kspDebugKotlin FAILED
+> Task :app:compileDebugKotlin FAILED
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:kspDebugKotlin'.
-> A failure occurred while executing com.google.devtools.ksp.gradle.KspAAWorkerAction
-   > KSP failed with exit code: PROCESSING_ERROR
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -49,5 +125,5 @@ Execution failed for task ':app:kspDebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 28s
-31 actionable tasks: 8 executed, 23 up-to-date
+BUILD FAILED in 38s
+32 actionable tasks: 1 executed, 31 up-to-date
