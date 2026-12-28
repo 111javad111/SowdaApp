@@ -14,9 +14,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
@@ -79,9 +81,12 @@ private fun neuColors(surfaces: SowdaSurfaces, pressed: Boolean): NeuColors {
     }
 }
 
-/** Android path for [shape] at this draw size (via its Outline). */
+/** Android path for [shape] at this draw size (via its Outline).
+ * Uses Path.addOutline — the public conversion API in current Compose
+ * (verified against androidx Outline.kt source). */
 private fun DrawScope.shapePath(shape: Shape): AndroidPath =
-    shape.createOutline(size, layoutDirection, this).asPath().asAndroidPath()
+    Path().apply { addOutline(shape.createOutline(size, layoutDirection, this)) }
+        .asAndroidPath()
 
 /**
  * Draws the dual CSS shadows of a filled [path]: blurred highlight fill
