@@ -34,7 +34,7 @@ interface ReceiptItemDao {
     suspend fun deleteReceiptItemById(id: Int)
 
     /** One-shot variant for use inside transactions (no Flow collection). */
-    @Query("SELECT * FROM ReceiptItem WHERE receiptId = :id")
+    @Query("SELECT * FROM ReceiptItem WHERE receiptId = :receiptId")
     suspend fun getItemsOnce(receiptId: Int): List<ReceiptItem>
 
     // ── v5 additions ────────────────────────────────────────────────────────
