@@ -1,0 +1,55 @@
+name: Build Debug APK
+
+# Builds a TEST (debug-signed) APK for Sowda 2.0 so the result can be
+# installed and checked on a real device/emulator. The production release
+# must still be signed with the ORIGINAL production key (see docs/RELEASE.md)
+# — never ship this debug artifact to Myket.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/6c6530ed-sowdaapp
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Use official mirrors on the runner (repo files stay unchanged for IR dev)
+        run: |
+          sed -i 's|https://maven.myket.ir/gradle/distributions/gradle-8.13-all.zip|https://services.gradle.org/distributions/gradle-8.13-all.zip|' gradle/wrapper/gradle-wrapper.properties
+          sed -i '/maven\.myket\.ir/d; /maven\.aliyun\.com/d' settings.gradle.kts
+          grep distributionUrl gradle/wrapper/gradle-wrapper.properties
+          cat settings.gradle.kts
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sowda-2.0-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run unit tests (report only; APK above is the deliverable)
+        continue-on-error: true
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
