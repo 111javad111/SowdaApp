@@ -11,6 +11,9 @@ on:
     branches:
       - arena/6c6530ed-sowdaapp
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,6 +45,23 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Capture compiler errors back to the branch (for sandboxed agents)
+        if: failure()
+        run: |
+          ./gradlew :app:assembleDebug --no-daemon > /tmp/build-out.txt 2>&1 || true
+          {
+            echo "=== BUILD FAILED $(date -u) run=${{ github.run_id }} ==="
+            grep -E "^e: |error:|FAILURE:|What went wrong" -A 3 /tmp/build-out.txt | head -250
+            echo "=== tail ==="
+            tail -40 /tmp/build-out.txt
+          } > ci-errors.txt
+          cat ci-errors.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-errors.txt
+          git commit -m "CI: compiler errors from run ${{ github.run_id }} [skip ci]" || exit 0
+          git push origin HEAD:${{ github.ref_name }} || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
