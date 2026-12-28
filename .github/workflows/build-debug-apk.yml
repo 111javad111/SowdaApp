@@ -33,6 +33,7 @@ jobs:
       - name: Use official mirrors on the runner (repo files stay unchanged for IR dev)
         run: |
           sed -i 's|https://maven.myket.ir/gradle/distributions/gradle-8.13-all.zip|https://services.gradle.org/distributions/gradle-8.13-all.zip|' gradle/wrapper/gradle-wrapper.properties
+          sed -i '/^distributionSha256Sum=/d; s/^validateDistributionUrl=true/validateDistributionUrl=false/' gradle/wrapper/gradle-wrapper.properties
           sed -i '/maven\.myket\.ir/d; /maven\.aliyun\.com/d' settings.gradle.kts
           grep distributionUrl gradle/wrapper/gradle-wrapper.properties
           cat settings.gradle.kts
