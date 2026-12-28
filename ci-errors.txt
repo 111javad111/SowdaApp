@@ -1,5 +1,5 @@
-=== BUILD FAILED Mon Dec 28 08:09:18 UTC 2026 run=52253259244 ===
-e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:84:54 Unresolved reference 'asPath'.
+=== BUILD FAILED Mon Dec 28 08:14:31 UTC 2026 run=52254050339 ===
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:88:74 Argument type mismatch: actual type is 'Path', but 'Density' was expected.
 
 FAILURE: Build failed with an exception.
 
@@ -31,7 +31,7 @@ Execution failed for task ':app:compileDebugKotlin'.
 > Task :app:writeDebugSigningConfigVersions UP-TO-DATE
 
 > Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:84:54 Unresolved reference 'asPath'.
+e: file:///home/runner/work/SowdaApp/SowdaApp/app/src/main/java/com/example/arioonefactor/ui/theme/sowda/SowdaNeu.kt:88:74 Argument type mismatch: actual type is 'Path', but 'Density' was expected.
 
 FAILURE: Build failed with an exception.
 
@@ -46,5 +46,5 @@ Execution failed for task ':app:compileDebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 27s
+BUILD FAILED in 29s
 32 actionable tasks: 1 executed, 31 up-to-date
