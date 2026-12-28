@@ -143,7 +143,7 @@ object JalaliCalendar {
 
     // ───────────────────────── Public API ─────────────────────────
 
-    fun isLeapYear(jy: Int): Boolean = jalCal(jy).leap == 0
+    fun isLeapYear(jy: Int): Boolean = jalCalLeap(jy) == 0
 
     fun monthLength(jy: Int, jm: Int): Int = when (jm) {
         in 1..6 -> 31

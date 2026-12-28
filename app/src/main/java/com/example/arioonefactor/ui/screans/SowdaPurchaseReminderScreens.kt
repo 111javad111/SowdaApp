@@ -19,7 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NoteAlt
+import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
@@ -55,7 +55,7 @@ import androidx.navigation.NavHostController
 import com.example.arioonefactor.data.local.db.entities.PurchaseRecord
 import com.example.arioonefactor.data.local.db.entities.PurchaseReminder
 import com.example.arioonefactor.domain.jalali.JalaliCalendar
-import com.example.arioonefactor.domain.model.fromUserText
+import com.example.arioonefactor.domain.model.bigDecimalFromUserText
 import com.example.arioonefactor.pdf.InvoicePdfWriter
 import com.example.arioonefactor.repository.LedgerRepository
 import com.example.arioonefactor.ui.components.sowda.SowdaCard
@@ -243,9 +243,9 @@ fun SowdaPurchaseScreen(
                 SowdaPrimaryButton(
                     text = "ثبت خرید",
                     onClick = {
-                        val total = runCatching { BigDecimal.fromUserText(totalText).toLong() }.getOrNull()
+                        val total = runCatching { bigDecimalFromUserText(totalText).toLong() }.getOrNull()
                         val paid = if (paidText.isBlank()) 0L
-                        else runCatching { BigDecimal.fromUserText(paidText).toLong() }.getOrNull()
+                        else runCatching { bigDecimalFromUserText(paidText).toLong() }.getOrNull()
                         if (supplier.isBlank()) { errorText = "نام تأمین‌کننده را وارد کنید."; return@SowdaPrimaryButton }
                         if (total == null || total <= 0L) { errorText = "مبلغ کل خرید را به‌درستی وارد کنید."; return@SowdaPrimaryButton }
                         if (paid == null || paid < 0L || paid > total) { errorText = "مبلغ پرداخت‌شده نامعتبر است."; return@SowdaPrimaryButton }
@@ -289,7 +289,7 @@ fun SowdaPurchaseScreen(
                 SowdaPrimaryButton(
                     text = "ثبت پرداخت",
                     onClick = {
-                        val amount = runCatching { BigDecimal.fromUserText(payingAmountText).toLong() }.getOrNull()
+                        val amount = runCatching { bigDecimalFromUserText(payingAmountText).toLong() }.getOrNull()
                         if (amount == null || amount <= 0L) { errorText = "مبلغ را به‌درستی وارد کنید."; return@SowdaPrimaryButton }
                         val id = payingId ?: return@SowdaPrimaryButton
                         errorText = null
@@ -427,7 +427,7 @@ fun SowdaReminderScreen(
         ) {
             if (reminders.isEmpty()) {
                 SowdaEmptyState(
-                    icon = Icons.AutoMirrored.Filled.NoteAlt,
+                    icon = Icons.Filled.EventNote,
                     title = "یادآوری ثبت نشده است",
                     subtitle = "با دکمه + برای خریدهای آینده یادآور بسازید؛ صبح روز سررسید اعلان دریافت می‌کنید."
                 )

@@ -16,7 +16,6 @@ import android.print.PrintAttributes
 import android.print.PrintDocumentAdapter
 import android.print.PrintDocumentInfo
 import android.print.PrintManager
-import android.print.pdf.PrintedPdfDocument
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import com.example.arioonefactor.R
@@ -204,13 +203,9 @@ object InvoicePdfWriter {
         rangeLabel: String,
         title: String = "گزارش فروش کالا"
     ): File {
-        val printer = PrintedPdfDocument(context)
-        printer.layoutPageInfo(
-            PdfDocument.PageInfo.Builder(A4_W, A4_H, 1).create()
-        )
-        val doc: PdfDocument = printer
+        val doc = PdfDocument()
         var pageNumber = 1
-        var page = doc.startPage(0)
+        var page = doc.startPage(PdfDocument.PageInfo.Builder(A4_W, A4_H, pageNumber).create())
         var canvas: Canvas = page.canvas
         val margin = 36f
         val right = A4_W - margin
@@ -252,7 +247,7 @@ object InvoicePdfWriter {
             if (y > A4_H - 60f) {
                 doc.finishPage(page)
                 pageNumber++
-                page = doc.startPage(pageNumber - 1)
+                page = doc.startPage(PdfDocument.PageInfo.Builder(A4_W, A4_H, pageNumber).create())
                 canvas = page.canvas
                 y = 48f
                 drawTableHeader()

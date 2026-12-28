@@ -48,7 +48,7 @@ import androidx.navigation.NavHostController
 import com.example.arioonefactor.data.local.db.entities.CashbookEntry
 import com.example.arioonefactor.domain.jalali.JalaliCalendar
 import com.example.arioonefactor.domain.model.CashbookKind
-import com.example.arioonefactor.domain.model.fromUserText
+import com.example.arioonefactor.domain.model.bigDecimalFromUserText
 import com.example.arioonefactor.navigation.Screens
 import com.example.arioonefactor.repository.LedgerRepository
 import com.example.arioonefactor.ui.components.sowda.SowdaBottomDock
@@ -380,7 +380,7 @@ fun SowdaCashbookEntryScreen(
                 SowdaPrimaryButton(
                     text = if (kind == CashbookKind.INCOME) "ثبت دریافت" else "ثبت پرداخت",
                     onClick = {
-                        val amount = runCatching { BigDecimal.fromUserText(amountText).toLong() }.getOrNull()
+                        val amount = runCatching { bigDecimalFromUserText(amountText).toLong() }.getOrNull()
                         val category = (selectedCategory ?: customCategory).trim()
                         if (amount == null || amount <= 0L) {
                             errorText = "مبلغ را به‌درستی وارد کنید."

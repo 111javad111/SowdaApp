@@ -99,7 +99,7 @@ enum class DebtState {
     }
 }
 
-fun BigDecimal.Companion.fromUserText(text: String?): BigDecimal {
+fun bigDecimalFromUserText(text: String?): BigDecimal {
     if (text.isNullOrBlank()) return BigDecimal.ZERO
     val cleaned = text
         .map { ch ->

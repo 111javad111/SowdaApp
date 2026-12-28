@@ -44,7 +44,7 @@ import com.example.arioonefactor.domain.jalali.JalaliCalendar
 import com.example.arioonefactor.domain.model.InvoiceLineInput
 import com.example.arioonefactor.domain.model.PaymentMethod
 import com.example.arioonefactor.domain.model.PercentAndFlat
-import com.example.arioonefactor.domain.model.fromUserText
+import com.example.arioonefactor.domain.model.bigDecimalFromUserText
 import com.example.arioonefactor.domain.money.AccountingEngine
 import com.example.arioonefactor.repository.InvoiceRepository
 import com.example.arioonefactor.repository.LedgerRepository
@@ -1151,13 +1151,13 @@ private fun BottomSummaryBar(
 
     val totalDiscountAmount by remember(percentDiscountText, flatDiscountText, baseTotalPrice) {
         derivedStateOf {
-            AccountingEngine.percentOf(baseTotalPrice, BigDecimal.fromUserText(percentDiscountText)) +
+            AccountingEngine.percentOf(baseTotalPrice, bigDecimalFromUserText(percentDiscountText)) +
                 (flatDiscountText.toLongOrNull() ?: 0L)
         }
     }
     val totalTaxAmount by remember(percentTaxText, flatTaxText, baseTotalPrice) {
         derivedStateOf {
-            AccountingEngine.percentOf(baseTotalPrice, BigDecimal.fromUserText(percentTaxText)) +
+            AccountingEngine.percentOf(baseTotalPrice, bigDecimalFromUserText(percentTaxText)) +
                 (flatTaxText.toLongOrNull() ?: 0L)
         }
     }
@@ -1600,11 +1600,11 @@ private fun BottomSummaryBar(
                                     val computed = AccountingEngine.compute(
                                         lines = lineInputs,
                                         discount = PercentAndFlat(
-                                            BigDecimal.fromUserText(percentDiscountText),
+                                            bigDecimalFromUserText(percentDiscountText),
                                             flatDiscountText.toLongOrNull() ?: 0L
                                         ),
                                         tax = PercentAndFlat(
-                                            BigDecimal.fromUserText(percentTaxText),
+                                            bigDecimalFromUserText(percentTaxText),
                                             flatTaxText.toLongOrNull() ?: 0L
                                         ),
                                         wageToman = wageAmount,
@@ -1648,7 +1648,6 @@ private fun BottomSummaryBar(
                                             when (val res = invoiceVM.recordInvoice(request)) {
                                                 is InvoiceRepository.RecordResult.Success -> {
                                                     prefManager.useOneCredit()
-                                                    currentCredits = prefManager.getInvoiceCredits()
                                                     onFinish()
                                                     isSubmitting = false
                                                     navController.navigate("${Screens.ReceiptPreview.rout}/${res.receiptId}")

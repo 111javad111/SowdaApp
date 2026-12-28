@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.asPath
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
@@ -79,34 +81,9 @@ private fun neuColors(surfaces: SowdaSurfaces, pressed: Boolean): NeuColors {
     }
 }
 
-/** Android path for [shape] at this draw size (uniform-corner shapes). */
-private fun DrawScope.shapePath(shape: Shape): AndroidPath {
-    val path = AndroidPath()
-    when (val outline = shape.createOutline(size, layoutDirection, this)) {
-        is Outline.Rounded -> {
-            val r = outline.cornerRadius
-            path.addRoundRect(
-                outline.left, outline.top, outline.right, outline.bottom,
-                r.x, r.y, AndroidPath.Direction.CW
-            )
-        }
-        is Outline.Oval -> path.addOval(
-            outline.left, outline.top, outline.right, outline.bottom,
-            AndroidPath.Direction.CW
-        )
-        is Outline.Rectangle -> path.addRect(
-            outline.left, outline.top, outline.right, outline.bottom,
-            AndroidPath.Direction.CW
-        )
-        is Outline.Generic -> {
-            // Asymmetric corners — approximate with a uniform soft radius.
-            val r = minOf(size.width, size.height) * 0.18f
-            path.addRoundRect(0f, 0f, size.width, size.height, r, r, AndroidPath.Direction.CW)
-        }
-        else -> path.addRect(0f, 0f, size.width, size.height, AndroidPath.Direction.CW)
-    }
-    return path
-}
+/** Android path for [shape] at this draw size (any Shape via its Outline). */
+private fun DrawScope.shapePath(shape: Shape): AndroidPath =
+    shape.createOutline(size, layoutDirection, this).asPath().asAndroidPath()
 
 /**
  * Draws the dual CSS shadows of a filled [path]: blurred highlight fill

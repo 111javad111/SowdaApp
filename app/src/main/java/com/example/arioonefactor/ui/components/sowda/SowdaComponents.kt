@@ -336,7 +336,7 @@ fun SowdaMoneyText(
     unit: String = "تومان"
 ) {
     val surfaces = LocalSowdaSurfaces.current
-    Row(modifier = modifier, verticalAlignment = Alignment.Baseline) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             amountToman.toFaPrice(),
             style = if (big) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineSmall,
